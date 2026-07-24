@@ -191,7 +191,7 @@ def _render_tablet_mockups(pages: Sequence[SourceImage], output_dir: Path) -> Li
     assets: List[MockupAsset] = []
     for index, source in enumerate(_select_evenly(pages, min(8, len(pages))), start=1):
         output_path = output_dir / f"{index:02d}_{source.path.stem}_tablet.png"
-        placement = Placement(source.path, (514, 172, 772, 1006))
+        placement = Placement(source.path, (870, 303, 610, 798))
         body = f"""
 <div class="scene tablet-scene">
   <section class="tablet-copy">
@@ -271,14 +271,14 @@ def _render_cover_mockups(covers: Sequence[SourceImage], output_dir: Path) -> Li
     assets: List[MockupAsset] = []
     for index, source in enumerate(covers, start=1):
         back_sources = [covers[(index - 2) % len(covers)], covers[index % len(covers)], source] if len(covers) > 1 else [source, source, source]
-        specs = [(430, 372, -4.0), (348, 326, 2.2), (268, 280, 0.0)]
+        specs = [(430, 372, -4.0, -56), (348, 326, 2.2, 0), (268, 280, 0.0, 56)]
         layers = []
         placements: List[Placement] = []
-        for stack_source, (x, y, rotation) in zip(back_sources, specs):
+        for stack_source, (x, y, rotation, offset) in zip(back_sources, specs):
             layers.append(
-                f'<div class="cover-card" style="left:{x}px;top:{y}px;transform:rotate({rotation}deg)"><img src="{_asset_uri(stack_source.path)}" alt=""></div>'
+                f'<div class="cover-card" style="left:{x}px;top:{y}px;transform:translateX({offset}px) rotate({rotation}deg)"><img src="{_asset_uri(stack_source.path)}" alt=""></div>'
             )
-            placements.append(Placement(stack_source.path, (x, y, 880, 1139)))
+            placements.append(Placement(stack_source.path, (x + offset, y, 880, 1139)))
         output_path = output_dir / f"{index:02d}_{source.path.stem}_cover.png"
         body = f"""
 <div class="scene cover-scene">
@@ -325,6 +325,7 @@ def _render_bundle_overviews(pages: Sequence[SourceImage], covers: Sequence[Sour
     body = f"""
 <div class="scene bundle-scene">
   <div class="bundle-heading"><p>Complete planner system</p><h1>{len(selected)} real page previews</h1></div>
+  <div class="bundle-count">{len(selected)} pages shown</div>
   <div class="bundle-grid">{"".join(tiles)}</div>
 </div>
 """
@@ -345,11 +346,12 @@ def _render_bundle_overviews(pages: Sequence[SourceImage], covers: Sequence[Sour
         body = f"""
 <div class="scene fan-scene">
   <div class="bundle-heading"><p>Cover plus pages</p><h1>Everything in one bundle</h1></div>
+  <div class="bundle-count">{len(source_pool)} previews shown</div>
   {"".join(tiles)}
 </div>
 """
-        _render_html_png(output_path, 2200, 1500, body, _mockup_css(), [source.path for source in source_pool])
-        assets.append(MockupAsset(output_path, "bundle_overview_stack", (2200, 1500), "Reusable bundle overview mixing real covers and interior pages.", [source.path for source in source_pool], placements))
+        _render_html_png(output_path, 2200, 1600, body, _mockup_css(), [source.path for source in source_pool])
+        assets.append(MockupAsset(output_path, "bundle_overview_stack", (2200, 1600), "Reusable bundle overview mixing real covers and interior pages.", [source.path for source in source_pool], placements))
     return assets
 
 
@@ -447,12 +449,12 @@ def _html_document(width: int, height: int, body: str, css: str) -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
   </style>
   <style>
     * {{ box-sizing: border-box; }}
     html, body {{ margin: 0; padding: 0; width: {width}px; height: {height}px; overflow: hidden; }}
-    body {{ background: var(--bg, #FAF7F4); color: var(--ink, #1E1A18); font-family: 'DM Sans', sans-serif; }}
+    body {{ background: var(--bg, #F7F3EF); color: var(--ink, #2F2926); font-family: 'Inter', sans-serif; }}
     {css}
   </style>
 </head>
@@ -464,50 +466,51 @@ def _html_document(width: int, height: int, body: str, css: str) -> str:
 def _mockup_css() -> str:
     return """
 :root {
-  --bg: #FAF7F4;
-  --paper: #FFFFFF;
-  --ink: #1E1A18;
-  --sub: #7A6E68;
-  --accent: #C4856A;
-  --accent-light: #F0DDD5;
-  --accent-2: #9BAF97;
-  --gold: #C9A96E;
-  --line: #EDE5DF;
-  --shadow: rgba(80, 50, 35, 0.12);
+  --bg: #F7F3EF;
+  --bg-light: #FAFAFA;
+  --paper: #FFFDFB;
+  --ink: #2F2926;
+  --sub: #746A64;
+  --accent: #C9948A;
+  --accent-light: #F2E2DE;
+  --taupe: #A89080;
+  --line: #E8DDD7;
+  --shadow: rgba(74, 56, 47, 0.14);
 }
-.scene { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 70% 30%, #F5EDE6 0%, var(--bg) 60%); }
-.scene::before { content: ""; position: absolute; inset: 32px; border: 1px solid var(--line); pointer-events: none; z-index: 20; }
-p { margin: 0 0 18px; color: var(--accent); font: 500 18px 'DM Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-h1 { margin: 0; max-width: 760px; color: var(--ink); font: 300 72px/1.05 'Cormorant Garamond', serif; letter-spacing: -0.02em; }
-span { display: block; margin-top: 26px; max-width: 650px; color: var(--sub); font: 300 28px/1.6 'DM Sans', sans-serif; }
-.tablet-copy { position: absolute; left: 120px; top: 130px; width: 600px; z-index: 3; }
-.tablet-scene .device-wrapper { position: absolute; left: 690px; top: 260px; transform: scale(1.25); transform-origin: top left; }
+.scene { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 78% 20%, #FAFAFA 0%, #F7F3EF 56%, #F1E9E3 100%); }
+.scene::before { content: ""; position: absolute; inset: 34px; border: 1px solid rgba(168, 144, 128, .22); pointer-events: none; z-index: 20; }
+p { margin: 0 0 18px; color: var(--accent); font: 600 18px 'Inter', sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+h1 { margin: 0; max-width: 760px; color: var(--ink); font: 600 72px/1.08 'Playfair Display', serif; letter-spacing: -0.025em; }
+span { display: block; margin-top: 26px; max-width: 650px; color: var(--sub); font: 300 28px/1.6 'Inter', sans-serif; }
+.tablet-copy { position: absolute; left: 120px; top: 130px; width: 580px; z-index: 3; }
+.tablet-scene .device-wrapper { position: absolute; left: 850px; top: 260px; transform: scale(1.25); transform-origin: top left; }
 .device-wrapper { position: relative; width: 520px; height: 700px; }
-.device-frame { position: absolute; inset: 0; background: #1C1C1E; border-radius: 36px; box-shadow: 0 0 0 2px #3A3A3C, 0 0 0 8px #2C2C2E, 0 40px 80px rgba(0,0,0,0.35); }
-.device-frame::before { content: ''; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 120px; height: 8px; background: #2C2C2E; border-radius: 4px; }
-.device-frame::after { content: ''; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: 80px; height: 4px; background: #3A3A3C; border-radius: 2px; }
-.device-screen { position: absolute; top: 34px; left: 16px; right: 16px; bottom: 28px; border-radius: 22px; overflow: hidden; background: #000; }
+.device-frame { position: absolute; inset: 0; background: #242220; border-radius: 36px; box-shadow: 0 0 0 2px #4B4642, 0 0 0 8px #302D2B, 0 36px 76px rgba(47,41,38,.22); }
+.device-frame::before { content: ''; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 120px; height: 8px; background: #3B3734; border-radius: 4px; }
+.device-frame::after { content: ''; position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: 80px; height: 4px; background: #4B4642; border-radius: 2px; }
+.device-screen { position: absolute; top: 34px; left: 16px; right: 16px; bottom: 28px; border-radius: 22px; overflow: hidden; background: var(--paper); }
 .device-screen img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .stack-copy { position: absolute; left: 118px; top: 118px; z-index: 4; }
-.paper-sheet { position: absolute; width: 940px; height: 1217px; border-radius: 16px; background-color: var(--paper); background-size: cover; background-position: top center; box-shadow: 0 20px 60px var(--shadow); transform-origin: 50% 50%; }
+.paper-sheet { position: absolute; width: 940px; height: 1217px; border: 1px solid rgba(168,144,128,.12); border-radius: 16px; background-color: var(--paper); background-size: cover; background-position: top center; box-shadow: 0 24px 64px var(--shadow); transform-origin: 50% 50%; }
 .paper-sheet::after { content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none; }
 .spread-title { position: absolute; left: 128px; top: 92px; }
 .spread-book { position: absolute; left: 250px; top: 294px; display: flex; align-items: stretch; gap: 68px; }
-.spread-card { width: 760px; height: 984px; padding: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 20px 60px var(--shadow); overflow: hidden; }
+.spread-card { width: 760px; height: 984px; padding: 0; border: 1px solid rgba(168,144,128,.10); border-radius: 16px; background: var(--paper); box-shadow: 0 24px 64px var(--shadow); overflow: hidden; }
 .spread-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-.spine { width: 28px; height: 984px; border-radius: 999px; background: linear-gradient(90deg, rgba(155,175,151,.10), rgba(196,133,106,.24), rgba(201,169,110,.18)); }
+.spine { width: 18px; height: 984px; border-radius: 999px; background: linear-gradient(90deg, rgba(168,144,128,.04), rgba(201,148,138,.30), rgba(168,144,128,.06)); }
 .cover-copy { position: absolute; left: 112px; top: 122px; z-index: 5; }
-.cover-card { position: absolute; width: 880px; height: 1139px; padding: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 20px 60px var(--shadow); transform-origin: 50% 82%; overflow: hidden; }
+.cover-card { position: absolute; width: 880px; height: 1139px; padding: 0; border: 1px solid rgba(168,144,128,.12); border-radius: 16px; background: var(--paper); box-shadow: 0 26px 70px var(--shadow); transform-origin: 50% 82%; overflow: hidden; }
 .cover-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 .detail-copy { position: absolute; left: 118px; top: 94px; z-index: 3; }
-.detail-card { position: absolute; left: 260px; top: 260px; width: 1280px; height: 760px; overflow: hidden; border-radius: 16px; background: var(--paper); box-shadow: 0 20px 60px var(--shadow); }
-.detail-card img { width: 100%; height: 1382px; object-fit: cover; object-position: top center; display: block; }
+.detail-card { position: absolute; left: 260px; top: 260px; width: 1280px; height: 760px; overflow: hidden; border: 1px solid rgba(168,144,128,.10); border-radius: 18px; background: var(--paper); box-shadow: 0 32px 82px rgba(74,56,47,.16); }
+.detail-card img { width: 100%; height: 1382px; object-fit: cover; object-position: top center; display: block; } /* The 760px viewport reveals the top 55% of the page. */
 .bundle-heading { position: absolute; left: 110px; top: 90px; z-index: 4; }
 .bundle-heading h1 { max-width: 900px; }
+.bundle-count { position: absolute; right: 110px; top: 116px; z-index: 4; padding: 14px 24px; border: 1px solid rgba(201,148,138,.35); border-radius: 999px; background: rgba(255,253,251,.82); color: var(--taupe); font: 600 16px 'Inter', sans-serif; letter-spacing: .10em; text-transform: uppercase; }
 .bundle-grid { position: absolute; left: 238px; top: 306px; display: grid; grid-template-columns: repeat(6, 235px); grid-auto-rows: 304px; column-gap: 57px; row-gap: 52px; }
-.bundle-card { width: 235px; height: 304px; padding: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 20px 60px var(--shadow); overflow: hidden; }
+.bundle-card { width: 235px; height: 304px; padding: 0; border: 1px solid rgba(168,144,128,.10); border-radius: 14px; background: var(--paper); box-shadow: 0 18px 42px rgba(74,56,47,.13); overflow: hidden; }
 .bundle-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-.fan-card { position: absolute; width: 420px; height: 544px; padding: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 20px 60px var(--shadow); transform-origin: 50% 92%; overflow: hidden; }
+.fan-card { position: absolute; width: 420px; height: 544px; padding: 0; border: 1px solid rgba(168,144,128,.10); border-radius: 16px; background: var(--paper); box-shadow: 0 22px 58px rgba(74,56,47,.14); transform-origin: 50% 92%; overflow: hidden; }
 .fan-card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 """
 
@@ -515,24 +518,22 @@ span { display: block; margin-top: 26px; max-width: 650px; color: var(--sub); fo
 def _contact_sheet_css() -> str:
     return """
 :root {
-  --bg: #FAF7F4;
-  --paper: #FFFFFF;
-  --ink: #1E1A18;
-  --sub: #7A6E68;
-  --accent: #C4856A;
-  --accent-light: #F0DDD5;
-  --accent-2: #9BAF97;
-  --gold: #C9A96E;
-  --line: #EDE5DF;
-  --shadow: rgba(80, 50, 35, 0.12);
+  --bg: #F7F3EF;
+  --paper: #FFFDFB;
+  --ink: #2F2926;
+  --sub: #746A64;
+  --accent: #C9948A;
+  --taupe: #A89080;
+  --line: #E8DDD7;
+  --shadow: rgba(74, 56, 47, 0.14);
 }
-.contact-sheet { position: relative; width: 100%; height: 100%; padding: var(--margin); background: radial-gradient(ellipse at 70% 30%, #F5EDE6 0%, var(--bg) 60%); }
-.contact-sheet::before { content: ""; position: absolute; inset: 32px; border: 1px solid var(--line); pointer-events: none; }
-h1 { margin: 0 0 38px; color: var(--ink); font: 300 56px/1.05 'Cormorant Garamond', serif; letter-spacing: -0.02em; }
+.contact-sheet { position: relative; width: 100%; height: 100%; padding: var(--margin); background: radial-gradient(circle at 78% 18%, #FAFAFA 0%, var(--bg) 58%, #F1E9E3 100%); }
+.contact-sheet::before { content: ""; position: absolute; inset: 32px; border: 1px solid rgba(168,144,128,.22); pointer-events: none; }
+h1 { margin: 0 0 38px; color: var(--ink); font: 600 56px/1.08 'Playfair Display', serif; letter-spacing: -0.025em; }
 .contact-grid { display: grid; grid-template-columns: repeat(var(--columns), var(--thumb-w)); gap: var(--gutter); }
 figure { margin: 0; width: var(--thumb-w); }
-figure img { display: block; width: var(--thumb-w); height: var(--thumb-h); object-fit: cover; object-position: top center; background: var(--paper); border-radius: 16px; box-shadow: 0 20px 60px var(--shadow); }
-figcaption { height: 32px; padding-top: 12px; color: var(--sub); font: 500 18px 'DM Sans', sans-serif; letter-spacing: .10em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+figure img { display: block; width: var(--thumb-w); height: var(--thumb-h); padding: 8px; object-fit: contain; object-position: center; background: var(--paper); border: 1px solid rgba(168,144,128,.10); border-radius: 16px; box-shadow: 0 18px 44px var(--shadow); }
+figcaption { height: 32px; padding-top: 12px; color: var(--taupe); font: 600 18px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 """
 
 
@@ -607,8 +608,8 @@ def _write_fallback_png(output_path: Path, width: int, height: int, sources: Seq
     canvas.rect(width // 18, height // 16, width - width // 9, height - height // 8, (250, 250, 250))
     canvas.rect(width // 12, height // 10, width - width // 6, max(4, height // 300), (168, 144, 128))
     if sources:
-        canvas.text(_contact_label(sources[0].stem), width // 12, height // 8, max(10, min(width, height) // 80), (45, 39, 35))
-    canvas.text("HTML render fallback", width // 12, height // 8 + max(26, height // 35), max(8, min(width, height) // 110), (127, 112, 104))
+        canvas.text(_contact_label(sources[0].stem), width // 12, height // 8, max(10, min(width, height) // 80), (47, 41, 38))
+    canvas.text("Preview render unavailable", width // 12, height // 8 + max(26, height // 35), max(8, min(width, height) // 110), (116, 106, 100))
     write_png(canvas, output_path)
 
 
