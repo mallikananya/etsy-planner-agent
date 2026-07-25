@@ -13,7 +13,7 @@ from planner_generator.brand_system import Palette, atelier_system
 from planner_generator.market_intelligence.models import DifferentiationBrief, ListingUpgradePath, NicheBrief, ProductConcept
 from planner_generator.planner_specs.models import BundleSpec, PageSpec
 from planner_generator.rendering.html_to_png import render_html_to_png
-from planner_generator.review import Bitmap, read_png, write_png
+from planner_generator.review import Bitmap, read_png
 from planner_generator.theme_engine.models import Theme
 
 
@@ -506,7 +506,7 @@ def _write_slide_png(path: Path, slide: CarouselSlide, context: _CampaignContext
         with suppress(FileNotFoundError):
             html_path.unlink()
     if not rendered:
-        _fallback_png(path, palette, slide.assets[:1])
+        raise RuntimeError(f"Playwright could not render carousel slide: {path}")
 
 
 def _slide_page(class_name: str, body: str) -> str:
@@ -886,33 +886,17 @@ def _primary_mockup_readable(slide: CarouselSlide) -> bool:
     return any(w >= 520 and h >= 360 for _, _, _, w, h in slide.placements)
 
 
-def _fallback_png(path: Path, palette: Palette, assets: Sequence[SourceAsset]) -> None:
-    canvas = Bitmap.solid(LISTING_WIDTH, LISTING_HEIGHT, (250, 250, 248))
-    canvas.rect(0, 0, LISTING_WIDTH, 24, (201, 148, 138))
-    canvas.rect(96, 96, LISTING_WIDTH - 192, LISTING_HEIGHT - 192, (247, 243, 239))
-    canvas.text("HTML render fallback", 140, 150, 24, (42, 36, 32))
-    if assets:
-        canvas.text(_display_name(assets[0].path.stem), 140, 200, 14, (122, 110, 104))
-    write_png(canvas, path)
-
-
 def _render_html_png(output_path: Path, width: int, height: int, body: str, css: str) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     html_path = output_path.with_suffix(".html")
     html_path.write_text(_html_document(width, height, body, css), encoding="utf-8")
     try:
-        from playwright.sync_api import sync_playwright
-    except ImportError as exc:
-        raise RuntimeError("Playwright is required for image rendering. Install with `pip install playwright` and run `playwright install chromium`.") from exc
-
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        try:
-            page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-            page.goto(html_path.resolve().as_uri(), wait_until="networkidle")
-            page.screenshot(path=str(output_path), full_page=False, animations="disabled")
-        finally:
-            browser.close()
+        rendered = render_html_to_png(html_path, output_path, width, height)
+    finally:
+        with suppress(FileNotFoundError):
+            html_path.unlink()
+    if not rendered:
+        raise RuntimeError(f"Playwright could not render listing asset: {output_path}")
 
 
 def _html_document(width: int, height: int, body: str, css: str) -> str:
