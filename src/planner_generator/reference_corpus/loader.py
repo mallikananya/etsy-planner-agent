@@ -11,6 +11,12 @@ from .errors import ReferenceValidationError
 from .models import ReferenceCorpus
 
 
+MAX_SOURCE_FILE_BYTES = 1_048_576
+MAX_YAML_NESTING = 12
+MAX_COLLECTION_ITEMS = 1_000
+MAX_SCALAR_CHARS = 16_384
+
+
 @dataclass(frozen=True)
 class _Line:
     indent: int
@@ -28,10 +34,20 @@ def load_reference_corpus(path: Path) -> ReferenceCorpus:
 
     source_path = Path(path)
     try:
-        text = source_path.read_text(encoding="utf-8")
+        raw = source_path.read_bytes()
     except (OSError, UnicodeError) as error:
         raise ReferenceValidationError(
             f"Unable to read reference corpus '{source_path}': {error}"
+        ) from error
+    if len(raw) > MAX_SOURCE_FILE_BYTES:
+        raise ReferenceValidationError(
+            f"Reference corpus exceeds the {MAX_SOURCE_FILE_BYTES}-byte limit"
+        )
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeError as error:
+        raise ReferenceValidationError(
+            f"Unable to decode reference corpus '{source_path}' as UTF-8"
         ) from error
     data = _parse_safe_yaml(text)
     if not isinstance(data, dict):
@@ -43,9 +59,11 @@ def _parse_safe_yaml(text: str) -> Any:
     stripped = text.lstrip()
     if stripped.startswith("{") or stripped.startswith("["):
         try:
-            return json.loads(text, object_pairs_hook=_reject_duplicate_json_keys)
-        except json.JSONDecodeError as error:
+            value = json.loads(text, object_pairs_hook=_reject_duplicate_json_keys)
+        except (json.JSONDecodeError, RecursionError) as error:
             raise ReferenceValidationError(f"Invalid JSON-compatible YAML: {error}") from error
+        _validate_loaded_shape(value)
+        return value
 
     lines = _tokenize(text)
     if not lines:
@@ -54,6 +72,7 @@ def _parse_safe_yaml(text: str) -> Any:
     if next_index != len(lines):
         line = lines[next_index]
         raise ReferenceValidationError(f"Unexpected content on line {line.number}")
+    _validate_loaded_shape(value)
     return value
 
 
@@ -78,6 +97,14 @@ def _tokenize(text: str) -> Tuple[_Line, ...]:
         if indent % 2:
             raise ReferenceValidationError(
                 f"Indentation must use multiples of two spaces on line {number}"
+            )
+        if indent // 2 > MAX_YAML_NESTING:
+            raise ReferenceValidationError(
+                f"YAML nesting exceeds the {MAX_YAML_NESTING}-level limit on line {number}"
+            )
+        if len(without_comment.strip()) > MAX_SCALAR_CHARS:
+            raise ReferenceValidationError(
+                f"YAML line exceeds the {MAX_SCALAR_CHARS}-character limit on line {number}"
             )
         tokens.append(_Line(indent, without_comment.strip(), number))
     return tuple(tokens)
@@ -213,12 +240,16 @@ def _looks_like_mapping(value: str) -> bool:
 
 
 def _parse_scalar(value: str, line_number: int) -> Any:
+    if len(value) > MAX_SCALAR_CHARS:
+        raise ReferenceValidationError(
+            f"Scalar exceeds the {MAX_SCALAR_CHARS}-character limit on line {line_number}"
+        )
     if value.startswith(("!", "&", "*")) or " !!" in value:
         raise ReferenceValidationError(f"Unsupported or unsafe YAML feature on line {line_number}")
     if value.startswith('"'):
         try:
             parsed = json.loads(value)
-        except json.JSONDecodeError as error:
+        except (json.JSONDecodeError, RecursionError) as error:
             raise ReferenceValidationError(
                 f"Invalid quoted scalar on line {line_number}: {error}"
             ) from error
@@ -248,3 +279,28 @@ def _parse_scalar(value: str, line_number: int) -> Any:
             return float(value)
         except ValueError:
             return value
+
+
+def _validate_loaded_shape(value: Any, depth: int = 0) -> None:
+    if depth > MAX_YAML_NESTING:
+        raise ReferenceValidationError(
+            f"Reference data exceeds the {MAX_YAML_NESTING}-level nesting limit"
+        )
+    if isinstance(value, dict):
+        if len(value) > MAX_COLLECTION_ITEMS:
+            raise ReferenceValidationError("Reference mapping exceeds the item limit")
+        for key, child in value.items():
+            if not isinstance(key, str) or len(key) > MAX_SCALAR_CHARS:
+                raise ReferenceValidationError("Reference mapping key exceeds the scalar limit")
+            _validate_loaded_shape(child, depth + 1)
+        return
+    if isinstance(value, list):
+        if len(value) > MAX_COLLECTION_ITEMS:
+            raise ReferenceValidationError("Reference list exceeds the item limit")
+        for child in value:
+            _validate_loaded_shape(child, depth + 1)
+        return
+    if isinstance(value, str) and len(value) > MAX_SCALAR_CHARS:
+        raise ReferenceValidationError(
+            f"Reference scalar exceeds the {MAX_SCALAR_CHARS}-character limit"
+        )

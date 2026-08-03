@@ -22,7 +22,7 @@ def test_reference_schema_uses_json_schema_2020_12() -> None:
 
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
     assert schema["properties"]["sources"]["items"]["$ref"] == "#/$defs/source"
-    assert schema["$defs"]["source"]["properties"]["url"]["pattern"] == "^https?://"
+    assert schema["$defs"]["source"]["properties"]["url"]["pattern"] == "^https://"
 
 
 def test_bundled_reference_docs_are_nonempty_and_matrix_ids_are_known() -> None:

@@ -38,7 +38,7 @@
       "properties": {
         "source_id": {
           "type": "string",
-          "minLength": 1
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
         },
         "title": {
           "type": "string",
@@ -46,7 +46,7 @@
         },
         "url": {
           "type": "string",
-          "pattern": "^https?://"
+          "pattern": "^https://"
         },
         "publisher": {
           "type": "string",

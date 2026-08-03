@@ -2,7 +2,7 @@
 
 ## Phase 1: Canonical Truth and Pipeline Foundation
 
-Status: implemented on `codex/canonical-product-foundation`, pending final verification and merge.
+Status: implemented as the prerequisite canonical foundation.
 
 Sequence:
 
@@ -28,25 +28,38 @@ Exit checks:
 - all tests passing with at least 80% coverage on new and changed modules;
 - no commercial product or Etsy draft generated.
 
-## Phase 2: Canonical product composition
+## Phase 2: Reference and Asset Intelligence
 
-Planned only after Phase 1 approval:
+Status: implemented and verified on `codex/reference-asset-intelligence`.
 
-- expand page composition behind `ProductSpecification`;
-- add reusable, specification-driven page components;
-- introduce larger fixtures without hardcoded product inventory;
-- preserve canonical artifact, evidence, and quality contracts.
+- ingest multiple configured public references through platform-specific or generic adapters;
+- retain bounded source/retrieval evidence while discarding source media bytes;
+- keep product facts separate from campaign observations;
+- synthesize shared and niche principles into four generated corpus documents;
+- create immutable asset, license, AI/code provenance, usage-scope, and policy contracts;
+- reject ambiguous, incompatible, paid, copied, branded, or technically invalid assets;
+- gate declared compiler assets before output paths or render side effects;
+- expose only validation and intelligence commands, with deterministic offline fixtures.
 
-## Phase 3: Commercial packaging and campaigns
+## Phase 3: Product-family and template platform
 
-Planned only after canonical product composition is accepted:
+Planned only after Phase 2 approval:
+
+- add reusable, specification-driven page and product-family templates;
+- compose only with approved registry assets and canonical product truth;
+- introduce larger non-commercial fixtures before full product generation;
+- preserve exact render, preview, evidence, and quality contracts.
+
+## Phase 4: Commercial packaging and campaigns
+
+Planned only after the template platform is accepted:
 
 - package customer deliverables from canonical assets;
 - generate listing visuals exclusively from canonical rasters;
-- allow SEO and market systems to describe, never redefine, the accepted product;
+- allow SEO and market systems to describe, never redefine, accepted identity;
 - require claim evidence and human approval before marketplace actions.
 
-## Phase 4: Etsy integration
+## Phase 5: Etsy integration
 
 Planned only after packaging and campaign review:
 

@@ -8,6 +8,9 @@ __pycache__/
 .coverage
 coverage.xml
 htmlcov/
+/.asset-cache/
+/.reference-cache/
+/asset-quarantine/
 /ai-content-pipeline/
 .pycache/
 .DS_Store

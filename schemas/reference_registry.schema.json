@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.example/schemas/reference-registry-1.0.json",
+  "title": "Atelier Aurelia Reference Intelligence Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "registry_sha256", "records"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "registry_sha256": {"$ref": "#/$defs/sha256"},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {"$ref": "#/$defs/referenceRecord"}
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "stringArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 16384}
+    },
+    "imageEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "media_type", "sha256", "size_bytes"],
+      "properties": {
+        "url": {"type": "string", "pattern": "^https://"},
+        "media_type": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "retrievalEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested_url",
+        "final_url",
+        "retrieved_on",
+        "access_status",
+        "status_code",
+        "media_type",
+        "content_sha256",
+        "content_size_bytes",
+        "image_evidence",
+        "error"
+      ],
+      "properties": {
+        "requested_url": {"type": "string", "pattern": "^https://"},
+        "final_url": {"type": "string", "pattern": "^https://"},
+        "retrieved_on": {"type": "string", "format": "date"},
+        "access_status": {"enum": ["accessible", "inaccessible"]},
+        "status_code": {
+          "oneOf": [
+            {"type": "integer", "minimum": 100, "maximum": 599},
+            {"type": "null"}
+          ]
+        },
+        "media_type": {"type": ["string", "null"]},
+        "content_sha256": {
+          "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "content_size_bytes": {"type": "integer", "minimum": 0},
+        "image_evidence": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/imageEvidence"}
+        },
+        "error": {"type": ["string", "null"]}
+      }
+    },
+    "productObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modality",
+        "architecture",
+        "page_families",
+        "navigation",
+        "formats",
+        "breadth",
+        "functional_proof",
+        "compatibility_proof"
+      ],
+      "properties": {
+        "modality": {"type": "string"},
+        "architecture": {"type": "string"},
+        "page_families": {"$ref": "#/$defs/stringArray"},
+        "navigation": {"$ref": "#/$defs/stringArray"},
+        "formats": {"$ref": "#/$defs/stringArray"},
+        "breadth": {"$ref": "#/$defs/stringArray"},
+        "functional_proof": {"$ref": "#/$defs/stringArray"},
+        "compatibility_proof": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "campaignObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visual_hierarchy",
+        "typography",
+        "density",
+        "coherence",
+        "hero_strategy",
+        "carousel_strategy",
+        "mockup_logic",
+        "emotional_proof",
+        "abundance_proof"
+      ],
+      "properties": {
+        "visual_hierarchy": {"$ref": "#/$defs/stringArray"},
+        "typography": {"$ref": "#/$defs/stringArray"},
+        "density": {"type": "string"},
+        "coherence": {"$ref": "#/$defs/stringArray"},
+        "hero_strategy": {"$ref": "#/$defs/stringArray"},
+        "carousel_strategy": {"$ref": "#/$defs/stringArray"},
+        "mockup_logic": {"$ref": "#/$defs/stringArray"},
+        "emotional_proof": {"$ref": "#/$defs/stringArray"},
+        "abundance_proof": {"$ref": "#/$defs/stringArray"}
+      }
+    },
+    "referenceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_kind",
+        "retrieval",
+        "product",
+        "campaign",
+        "extraction_confidence",
+        "reusable_principles",
+        "prohibited_elements",
+        "topics"
+      ],
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"},
+        "source_kind": {
+          "enum": [
+            "etsy_listing",
+            "etsy_shop",
+            "pinterest",
+            "public_product_page",
+            "visual_reference",
+            "public_document"
+          ]
+        },
+        "retrieval": {"$ref": "#/$defs/retrievalEvidence"},
+        "product": {"$ref": "#/$defs/productObservation"},
+        "campaign": {"$ref": "#/$defs/campaignObservation"},
+        "extraction_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "reusable_principles": {"$ref": "#/$defs/stringArray"},
+        "prohibited_elements": {"$ref": "#/$defs/stringArray"},
+        "topics": {"$ref": "#/$defs/stringArray"}
+      }
+    }
+  }
+}

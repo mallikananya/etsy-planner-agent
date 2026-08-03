@@ -78,18 +78,34 @@ def test_reference_corpus_rejects_duplicate_ids_and_urls(
         ReferenceCorpus(schema_version="1.0", sources=sources)
 
 
-def test_reference_source_requires_an_http_or_https_url() -> None:
-    with pytest.raises(ReferenceValidationError, match="http"):
+@pytest.mark.parametrize("url", ["file:///tmp/reference.pdf", "http://example.org"])
+def test_reference_source_requires_a_public_https_url(url: str) -> None:
+    with pytest.raises(ReferenceValidationError, match="https"):
         ReferenceSource(
             source_id="local-file",
             title="Local file",
-            url="file:///tmp/reference.pdf",
+            url=url,
             publisher="Unknown",
             source_type="guidance",
             accessed_on="2026-08-03",
             topics=("print-standards",),
             usage_notes="Not a public URL.",
             license_notes="Unknown.",
+        )
+
+
+def test_reference_source_id_is_safe_for_generated_citations() -> None:
+    with pytest.raises(ReferenceValidationError, match="source_id"):
+        ReferenceSource(
+            source_id="bad] [ref:injected",
+            title="Unsafe ID",
+            url="https://example.org/reference",
+            publisher="Example",
+            source_type="guidance",
+            accessed_on="2026-08-03",
+            topics=("topic",),
+            usage_notes="Reference only.",
+            license_notes="Do not copy.",
         )
 
 

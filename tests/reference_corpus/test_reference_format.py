@@ -16,7 +16,7 @@ def test_reference_format_has_unique_public_source_bindings() -> None:
 
     assert len(corpus.source_ids) == len(set(corpus.source_ids))
     assert len(corpus.sources) == len({source.url for source in corpus.sources})
-    assert all(source.url.startswith(("http://", "https://")) for source in corpus.sources)
+    assert all(source.url.startswith("https://") for source in corpus.sources)
 
     schema = json.loads((ROOT / "schemas/reference_corpus.schema.json").read_text())
     Draft202012Validator(schema).validate(corpus.to_dict())

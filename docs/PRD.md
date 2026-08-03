@@ -18,6 +18,17 @@ Phase 1 accepts one immutable, versioned `ProductSpecification`. The resolved pr
 
 The phase has one public product compiler and one `CanonicalRenderCoordinator`. It renders only the two-page foundation fixture needed to prove PDF, preview, provenance, navigation, and manifest contracts.
 
+## Phase 2: Reference and Asset Intelligence
+
+Phase 2 adds two connected evidence systems without expanding into product generation:
+
+- a reference corpus for Etsy listings, Etsy shops, Pinterest, public product pages, visual references, and evidence-only public documents;
+- an asset registry for original code output, original AI output, public-domain, open-source, verified free-commercial-use, and user-provided assets.
+
+Reference ingestion records requested/final URLs, date, access result, HTTP/media evidence, hashes, source modality, product architecture, page families, navigation, formats, breadth, product proof, campaign hierarchy, typography, density, coherence, hero/carousel/mockup logic, commercial proof, confidence, safe principles, and prohibited derivations. Product and campaign observations are immutable separate objects. Retrieved source media is hashed and discarded; it never becomes product artwork.
+
+Asset evaluation is reject-by-default. Every approved record binds creator/source, license evidence, commercial/modification/redistribution facts, attribution obligations, Etsy compatibility, retrieval date, content hash, local ID/path, usage scopes, product usage, technical review, and provenance. AI assets additionally bind provider, model, prompt hash, generation date, output hash, and allowed use; they cannot provide required text. Missing provider-license evidence rejects an AI output, while complete evidence advances it only to originality and protected-brand review.
+
 ## Required behavior
 
 1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
@@ -31,7 +42,7 @@ The phase has one public product compiler and one `CanonicalRenderCoordinator`. 
 9. Reference sources are added as data, without Python changes.
 10. Missing or ambiguous asset licenses block validation.
 
-## Phase 1 boundaries
+## Current boundaries
 
 In scope:
 
@@ -40,7 +51,10 @@ In scope:
 - deterministic rendering, hashing, and manifests;
 - exact canonical previews and a minimal contact sheet;
 - quality, evidence, revision-decision, reference, and asset-license contracts;
-- foundation-only CLI commands and tests.
+- foundation and intelligence-only CLI commands and tests;
+- pinned, bounded public-HTTPS reference retrieval;
+- offline snapshot ingestion for deterministic tests;
+- generated corpus documents and a pre-render asset approval gate.
 
 Out of scope:
 

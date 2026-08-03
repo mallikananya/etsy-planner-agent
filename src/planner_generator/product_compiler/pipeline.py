@@ -5,6 +5,8 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from planner_generator.assets.models import UsageScope
+from planner_generator.assets.policy import AssetGateError
 from planner_generator.artifacts.hashing import canonical_json_bytes, sha256_file
 from planner_generator.artifacts.models import ArtifactManifest
 from planner_generator.artifacts.store import ArtifactStore
@@ -38,10 +40,13 @@ def compile_product(
     output_root: str | Path,
     run_id: str | None = None,
     coordinator: CanonicalRenderCoordinator | None = None,
+    asset_registry=None,
+    asset_root: str | Path | None = None,
 ) -> CompilationResult:
     """Compile one immutable specification through the only canonical render path."""
 
     validate_product_specification(specification)
+    _authorize_declared_assets(specification, asset_registry, asset_root)
     context = resolve_product_context(specification, output_root, run_id=run_id)
     store = ArtifactStore(context.paths)
     workflow_state_path = context.paths.prepare_destination(
@@ -89,6 +94,64 @@ def compile_product(
         contact_sheet_path=render_result.contact_sheet_path,
         claim_evidence=claim_evidence,
     )
+
+
+def _authorize_declared_assets(specification, asset_registry, asset_root) -> None:
+    if not specification.assets:
+        return
+    if asset_registry is None:
+        asset_ids = ", ".join(asset.asset_id for asset in specification.assets)
+        raise AssetGateError(
+            "Declared assets require an approved Phase 2 asset registry: {}.".format(asset_ids)
+        )
+    for asset in specification.assets:
+        scope = UsageScope(asset.usage_scope)
+        if scope is not UsageScope.PRODUCT_EMBEDDED:
+            raise AssetGateError(
+                "The canonical product compiler accepts only product_embedded assets; "
+                "'{}' declares {}.".format(asset.asset_id, scope.value)
+            )
+        record = asset_registry.require_approved(asset.asset_id, scope)
+        file_path = _resolve_registered_asset_path(asset_root, record.relative_path)
+        record = asset_registry.require_approved(
+            asset.asset_id, scope, file_path=file_path
+        )
+        mismatches = []
+        if record.relative_path != asset.path:
+            mismatches.append("path")
+        if record.license_id != asset.license:
+            mismatches.append("license")
+        if record.source_type.value != asset.origin:
+            mismatches.append("origin")
+        if mismatches:
+            raise AssetGateError(
+                "Asset '{}' registry binding does not match specification fields: {}.".format(
+                    asset.asset_id, ", ".join(mismatches)
+                )
+            )
+
+
+def _resolve_registered_asset_path(asset_root, relative_path: str) -> Path:
+    if asset_root is None:
+        raise AssetGateError(
+            "Declared product assets require an explicit asset root for byte verification."
+        )
+    root = Path(asset_root).absolute()
+    if not root.is_dir():
+        raise AssetGateError("The configured asset root is missing or not a directory.")
+    candidate = root.joinpath(*relative_path.split("/"))
+    try:
+        candidate.absolute().relative_to(root)
+    except ValueError as error:
+        raise AssetGateError("Registered asset path escapes its asset root.") from error
+    current = candidate
+    while True:
+        if current.is_symlink():
+            raise AssetGateError("Registered asset paths cannot contain symlinks.")
+        if current == current.parent:
+            break
+        current = current.parent
+    return candidate
 
 
 def _evaluate_requested_claims(context, manifest) -> tuple[tuple[ClaimEvidence, ...], tuple[QAResult, ...]]:

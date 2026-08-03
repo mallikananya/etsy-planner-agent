@@ -204,6 +204,14 @@
             "owned",
             "proprietary"
           ]
+        },
+        "usage_scope": {
+          "enum": [
+            "customer_file_redistributed",
+            "product_embedded",
+            "marketing_only",
+            "source_only"
+          ]
         }
       }
     },

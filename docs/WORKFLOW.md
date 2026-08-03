@@ -1,6 +1,6 @@
-# Canonical Foundation Workflow
+# Canonical Foundation and Intelligence Workflow
 
-Only the foundation workflow is public in Phase 1. Legacy commercial generation, campaign preview, bundle export, and Etsy draft commands are intentionally disabled.
+Only foundation and intelligence workflows are public through Phase 2. Legacy commercial generation, campaign preview, bundle export, and Etsy draft commands remain intentionally disabled.
 
 ## 1. Validate the product specification
 
@@ -52,8 +52,35 @@ Review `manifests/quality-report.json` and `workflow-state.json`. Run roots are 
 
 ## Reference maintenance
 
-Add or edit source records in `specs/references/sources.yaml`. No code change is required. The loader validates the file against the reference-corpus contract. See `docs/references/` for the corpus, matrix, commercial-pattern notes, and Atelier Aurelia quality standard.
+Add or edit source records in `specs/references/sources.yaml`; no Python change is required. Validate them with:
 
-## Prohibited Phase 1 outputs
+```bash
+planner-generator validate-reference-corpus --sources specs/references/sources.yaml
+```
+
+For a live public-HTTPS build, use `build-reference-intelligence --live`. For deterministic CI and smoke verification, provide both `--snapshot-map` and `--snapshot-root`. The build writes a digest-bound structured registry and regenerates all four files under `docs/references/`. Do not edit those generated documents by hand; freshness validation rejects disconnected changes.
+
+The retriever pins a prevalidated public IP to the original TLS hostname, ignores ambient proxy/cookie/credential state, bounds redirects and bytes, accepts only HTML plus safe raster image types, and stores only hashes and metadata. An inaccessible source becomes an explicit review record and contributes no pattern.
+
+## Asset registry workflow
+
+```text
+candidate bytes + source/license evidence
+  -> immutable AssetRecord
+  -> reject-by-default license and usage-scope policy
+  -> technical raster validation and hash match
+  -> atomic acquisition and immutable registry update
+  -> compiler authorization before any render side effect
+```
+
+Validate the registry with:
+
+```bash
+planner-generator validate-asset-registry --registry specs/assets/registry.json
+```
+
+The permitted scopes are `customer_file_redistributed`, `product_embedded`, `marketing_only`, and `source_only`. A marketing-only asset is rejected from customer output. Required attribution propagates from the approved record. Reference media, copied seller content, protected branding, paid candidates, unclear rights, incompatible redistribution, or incomplete generated provenance are hard rejections or quarantine outcomes. AI generation starts rejected without provider-license evidence and remains `NEEDS_REVIEW` for originality and protected-brand checks after that evidence is supplied.
+
+## Prohibited Phase 2 outputs
 
 Do not create a customer bundle, ZIP package, listing campaign, marketplace payload, Etsy draft, or full commercial planner during this phase.

@@ -275,6 +275,7 @@ class AssetInput:
     path: str
     origin: str
     license: str
+    usage_scope: str = "product_embedded"
 
     def __post_init__(self) -> None:
         validate_identifier(self.asset_id, "asset_id")
@@ -282,17 +283,31 @@ class AssetInput:
         if not isinstance(self.origin, str) or not self.origin.strip():
             raise ValueError("Asset origin must be explicitly provided.")
         object.__setattr__(self, "license", validate_license(self.license, "asset license"))
+        allowed_scopes = {
+            "customer_file_redistributed",
+            "product_embedded",
+            "marketing_only",
+            "source_only",
+        }
+        if self.usage_scope not in allowed_scopes:
+            raise ValueError(
+                "Asset usage_scope must be one of: {}.".format(", ".join(sorted(allowed_scopes)))
+            )
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "AssetInput":
         require_object_fields(
-            data, ("asset_id", "path", "origin", "license"), label="asset input"
+            data,
+            ("asset_id", "path", "origin", "license"),
+            optional=("usage_scope",),
+            label="asset input",
         )
         return cls(
             asset_id=data["asset_id"],
             path=data["path"],
             origin=data["origin"],
             license=data.get("license"),
+            usage_scope=data.get("usage_scope", "product_embedded"),
         )
 
     def to_dict(self) -> Dict[str, str]:
@@ -301,6 +316,7 @@ class AssetInput:
             "path": self.path,
             "origin": self.origin,
             "license": self.license,
+            "usage_scope": self.usage_scope,
         }
 
 
