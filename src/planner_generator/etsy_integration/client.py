@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
+
 
 @dataclass(frozen=True)
 class EtsyDraftPlan:
@@ -22,6 +24,8 @@ class EtsyDraftClient:
     """
 
     def create_draft_plan(self, bundle_manifest_path: str | Path, output_dir: str | Path) -> EtsyDraftPlan:
+        raise LegacyGenerationDisabledError("Etsy draft preparation is disabled in Phase 1.")
+
         manifest_path = Path(bundle_manifest_path)
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         bundle_dir = manifest_path.parent

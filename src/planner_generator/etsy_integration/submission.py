@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Literal
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.etsy_integration.api import EtsyDraftApiClient, UrllibEtsyTransport
 from planner_generator.etsy_integration.config import EtsyApiConfig
 from planner_generator.etsy_integration.review import build_etsy_review_handoff
@@ -26,6 +27,8 @@ def submit_etsy_draft(
     config: EtsyApiConfig | None = None,
     api_client: EtsyDraftApiClient | None = None,
 ) -> EtsyDraftSubmissionResult:
+    raise LegacyGenerationDisabledError("Etsy draft submission is disabled in Phase 1.")
+
     payload_path = Path(payload_path)
     draft_payload = json.loads(payload_path.read_text(encoding="utf-8"))
     bundle_dir = payload_path.parent.parent

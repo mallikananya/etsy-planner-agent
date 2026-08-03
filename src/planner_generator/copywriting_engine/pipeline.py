@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.listing_assets.metadata import generate_listing_metadata
 from planner_generator.workflow.context import WorkflowContext
 from planner_generator.workflow.state import file_details, manifest_path, update_manifest
@@ -17,6 +18,9 @@ class CopywritingResult:
 
 
 def generate_copy(context: WorkflowContext) -> CopywritingResult:
+    raise LegacyGenerationDisabledError(
+        "Commercial listing copy generation is disabled in Phase 1."
+    )
     existing_manifest = json.loads(manifest_path(context.output_dir).read_text(encoding="utf-8"))
     listing_dir = context.output_dir / "listing"
     copy_dir = context.output_root / "copy"

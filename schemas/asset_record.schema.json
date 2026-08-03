@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.local/asset_record.schema.json",
+  "title": "Asset Record",
+  "description": "Exact-byte artifact record with run coordinates, licensing, and provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "kind",
+    "media_type",
+    "relative_path",
+    "size_bytes",
+    "sha256",
+    "product_id",
+    "revision",
+    "run_id",
+    "license",
+    "provenance"
+  ],
+  "properties": {
+    "asset_id": {"$ref": "#/$defs/identifier"},
+    "kind": {"$ref": "#/$defs/identifier"},
+    "media_type": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+    },
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "not": {"pattern": "(?:^/|^\\.\\.(?:/|$)|(?:^|/)\\.\\.(?:/|$)|\\\\)"}
+    },
+    "size_bytes": {"type": "integer", "minimum": 0},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "product_id": {"$ref": "#/$defs/identifier"},
+    "revision": {"$ref": "#/$defs/identifier"},
+    "run_id": {"$ref": "#/$defs/identifier"},
+    "license": {
+      "enum": [
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "CC-BY-4.0",
+        "CC0-1.0",
+        "MIT",
+        "OFL-1.1",
+        "generated",
+        "owned",
+        "proprietary"
+      ]
+    },
+    "provenance": {
+      "oneOf": [
+        {"$ref": "#/$defs/provenance"},
+        {"type": "null"}
+      ]
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_asset_id", "source_sha256", "page_number", "derivation"],
+      "properties": {
+        "source_asset_id": {"$ref": "#/$defs/identifier"},
+        "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "page_number": {"type": ["integer", "null"], "minimum": 1},
+        "derivation": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

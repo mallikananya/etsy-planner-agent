@@ -37,7 +37,12 @@ def load_market_signals(path: str | Path) -> List[MarketSignal]:
     return [signal for signal in signals if signal.phrase]
 
 
-def build_market_brief(bundle: BundleSpec, pages: Iterable[PageSpec] | None = None, signals: Iterable[MarketSignal] | None = None) -> NicheBrief:
+def build_market_brief(
+    bundle: BundleSpec,
+    pages: Iterable[PageSpec] | None = None,
+    signals: Iterable[MarketSignal] | None = None,
+) -> NicheBrief:
+    """Build an advisory opportunity brief without accepting a product identity."""
     ranked = sorted(signals or _bundle_signals(bundle, pages or []), key=_opportunity_score, reverse=True)
     if not ranked:
         ranked = _bundle_signals(bundle, pages or [])
@@ -66,8 +71,9 @@ def build_market_brief(bundle: BundleSpec, pages: Iterable[PageSpec] | None = No
     visual_keywords = _unique(visuals + _visuals_from_keywords(primary_keywords) + DEFAULT_VISUALS)[:8]
     focus = _unique(page_focus + _page_focus_from_pages(pages or []))[:8]
 
+    opportunity_name = _title_case(winner.phrase)
     return NicheBrief(
-        name=_title_case(winner.phrase),
+        name=opportunity_name,
         slug=_slug(winner.phrase),
         audience=winner.audience or _infer_audience(primary_keywords),
         angle=_angle(primary_keywords, focus),

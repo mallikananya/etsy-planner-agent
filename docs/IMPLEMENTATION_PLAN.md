@@ -1,66 +1,65 @@
 # Implementation Plan
 
-This project should be built incrementally. Each phase should leave the repository in a working, committed, and pushable state.
+## Phase 1: Canonical Truth and Pipeline Foundation
 
-## Phase 1: Generation Foundations
+Status: implemented on `codex/canonical-product-foundation`, pending final verification and merge.
 
-Status: complete.
+Sequence:
 
-Goals:
+1. Define an immutable, versioned `ProductSpecification` and strict validation.
+2. Add deterministic product/revision/run paths, SHA-256 artifact records, and manifests.
+3. Adapt useful legacy bundle and theme inputs without accepting market-derived identity.
+4. Enforce compiler and renderer dependency boundaries.
+5. Expose one public `compile_product` entrypoint and one canonical render coordinator.
+6. Disable surrogate previews and public legacy generation commands.
+7. Add deterministic quality, claim-evidence, revision-decision, and license policies.
+8. Add a data-driven reference-source schema and corpus documentation.
+9. Verify a two-page, two-format fixture with one internal navigation link.
 
-- Keep page and bundle content declarative.
-- Maintain separate theme, layout, rendering, export, packaging, listing, and Etsy integration modules.
-- Generate a cohesive 48-page sample bundle.
-- Export complete joined customer PDFs and individual page PDFs.
-- Produce a customer ZIP package.
-- Generate listing text, tags, metadata, and deterministic preview assets.
-- Prepare a local Etsy draft payload without publishing.
-- Keep tests green.
+Exit checks:
 
-Non-goals:
+- one public product compiler;
+- one canonical render coordinator;
+- no active hardcoded Soft Life inventory;
+- no compiler/renderer dependency on SEO, market, listing, campaign, or Etsy packages;
+- exact canonical preview provenance;
+- hash-bound claims and reject-by-default asset licensing;
+- deterministic quality decisions;
+- all tests passing with at least 80% coverage on new and changed modules;
+- no commercial product or Etsy draft generated.
 
-- Live Etsy API publishing.
-- Web app or SaaS features.
-- AI-generated artwork.
-- Canva workflows.
+## Phase 2: Canonical product composition
 
-## Phase 2: Export Quality
+Planned only after Phase 1 approval:
 
-Status: complete.
+- expand page composition behind `ProductSpecification`;
+- add reusable, specification-driven page components;
+- introduce larger fixtures without hardcoded product inventory;
+- preserve canonical artifact, evidence, and quality contracts.
 
-Goals:
+## Phase 3: Commercial packaging and campaigns
 
-- Add PNG preview export derived from the same rendering pipeline.
-- Align output folders with the PRD target structure.
-- Add deterministic cover and collage preview generation.
-- Add stronger PDF/PNG visual QA tests.
-- Improve print-safe dimensions, margins, and page numbering.
+Planned only after canonical product composition is accepted:
 
-## Phase 3: Product System Expansion
+- package customer deliverables from canonical assets;
+- generate listing visuals exclusively from canonical rasters;
+- allow SEO and market systems to describe, never redefine, the accepted product;
+- require claim evidence and human approval before marketplace actions.
 
-Status: in progress.
+## Phase 4: Etsy integration
 
-Goals:
+Planned only after packaging and campaign review:
 
-- Add more reusable page components.
-- Add multiple reusable themes.
-- Add bundle templates for different product niches.
-- Add batch build workflows.
-- Improve SEO metadata generation with Etsy constraints.
+- prepare draft payloads from approved manifests;
+- validate prices, files, images, claims, and credentials;
+- require an explicit approval gate for network writes;
+- keep final listing publication manual.
 
-## Phase 4: Etsy Draft Integration
+## Engineering rules
 
-Goals:
-
-- Add authenticated Etsy API adapter behind the existing dry-run boundary.
-- Create draft listings only.
-- Upload listing images and customer files.
-- Require human review before publish.
-
-## Engineering Rules
-
-- Prefer deterministic rendering over AI-generated visuals.
-- Do not mix content definitions into renderer code.
-- Do not add infrastructure until a local workflow needs it.
-- Keep CLI commands simple and documented.
-- Commit and push completed slices frequently.
+- validate external input at boundaries;
+- keep immutable canonical contracts;
+- fail fast on rendering, evidence, quality, or licensing errors;
+- keep generated outputs and secrets out of Git;
+- use test-first changes and conventional commits;
+- preserve at least 80% coverage for every implementation phase.

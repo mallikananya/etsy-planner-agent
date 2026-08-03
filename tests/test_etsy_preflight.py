@@ -1,11 +1,8 @@
 import json
 from pathlib import Path
 
-from planner_generator.etsy_integration.client import EtsyDraftClient
 from planner_generator.etsy_integration.config import EtsyApiConfig
 from planner_generator.etsy_integration.preflight import run_etsy_preflight
-from planner_generator.exports.bundle_exporter import export_bundle
-from planner_generator.theme_engine.loader import load_theme
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +16,7 @@ def test_etsy_preflight_passes_for_complete_payload(tmp_path):
     assert result.output_path.exists()
     assert result.report["ready_for_live_draft"] is True
     assert result.report["errors"] == []
-    assert len(result.report["file_checks"]) == 9
+    assert len(result.report["file_checks"]) == 2
     assert result.report["auto_publish"] is False
 
 
@@ -47,10 +44,36 @@ def test_etsy_preflight_reports_missing_config_and_files(tmp_path):
 
 
 def _draft_payload_path(tmp_path: Path) -> Path:
-    theme = load_theme(ROOT / "themes/minimal_neutral.json")
-    export = export_bundle(ROOT / "specs/bundles/component_showcase.json", theme, tmp_path / "export")
-    draft = EtsyDraftClient().create_draft_plan(export.manifest_path, export.output_dir / "listing")
-    return draft.output_path
+    bundle_dir = tmp_path / "fixture"
+    payload_path = bundle_dir / "listing/etsy_draft_payload.json"
+    pdf_path = bundle_dir / "files/product.pdf"
+    image_path = bundle_dir / "images/preview.png"
+    pdf_path.parent.mkdir(parents=True)
+    image_path.parent.mkdir(parents=True)
+    pdf_path.write_bytes(b"%PDF-1.4\n%%EOF\n")
+    image_path.write_bytes(b"\x89PNG\r\n\x1a\nfixture")
+    payload_path.parent.mkdir(parents=True)
+    payload_path.write_text(
+        json.dumps(
+            {
+                "state": "draft",
+                "type": "download",
+                "title": "Fixture planner",
+                "description": "A lightweight submission fixture.",
+                "tags": ["planner fixture"],
+                "price": "9.99",
+                "safety": {"auto_publish": False},
+                "upload_plan": {
+                    "digital_files": ["files/product.pdf"],
+                    "listing_images": ["images/preview.png"],
+                },
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return payload_path
 
 
 def _valid_config() -> EtsyApiConfig:

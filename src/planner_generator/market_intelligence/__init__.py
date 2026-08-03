@@ -1,4 +1,4 @@
-from planner_generator.market_intelligence.concepts import build_product_concept
+from planner_generator.market_intelligence.concepts import build_product_concept, suggest_product_names
 from planner_generator.market_intelligence.differentiation import build_differentiation_brief
 from planner_generator.market_intelligence.discovery import discover_market_signals
 from planner_generator.market_intelligence.listing_upgrades import build_listing_upgrade_path
@@ -24,6 +24,7 @@ __all__ = [
     "build_pricing_strategy",
     "build_market_brief",
     "build_product_concept",
+    "suggest_product_names",
     "discover_market_signals",
     "load_market_signals",
     "select_concept_pages",

@@ -1,27 +1,24 @@
-import json
 from pathlib import Path
 
+import pytest
+
 from planner_generator.bundle_builder.batch import build_all
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_build_all_exports_every_bundle_theme_combination(tmp_path):
+def test_legacy_batch_build_is_blocked_before_product_generation(tmp_path):
     themes_dir = tmp_path / "themes"
     themes_dir.mkdir()
     _copy(ROOT / "themes/muted_luxury.json", themes_dir / "muted_luxury.json")
     _copy(ROOT / "themes/elegant_monochrome.json", themes_dir / "elegant_monochrome.json")
 
-    result = build_all(ROOT / "specs/bundles", themes_dir, tmp_path / "batch")
+    with pytest.raises(LegacyGenerationDisabledError):
+        build_all(ROOT / "specs/bundles", themes_dir, tmp_path / "batch")
 
-    assert len(result.items) == 4
-    assert result.manifest_path.exists()
-    manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
-    assert manifest["build_count"] == 4
-    assert (tmp_path / "batch/muted_luxury/component_showcase/manifest.json").exists()
-    assert (tmp_path / "batch/elegant_monochrome/component_showcase/manifest.json").exists()
-    assert (tmp_path / "batch/muted_luxury/wellness_starter/manifest.json").exists()
+    assert not (tmp_path / "batch").exists()
 
 
 def _copy(source: Path, destination: Path) -> None:

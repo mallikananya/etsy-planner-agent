@@ -1,208 +1,65 @@
 # Etsy Planner Agent PRD
 
-## Product Vision
+## Product vision
 
-Etsy Planner Agent is a production-quality local-first system for generating, packaging, optimizing, and preparing Etsy-ready digital planner products with minimal manual intervention.
+Etsy Planner Agent will be a deterministic, local-first system for creating premium printable planner products. Before commercial generation resumes, the repository must establish one inspectable source of product truth and prevent market, SEO, campaign, or legacy code from silently redefining the product.
 
-This is not an AI image spam generator. The system prioritizes deterministic rendering, scalable product generation, maintainable architecture, and premium printable output.
+## Phase 1: Canonical Truth and Pipeline Foundation
 
-## Pipeline
+Phase 1 accepts one immutable, versioned `ProductSpecification`. The resolved product context supplies:
 
-```text
-Product Idea
-  -> Bundle Spec Generation
-  -> Planner Page Generation
-  -> Theme Application
-  -> PDF + PNG Export
-  -> Bundle Packaging
-  -> Preview Asset Generation
-  -> SEO Metadata Generation
-  -> Etsy Draft Listing Creation
-  -> Human Approval
-  -> Publish
-```
+- accepted product and brand identity;
+- exact page inventory and declared page count;
+- output formats and paper sizes;
+- revision and run identity;
+- deterministic artifact paths;
+- supported capabilities and claims;
+- theme, navigation, and asset-license decisions.
 
-## Primary User
+The phase has one public product compiler and one `CanonicalRenderCoordinator`. It renders only the two-page foundation fixture needed to prove PDF, preview, provenance, navigation, and manifest contracts.
 
-The primary user is a solo Etsy digital product seller creating printable planner bundles for scalable passive income. The user may be non-technical but can operate developer tools with guidance.
+## Required behavior
 
-## Development Principles
+1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
+2. Supplied page counts must equal the canonical page inventory.
+3. Listing claims require supported capabilities and SHA-256-bound evidence.
+4. Preview records must identify the exact source PDF hash and one-based page number.
+5. PDF, raster, contact-sheet, and manifest failures stop the run.
+6. Artifacts are isolated by product, revision, and run.
+7. Hard-failure policies cannot be offset by weighted scores.
+8. `PASS`, `REVISE`, `ESCALATE`, and `BLOCK` decisions are deterministic.
+9. Reference sources are added as data, without Python changes.
+10. Missing or ambiguous asset licenses block validation.
 
-- Prioritize deterministic rendering over AI-generated visuals.
-- Prioritize modular architecture, reusable components, and clean boundaries.
-- Keep the system local-first initially.
-- Avoid premature cloud infrastructure, Canva dependencies, monolithic scripts, and hardcoded layouts.
-- Use GitHub as the source of truth.
-- Commit and push completed work frequently.
-- Assume local machines may be wiped or replaced.
-- Never rely on local-only storage for source code or product definitions.
+## Phase 1 boundaries
 
-## Scope
+In scope:
 
-### In Scope
+- canonical schemas and Python contracts;
+- temporary legacy bundle/theme adaptation;
+- deterministic rendering, hashing, and manifests;
+- exact canonical previews and a minimal contact sheet;
+- quality, evidence, revision-decision, reference, and asset-license contracts;
+- foundation-only CLI commands and tests.
 
-- Planner generation.
-- Declarative page and bundle specs.
-- Layout rendering.
-- Theme application.
-- PDF export.
-- PNG preview export.
-- Merged bundle exports.
-- Individual page exports.
-- ZIP packaging.
-- Listing asset generation.
-- SEO metadata generation.
-- Etsy draft listing preparation.
-- Batch generation workflows.
+Out of scope:
 
-### Out of Scope Initially
+- a full commercial product;
+- surrogate or campaign preview generation;
+- customer ZIPs and listing campaigns;
+- SEO-driven product mutation;
+- Etsy draft creation, upload, or publication;
+- a web application or SaaS platform.
 
-- Web app.
-- SaaS platform.
-- Mobile app.
-- Multi-user support.
-- Canva integration.
-- AI-generated artwork workflows.
-- Real-time collaboration.
-- Marketplace expansion beyond Etsy.
+## Later product direction
 
-## Design Principles
+Later phases may restore customer bundles, listing assets, SEO, and marketplace workflows only as downstream consumers of accepted canonical artifacts. Human approval remains mandatory before marketplace publication.
 
-Generated products should feel premium, modern, cohesive, printable, and Etsy-optimized.
+## Non-functional requirements
 
-Use elegant typography, subtle hierarchy, generous whitespace, thin dividers, tasteful accent blocks, and soft printable palettes.
-
-Avoid clutter, gimmicky aesthetics, AI-looking outputs, heavy borders, shadows, textures, oversaturated colors, and inconsistent layouts.
-
-## Theme System
-
-Themes should be reusable across layouts and control:
-
-- Accent colors.
-- Typography pairings.
-- Divider styling.
-- Section header styling.
-- Subtle background accents.
-- Spacing variations.
-- Visual hierarchy.
-
-Supported style directions include minimalist neutral, soft feminine, cozy productivity, colorful academic, wellness aesthetic, muted luxury, earthy tones, pastel productivity, modern editorial, and elegant monochrome.
-
-## Functional Requirements
-
-The system should support:
-
-- Full planner bundles, including 10-100+ page products.
-- Reusable layouts, themes, and section components.
-- Weekly planners, daily planners, monthly planners, habit trackers, meal planners, budget planners, gratitude pages, notes pages, brain dump pages, goal planners, wellness planners, and productivity pages.
-- Declarative page specs with titles, subtitles, metadata fields, section groups, writing lines, numbered lines, checkbox lists, trackers, notes areas, and reusable components.
-- A layout engine separated from content and rendering.
-- Multiple paper sizes.
-- Deterministic rendering with consistent typography and print quality.
-- A4 PDF, US Letter PDF, PNG previews, merged bundle PDFs, individual page PDFs, and ZIP packages.
-- Predictable output folders and bundle manifests.
-- Listing titles, descriptions, Etsy tags, SEO metadata, preview images, collage previews, and cover pages.
-- Etsy draft listings with human approval before publishing.
-
-## Non-Functional Requirements
-
-- Maintain modular boundaries.
-- Avoid duplicated logic.
-- Preserve deterministic outputs.
-- Keep initial operation local.
-- Support future scale across many bundles and themes.
-- Keep setup reproducible from GitHub.
-
-## Architecture Boundaries
-
-```text
-Content Specs
-  -> Theme System
-  -> Layout Engine
-  -> Rendering Engine
-  -> Export Pipeline
-  -> Packaging
-  -> Marketplace Integration
-```
-
-Recommended modules:
-
-```text
-planner_specs/
-theme_engine/
-layout_engine/
-rendering/
-exports/
-bundle_builder/
-listing_assets/
-seo/
-etsy_integration/
-packaging/
-cli/
-utils/
-```
-
-Avoid page-specific rendering scripts, duplicated logic, tightly coupled modules, and giant monolithic files.
-
-## Output Structure
-
-Target structure:
-
-```text
-output/
-  bundle_name/
-    customer_files/
-      a4/
-      letter/
-      zip/
-    previews/
-      pngs/
-      collages/
-    listing/
-      title.txt
-      description.txt
-      tags.json
-      metadata.json
-    manifest.json
-```
-
-## CLI Requirements
-
-The system should expose simple CLI commands:
-
-```text
-build-page
-build-bundle
-build-all
-generate-listing-assets
-prepare-etsy-draft
-```
-
-Example:
-
-```bash
-python -m planner_generator.cli build-bundle --bundle wellness_bundle --sizes a4 letter --formats pdf png
-```
-
-## GitHub-First Requirements
-
-- GitHub is the source of truth.
-- The project must be restorable by cloning the repository.
-- The repository should include README setup instructions, dependency management, `.gitignore`, and environment variable support.
-- `.env` must remain local/private and must not be committed.
-- `.env.example` should document required keys such as `ETSY_API_KEY`, `ETSY_API_SECRET`, and `OPENAI_API_KEY`.
-
-## Success Criteria
-
-The system is successful when it can:
-
-1. Generate a cohesive 48-page planner bundle.
-2. Export all required customer deliverables automatically.
-3. Produce Etsy-ready listing assets.
-4. Generate SEO metadata.
-5. Create draft Etsy listings.
-6. Maintain visual consistency.
-7. Support multiple themes.
-8. Minimize repetitive manual work.
-9. Restore fully from GitHub alone.
-
+- deterministic, local-first output;
+- strict validation at system boundaries;
+- no hardcoded secrets or ambiguous licenses;
+- modular dependencies with no compiler/renderer imports from market or campaign packages;
+- at least 80% coverage for new and changed modules;
+- source, schemas, lightweight fixtures, and documentation restorable from GitHub.

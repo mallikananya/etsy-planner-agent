@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.listing_assets.carousel import write_etsy_listing_carousel
 from planner_generator.market_intelligence.models import NicheBrief
 from planner_generator.planner_specs.models import BundleSpec, PageSpec
@@ -24,6 +25,9 @@ def write_listing_preview_assets(
     should call those modules directly so the two generation paths stay separate.
     """
 
+    raise LegacyGenerationDisabledError(
+        "Legacy listing preview generation is disabled in Phase 1."
+    )
     listing_images = write_etsy_listing_carousel(output_dir, bundle, theme, pages, market_brief)
     product_previews = write_product_page_previews(output_dir, theme, pages)
     return listing_images + product_previews

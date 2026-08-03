@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import subprocess
-from pathlib import Path
 
 from planner_generator.rendering.pdf_to_png import pdf_to_png
 
@@ -74,3 +73,41 @@ def test_pdf_to_png_returns_false_when_no_rasterizer_succeeds(tmp_path, monkeypa
 
     assert pdf_to_png(pdf_path, png_path, width=2000, height=1600) is False
     assert not png_path.exists()
+
+
+def test_pdf_to_png_targets_the_requested_one_based_page(tmp_path, monkeypatch):
+    pdf_path = tmp_path / "pages.pdf"
+    png_path = tmp_path / "page-2.png"
+    pdf_path.write_bytes(b"%PDF-1.4\n")
+    calls: list[list[str]] = []
+
+    monkeypatch.setattr(
+        "planner_generator.rendering.pdf_to_png.shutil.which",
+        lambda name: f"/usr/bin/{name}" if name == "pdftoppm" else None,
+    )
+
+    def fake_run(command: list[str], **kwargs):
+        calls.append(command)
+        png_path.write_bytes(PNG_HEADER + b"page-2")
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr("planner_generator.rendering.pdf_to_png.subprocess.run", fake_run)
+
+    assert pdf_to_png(pdf_path, png_path, width=1200, height=1600, page_number=2) is True
+    assert calls == [
+        [
+            "pdftoppm",
+            "-png",
+            "-f",
+            "2",
+            "-l",
+            "2",
+            "-singlefile",
+            "-scale-to-x",
+            "1200",
+            "-scale-to-y",
+            "1600",
+            str(pdf_path),
+            str(png_path.with_suffix("")),
+        ]
+    ]

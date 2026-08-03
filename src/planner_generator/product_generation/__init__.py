@@ -1,3 +1,5 @@
-from planner_generator.product_generation.pipeline import ProductGenerationResult, generate_planner_product_files
+"""Private compatibility types for the disabled legacy generation pipeline."""
 
-__all__ = ["ProductGenerationResult", "generate_planner_product_files"]
+from planner_generator.product_generation.pipeline import ProductGenerationResult
+
+__all__ = ["ProductGenerationResult"]

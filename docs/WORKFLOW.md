@@ -1,181 +1,59 @@
-# Planner Generator Workflow
+# Canonical Foundation Workflow
 
-This repo now uses one GitHub repository with separate, approval-gated workflow stages. Each command runs one stage only, writes its own outputs, and records completion in `workflow_state.json`.
+Only the foundation workflow is public in Phase 1. Legacy commercial generation, campaign preview, bundle export, and Etsy draft commands are intentionally disabled.
 
-Default inputs:
-
-- Bundle: `specs/bundles/wellness_starter.json`
-- Theme: `themes/minimal_neutral.json`
-- Output root: `output`
-- Product output folder: `output/<bundle_id>/`
-
-Use `--bundle`, `--theme`, or `--output` before the command name to override those defaults.
-
-If the package has not been installed in the active environment, run the same commands with `PYTHONPATH=src` from the repo root.
-
-## 1. Product Generator
-
-Purpose: create the actual customer-facing planner product.
-
-Command:
+## 1. Validate the product specification
 
 ```bash
-python -m planner_generator.workflow generate-product
+planner-generator validate-product-spec \
+  --spec tests/fixtures/product_specs/minimal_multiformat.json
 ```
 
-Outputs:
+Validation resolves identity, revision, formats, inventory, capabilities, navigation, theme, and licenses before any renderer is invoked. Contradictory page counts, unsupported claims, and ambiguous asset licenses fail here.
 
-- US Letter PDF: `output/products/soft_life_wellness_planner/pdf/us-letter/`
-- A4 PDF: `output/products/soft_life_wellness_planner/pdf/a4/`
-- Individual page PDFs: `output/products/soft_life_wellness_planner/individual-pages/pdf/`
-- Individual page PNG previews: `output/previews/pages/soft_life_wellness_planner/`
-- Cover PNGs: `output/previews/covers/soft_life_wellness_planner/`
-- Page contact sheets: `output/previews/contact-sheets/soft_life_wellness_planner/`
-- Product manifest: `output/products/soft_life_wellness_planner/product_manifest.json`
-- Page inventory: `output/products/soft_life_wellness_planner/page_inventory.json`
-- Aggregate manifest: `output/<bundle_id>/manifest.json`
-
-Approval gate: inspect the product PDFs, page previews, cover PNGs, contact sheets, page inventory, and product manifest before running the next step.
-
-## 2. Preview / Mockup Renderer
-
-Purpose: turn real generated product pages into mockups.
-
-Command:
+## 2. Render the foundation fixture
 
 ```bash
-python -m planner_generator.workflow render-previews
+planner-generator render-foundation-fixture \
+  --spec tests/fixtures/product_specs/minimal_multiformat.json \
+  --output <temporary-directory>
 ```
 
-Outputs:
-
-- Tablet mockups: `output/mockups/tablet/`
-- Paper stack mockups and bundle overview stacks: `output/mockups/paper_stacks/`
-- Page spread mockups: `output/mockups/spreads/`
-- Cover mockups: `output/mockups/covers/`
-- Interior closeups: `output/mockups/details/`
-- Mockup manifest with QA checks: `output/mockups/manifest.json`
-- Contact sheets: `output/mockups/mockup_contact_sheet.png` and `output/mockups/spread_contact_sheet.png`
-
-Approval gate: inspect mockups before generating Etsy listing assets.
-
-## 3. Etsy Listing Asset Generator
-
-Purpose: create Etsy carousel images only.
-
-Command:
-
-```bash
-python -m planner_generator.workflow generate-listing-assets
-```
-
-Outputs:
-
-- Hero image
-- Features image
-- Interior pages image
-- What’s included image
-- Compatibility image
-- Cover options image
-- Transformation/sales image
-- Listing asset manifest: `output/<bundle_id>/exports/png/listing-images/listing_asset_manifest.json`
-
-Files are saved in:
+The command calls the sole public product compiler. The compiler creates one deterministic run context and routes rendering through `CanonicalRenderCoordinator`:
 
 ```text
-output/<bundle_id>/exports/png/listing-images/
+validated ProductSpecification
+  -> resolved product context
+  -> canonical PDFs for every format
+  -> exact per-page PDF rasters
+  -> minimal contact sheet
+  -> hash-bound artifact manifest
+  -> deterministic quality report and workflow state
 ```
 
-Approval gate: inspect the carousel images before generating copy.
+Any render or raster failure stops the job before the artifact manifest is published.
 
-## 4. Copywriting Engine
+## 3. Inspect the run
 
-Purpose: generate Etsy listing copy only.
+For each format, inspect `canonical/pdf/<format>/product.pdf` and its exact rasters under `canonical/previews/<format>/`. Inspect `review/minimal-contact-sheet.png` for both pages and both formats.
 
-Command:
+In `manifests/artifact-manifest.json`, confirm each preview provenance record contains:
 
-```bash
-python -m planner_generator.workflow generate-copy
-```
+- the exact canonical PDF asset identifier;
+- the same SHA-256 stored on that PDF record;
+- the source page number;
+- the `exact_pdf_page_raster` derivation.
 
-Outputs:
+Review `manifests/quality-report.json` and `workflow-state.json`. Run roots are isolated under `<product>/revisions/<revision>/runs/<run>`.
 
-- `output/<bundle_id>/listing/title.txt`
-- `output/<bundle_id>/listing/tags.txt`
-- `output/<bundle_id>/listing/description.txt`
-- `output/<bundle_id>/listing/metadata.json`
+## Temporary legacy adaptation
 
-Approval gate: read and edit/review the listing copy before building the showroom.
+`product_specification.legacy_adapter` can translate useful bundle and theme files into an in-memory canonical specification. The adapter preserves the accepted bundle name; market and SEO metadata remain advisory. Adaptation does not reactivate legacy generation commands.
 
-## 5. Review Showroom
+## Reference maintenance
 
-Purpose: build one local page that displays the actual product, mockups, listing images, listing copy, and export files in one place.
+Add or edit source records in `specs/references/sources.yaml`. No code change is required. The loader validates the file against the reference-corpus contract. See `docs/references/` for the corpus, matrix, commercial-pattern notes, and Atelier Aurelia quality standard.
 
-Command:
+## Prohibited Phase 1 outputs
 
-```bash
-python -m planner_generator.workflow build-showroom
-```
-
-Outputs:
-
-- Showroom page: `output/review/showroom.html`
-- Auto-generated page mockups: `output/review/assets/page-mockups/`
-- Cover mockups: `output/review/assets/cover-mockups/`
-- Device mockups: `output/review/assets/device-mockups/`
-- PDF spread previews: `output/review/assets/spreads/`
-- Bundle overview images: `output/review/assets/bundle-overview/`
-
-Inspect `output/review/showroom.html` before any Etsy work. This is the main approval surface and is designed to feel like an internal storefront review, not a developer artifact viewer.
-
-## 6. Etsy Publisher
-
-Purpose: prepare or submit to Etsy only after approval.
-
-Command:
-
-```bash
-python -m planner_generator.workflow publish-to-etsy
-```
-
-Default behavior:
-
-- Disabled.
-- Makes no Etsy API call.
-- Does not upload.
-- Does not publish.
-
-After showroom approval, you may prepare a local payload without uploading:
-
-```bash
-python -m planner_generator.workflow publish-to-etsy --prepare-draft
-```
-
-Live draft upload requires an explicit payload and approval flag:
-
-```bash
-python -m planner_generator.workflow publish-to-etsy --live --payload output/<bundle_id>/listing/etsy_draft_payload.json --confirm-approved
-```
-
-The live path creates an Etsy draft only. Final publishing remains manual inside Etsy.
-
-## Recommended Order
-
-Run one command, inspect its outputs, then proceed to the next command:
-
-```bash
-python -m planner_generator.workflow generate-product
-python -m planner_generator.workflow render-previews
-python -m planner_generator.workflow generate-listing-assets
-python -m planner_generator.workflow generate-copy
-python -m planner_generator.workflow build-showroom
-python -m planner_generator.workflow publish-to-etsy
-```
-
-The workflow records progress in:
-
-```text
-output/<bundle_id>/workflow_state.json
-```
-
-Later commands require earlier steps to be completed. This keeps product generation, mockup rendering, listing design, copywriting, review, and Etsy publishing from blending into one automatic pipeline.
+Do not create a customer bundle, ZIP package, listing campaign, marketplace payload, Etsy draft, or full commercial planner during this phase.

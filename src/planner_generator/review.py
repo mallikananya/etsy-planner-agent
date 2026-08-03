@@ -9,7 +9,6 @@ import shutil
 import struct
 import zlib
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence
 
@@ -1072,7 +1071,6 @@ def _hero_image(review_dir: Path, listing_images: Sequence[Path], cover_mockups:
     path = _first_path(listing_images) or _first_path(cover_mockups) or _first_path(page_mockups)
     if not path:
         return '<div class="hero-frame"><p class="muted">No hero image available.</p></div>'
-    src = _href(review_dir, path, asset_map)
     return f"""
       <div class="hero-frame">
         {_image_button(review_dir, path, "Hero carousel image", asset_map)}

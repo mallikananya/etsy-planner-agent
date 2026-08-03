@@ -7,7 +7,7 @@ from typing import Iterable, List
 from planner_generator.layout_engine.geometry import Rect
 from planner_generator.layout_engine.page_sizes import get_page_size
 from planner_generator.planner_specs.models import PageSpec, SectionSpec
-from planner_generator.product_generator.design_system import SoftLifeDesignSystem, soft_life_system
+from planner_generator.rendering.design_system import CanonicalDesignSystem, design_system_from_theme
 from planner_generator.rendering.pdf_canvas import PdfCanvas
 from planner_generator.theme_engine.models import Theme
 
@@ -20,28 +20,51 @@ class InteriorSection:
 
 def render_page_to_pdf(page: PageSpec, theme: Theme, page_size_id: str, output_path: str | Path, brand_name: str = "") -> None:
     page_size = get_page_size(page_size_id)
-    system = soft_life_system(brand_name=brand_name)
+    system = design_system_from_theme(theme, brand_name=brand_name)
     canvas = PdfCanvas(width=page_size.width, height=page_size.height)
     _draw_page(canvas, page, system, page_size.width, page_size.height)
     canvas.write(output_path)
 
 
-def render_pages_to_pdf(pages: Iterable[PageSpec], theme: Theme, page_size_id: str, output_path: str | Path, brand_name: str = "") -> None:
+def render_pages_to_pdf(
+    pages: Iterable[PageSpec],
+    theme: Theme,
+    page_size_id: str,
+    output_path: str | Path,
+    brand_name: str = "",
+    navigation_links: Iterable[object] = (),
+) -> None:
     page_list = list(pages)
     page_size = get_page_size(page_size_id)
-    system = soft_life_system(brand_name=brand_name)
+    system = design_system_from_theme(theme, brand_name=brand_name)
     canvas = PdfCanvas(width=page_size.width, height=page_size.height)
+    page_numbers = {page.id: index for index, page in enumerate(page_list, start=1)}
+    links_by_source = {}
+    for link in navigation_links:
+        links_by_source.setdefault(str(link.source_page_id), []).append(link)
     for index, page in enumerate(page_list):
         if index:
             canvas.add_page()
         _draw_page(canvas, page, system, page_size.width, page_size.height, page_number=index + 1, page_count=len(page_list))
+        for link in links_by_source.get(page.id, []):
+            x, y, link_width, link_height = tuple(link.bounds)
+            canvas.add_internal_link(
+                target_page_number=page_numbers[str(link.target_page_id)],
+                bounds=(
+                    x * page_size.width,
+                    y * page_size.height,
+                    link_width * page_size.width,
+                    link_height * page_size.height,
+                ),
+                label=str(link.label),
+            )
     canvas.write(output_path)
 
 
 def _draw_page(
     canvas: PdfCanvas,
     page: PageSpec,
-    system: SoftLifeDesignSystem,
+    system: CanonicalDesignSystem,
     width: float,
     height: float,
     page_number: int | None = None,
@@ -63,7 +86,7 @@ def _draw_page(
     _draw_footer(canvas, system, width, height, margin, page_number, page_count)
 
 
-def _draw_page_chrome(canvas: PdfCanvas, system: SoftLifeDesignSystem, width: float, height: float, margin: float, accent: str) -> None:
+def _draw_page_chrome(canvas: PdfCanvas, system: CanonicalDesignSystem, width: float, height: float, margin: float, accent: str) -> None:
     p = system.palette
     canvas.rect(0, 0, width, height, fill=p.paper)
     canvas.rect(0, height - 28, width, 28, fill=p.warm)
@@ -78,7 +101,7 @@ def _draw_page_chrome(canvas: PdfCanvas, system: SoftLifeDesignSystem, width: fl
     canvas.line(width - margin * 0.55, margin, width - margin * 0.55, height - margin, p.clay, 0.5)
 
 
-def _draw_header(canvas: PdfCanvas, page: PageSpec, system: SoftLifeDesignSystem, width: float, height: float, margin: float, profile) -> None:
+def _draw_header(canvas: PdfCanvas, page: PageSpec, system: CanonicalDesignSystem, width: float, height: float, margin: float, profile) -> None:
     p = system.palette
     top = height - margin
     right = width - margin
@@ -93,7 +116,7 @@ def _draw_header(canvas: PdfCanvas, page: PageSpec, system: SoftLifeDesignSystem
     canvas.line(margin + 106, top - 96, right - 24, top - 96, p.line, system.dividers.hairline)
 
 
-def _draw_cover_page(canvas: PdfCanvas, page: PageSpec, system: SoftLifeDesignSystem, width: float, height: float, margin: float) -> None:
+def _draw_cover_page(canvas: PdfCanvas, page: PageSpec, system: CanonicalDesignSystem, width: float, height: float, margin: float) -> None:
     p = system.palette
     kicker = str(page.metadata.get("kicker", "DIGITAL PLANNER"))
     subtitle = page.subtitle or _subtitle_from_title(page.title)
@@ -110,7 +133,7 @@ def _draw_cover_page(canvas: PdfCanvas, page: PageSpec, system: SoftLifeDesignSy
         canvas.text(_short(tagline, 78), margin * 2.05, margin * 3.12, system.type.label, p.smoke, font="sans")
 
 
-def _draw_divider_page(canvas: PdfCanvas, page: PageSpec, system: SoftLifeDesignSystem, width: float, height: float, margin: float, accent: str) -> None:
+def _draw_divider_page(canvas: PdfCanvas, page: PageSpec, system: CanonicalDesignSystem, width: float, height: float, margin: float, accent: str) -> None:
     p = system.palette
     canvas.rect(margin, margin, width - margin * 2.25, height - margin * 2, fill=p.warm)
     canvas.rect(margin * 1.3, margin * 1.32, width - margin * 3.05, height - margin * 2.64, fill=p.paper)
@@ -133,7 +156,7 @@ def _subtitle_from_title(title: str) -> str:
 
 def _draw_footer(
     canvas: PdfCanvas,
-    system: SoftLifeDesignSystem,
+    system: CanonicalDesignSystem,
     width: float,
     height: float,
     margin: float,
@@ -148,7 +171,7 @@ def _draw_footer(
 
 def _section_layout(
     page: PageSpec,
-    system: SoftLifeDesignSystem,
+    system: CanonicalDesignSystem,
     width: float,
     height: float,
     margin: float,
@@ -173,7 +196,7 @@ def _section_layout(
     return sections
 
 
-def _draw_section(canvas: PdfCanvas, section: InteriorSection, system: SoftLifeDesignSystem, profile) -> None:
+def _draw_section(canvas: PdfCanvas, section: InteriorSection, system: CanonicalDesignSystem, profile) -> None:
     p = system.palette
     bounds = section.bounds
     spec = section.spec
@@ -208,7 +231,7 @@ def _draw_section(canvas: PdfCanvas, section: InteriorSection, system: SoftLifeD
         _writing_lines(canvas, body, SectionSpec(spec.id, "writing_lines", spec.title, spec.weight, {"count": 5}), system)
 
 
-def _writing_lines(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _writing_lines(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     count = max(1, int(spec.fields.get("count", 6)))
     gap = bounds.height / count
     for index in range(count):
@@ -216,7 +239,7 @@ def _writing_lines(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: S
         canvas.line(bounds.x, y, bounds.right, y, system.palette.line, system.dividers.hairline)
 
 
-def _amount_rows(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _amount_rows(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     rows = max(1, int(spec.fields.get("rows", 6)))
     label_width = bounds.width * 0.55
@@ -236,7 +259,7 @@ def _amount_rows(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: Sof
         canvas.line(bounds.x + label_width + amount_width, y + 3, bounds.x + label_width + amount_width, y + row_h - 3, p.hairline, system.dividers.hairline)
 
 
-def _calendar_grid(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _calendar_grid(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     weeks = max(4, min(6, int(spec.fields.get("weeks", 6))))
     weekdays = [str(day) for day in spec.fields.get("weekdays", ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])]
@@ -255,7 +278,7 @@ def _calendar_grid(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: S
     canvas.line(bounds.x, bounds.top - header_h, bounds.right, bounds.top - header_h, p.line, system.dividers.fine)
 
 
-def _checkbox_list(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _checkbox_list(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     items = list(_configured_items(spec, int(spec.fields.get("count", 6))))
     row_h = min(25.0, bounds.height / max(len(items), 1))
@@ -268,12 +291,12 @@ def _checkbox_list(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: S
             canvas.line(bounds.x + 17, y + 2, bounds.right, y + 2, p.line, system.dividers.hairline)
 
 
-def _notes_box(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _notes_box(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     count = int(spec.fields.get("line_count", 0)) or 7
     _writing_lines(canvas, bounds, SectionSpec(spec.id, "writing_lines", spec.title, spec.weight, {"count": count}), system)
 
 
-def _tracker_grid(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _tracker_grid(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     rows = max(1, int(spec.fields.get("rows", 7)))
     columns = max(1, int(spec.fields.get("columns", 7)))
@@ -290,7 +313,7 @@ def _tracker_grid(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: So
             canvas.text(str(col + 1), bounds.x + col * cell_w + 4, bounds.top - 10, system.type.micro, p.mist, font="sans")
 
 
-def _two_column(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _two_column(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     gap = 18.0
     width = (bounds.width - gap) / 2
@@ -302,7 +325,7 @@ def _two_column(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: Soft
         _writing_lines(canvas, Rect(col.x, col.y, col.width, col.height - 20), SectionSpec(spec.id, "writing_lines", "", 1, {"count": spec.fields.get("line_count", 6)}), system)
 
 
-def _prompt_box(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _prompt_box(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     prompt = str(spec.fields.get("prompt", ""))
     canvas.rect(bounds.x, bounds.top - 28, bounds.width, 28, fill=p.warm)
@@ -311,7 +334,7 @@ def _prompt_box(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: Soft
     _writing_lines(canvas, Rect(bounds.x + 6, bounds.y, bounds.width - 12, bounds.height - 40), SectionSpec(spec.id, "writing_lines", "", 1, {"count": spec.fields.get("line_count", 5)}), system)
 
 
-def _quadrant_board(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _quadrant_board(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     labels = [str(label) for label in spec.fields.get("labels", ["Top Left", "Top Right", "Bottom Left", "Bottom Right"])]
     labels = (labels + ["", "", "", ""])[:4]
@@ -329,7 +352,7 @@ def _quadrant_board(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: 
         _writing_lines(canvas, Rect(quadrant.x, quadrant.y, quadrant.width, quadrant.height - 22), SectionSpec(spec.id, "writing_lines", "", 1, {"count": spec.fields.get("line_count", 4)}), system)
 
 
-def _rating_scale(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: SoftLifeDesignSystem) -> None:
+def _rating_scale(canvas: PdfCanvas, bounds: Rect, spec: SectionSpec, system: CanonicalDesignSystem) -> None:
     p = system.palette
     labels = [str(item) for item in spec.fields.get("labels", ["Energy", "Mood", "Focus", "Stress"])]
     steps = max(2, int(spec.fields.get("steps", 5)))

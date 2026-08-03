@@ -26,6 +26,9 @@ class PdfCanvas:
     height: float
     _pages: List[List[str]] = field(default_factory=lambda: [[]])
     _images: List[Tuple[str, int, int, bytes]] = field(default_factory=list)
+    _links: List[List[Tuple[int, Tuple[float, float, float, float], str]]] = field(
+        default_factory=lambda: [[]]
+    )
     _fonts: Dict[str, str] = field(
         default_factory=lambda: {
             "sans": "F1",
@@ -39,6 +42,22 @@ class PdfCanvas:
 
     def add_page(self) -> None:
         self._pages.append([])
+        self._links.append([])
+
+    def add_internal_link(
+        self,
+        target_page_number: int,
+        bounds: Tuple[float, float, float, float],
+        label: str = "",
+    ) -> None:
+        """Add a link on the current page to a one-based page in this document."""
+
+        if target_page_number < 1:
+            raise ValueError("Internal-link target page must be one-based and positive.")
+        x, y, width, height = bounds
+        if width <= 0 or height <= 0:
+            raise ValueError("Internal-link bounds must have positive width and height.")
+        self._links[-1].append((target_page_number, (x, y, width, height), label))
 
     def set_stroke(self, color: str, width: float = 1.0) -> None:
         red, green, blue = _hex_to_rgb(color)
@@ -94,7 +113,7 @@ class PdfCanvas:
         self._commands.append(f"BT /{font_ref} {size:.2f} Tf {x:.2f} {y:.2f} Td ({escaped}) Tj ET")
 
     def image(self, path: str | Path, x: float, y: float, width: float, height: float) -> None:
-        from planner_generator.review import read_png
+        from planner_generator.rendering.png_compositor import read_png
 
         image = read_png(Path(path))
         name = f"Im{len(self._images) + 1}"
@@ -108,7 +127,9 @@ class PdfCanvas:
         page_object_start = 3
         content_object_start = page_object_start + page_count
         image_object_start = content_object_start + page_count
-        sans_font_object = image_object_start + len(self._images)
+        link_count = sum(len(page_links) for page_links in self._links)
+        link_object_start = image_object_start + len(self._images)
+        sans_font_object = link_object_start + link_count
         serif_font_object = sans_font_object + 1
         xobject_resources = ""
         if self._images:
@@ -121,13 +142,24 @@ class PdfCanvas:
             f"<< /Type /Pages /Kids [{kids}] /Count {page_count} >>".encode("ascii"),
         ]
 
+        link_objects_by_page: List[List[int]] = []
+        next_link_object = link_object_start
+        for page_links in self._links:
+            page_link_objects = list(range(next_link_object, next_link_object + len(page_links)))
+            link_objects_by_page.append(page_link_objects)
+            next_link_object += len(page_links)
+
         for index in range(page_count):
             content_object = content_object_start + index
+            annots = ""
+            if link_objects_by_page[index]:
+                refs = " ".join(f"{object_number} 0 R" for object_number in link_objects_by_page[index])
+                annots = f"/Annots [{refs}] "
             objects.append(
                 (
                     f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {self.width:.2f} {self.height:.2f}] "
                     f"/Resources << /Font << /F1 {sans_font_object} 0 R /F2 {serif_font_object} 0 R >> {xobject_resources}>> "
-                    f"/Contents {content_object} 0 R >>"
+                    f"{annots}/Contents {content_object} 0 R >>"
                 ).encode("ascii")
             )
 
@@ -141,6 +173,21 @@ class PdfCanvas:
                 f"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length {len(image_data)} >>\nstream\n"
             ).encode("ascii")
             objects.append(header + image_data + b"\nendstream")
+
+        for page_links in self._links:
+            for target_page_number, (x, y, width, height), label in page_links:
+                if target_page_number > page_count:
+                    raise ValueError(
+                        f"Internal-link target page {target_page_number} exceeds document page count {page_count}."
+                    )
+                target_page_object = page_object_start + target_page_number - 1
+                escaped_label = _escape_pdf_text(label)
+                objects.append(
+                    (
+                        f"<< /Type /Annot /Subtype /Link /Rect [{x:.2f} {y:.2f} {x + width:.2f} {y + height:.2f}] "
+                        f"/Border [0 0 0] /Dest [{target_page_object} 0 R /Fit] /Contents ({escaped_label}) >>"
+                    ).encode("latin-1", errors="replace")
+                )
 
         objects.extend(
             [

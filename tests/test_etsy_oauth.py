@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from planner_generator.etsy_integration.oauth import env_lines_for_tokens, finish_oauth_flow, refresh_oauth_token, start_oauth_flow

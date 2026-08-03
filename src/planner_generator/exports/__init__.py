@@ -1,3 +1,5 @@
-from planner_generator.exports.bundle_exporter import BundleExportResult, export_bundle
+"""Historical export-result types; generation is compiler-owned in Phase 1."""
 
-__all__ = ["BundleExportResult", "export_bundle"]
+from planner_generator.exports.bundle_exporter import BundleExportResult
+
+__all__ = ["BundleExportResult"]

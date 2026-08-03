@@ -1,16 +1,26 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Iterable, List
 
 from planner_generator.market_intelligence.models import NicheBrief, ProductConcept
 from planner_generator.planner_specs.models import BundleSpec, PageSpec
 
 
+@dataclass(frozen=True)
+class ProductNamingSuggestion:
+    """A market-derived proposal that can never replace accepted identity."""
+
+    suggested_name: str
+    source: str
+    rationale: str
+
+
 def build_product_concept(niche: NicheBrief, bundle: BundleSpec, pages: Iterable[PageSpec]) -> ProductConcept:
     page_strategy = _page_strategy(niche)
     included_titles = _included_titles(niche, pages)
-    product_name = _product_name(niche)
+    product_name = bundle.name
     promise = _promise(niche, page_strategy)
     return ProductConcept(
         product_name=product_name,
@@ -21,6 +31,18 @@ def build_product_concept(niche: NicheBrief, bundle: BundleSpec, pages: Iterable
         included_page_titles=included_titles,
         visual_direction=niche.visual_keywords,
         selected_page_ids=[],
+    )
+
+
+def suggest_product_names(niche: NicheBrief) -> tuple[ProductNamingSuggestion, ...]:
+    """Return opportunity naming ideas for an explicit downstream acceptance step."""
+
+    return (
+        ProductNamingSuggestion(
+            suggested_name=_product_name(niche),
+            source="market_opportunity",
+            rationale=f"Derived from the opportunity label '{niche.name}'.",
+        ),
     )
 
 

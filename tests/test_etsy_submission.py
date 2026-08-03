@@ -1,17 +1,11 @@
-import json
 from pathlib import Path
 
 import pytest
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.etsy_integration.api import EtsyDraftApiClient
 from planner_generator.etsy_integration.config import EtsyApiConfig
 from planner_generator.etsy_integration.submission import submit_etsy_draft
-from planner_generator.exports.bundle_exporter import export_bundle
-from planner_generator.etsy_integration.client import EtsyDraftClient
-from planner_generator.theme_engine.loader import load_theme
-
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 class FakeTransport:
@@ -43,75 +37,38 @@ def test_etsy_config_validates_missing_live_fields():
         config.validate_for_live_submission()
 
 
-def test_submit_etsy_draft_dry_run_writes_report(tmp_path):
-    payload_path = _draft_payload_path(tmp_path)
-
-    result = submit_etsy_draft(payload_path, tmp_path / "submission", mode="dry-run", config=_valid_config())
-
-    assert result.output_path.exists()
-    assert result.report["mode"] == "dry-run"
-    assert result.report["would_create_draft_listing"] is True
-    assert result.report["auto_publish"] is False
-
-
-def test_live_submission_uses_mocked_etsy_transport(tmp_path):
-    payload_path = _draft_payload_path(tmp_path)
+@pytest.mark.parametrize("mode", ["dry-run", "live"])
+def test_submit_etsy_draft_is_blocked_before_reading_writing_or_network(tmp_path: Path, mode: str) -> None:
     transport = FakeTransport()
     client = EtsyDraftApiClient(config=_valid_config(), transport=transport)
 
-    result = submit_etsy_draft(payload_path, tmp_path / "submission", mode="live", config=_valid_config(), api_client=client)
+    with pytest.raises(LegacyGenerationDisabledError, match="disabled in Phase 1"):
+        submit_etsy_draft(
+            tmp_path / "missing-payload.json",
+            tmp_path / "submission",
+            mode=mode,
+            config=_valid_config(),
+            api_client=client,
+        )
 
-    assert result.report["mode"] == "live"
-    assert result.report["listing_id"] == 123456789
-    assert result.report["auto_publish"] is False
-    assert transport.calls[0]["url"].endswith("/shops/42/listings")
-    assert transport.calls[0]["headers"]["x-api-key"] == "api-key:api-secret"
-    assert transport.calls[0]["payload"]["type"] == "download"
-    assert transport.calls[0]["payload"]["taxonomy_id"] == 1234
-    assert len(transport.multipart_calls) == 9
-    assert "/images" in transport.multipart_calls[0]["url"]
-    assert "/files" in transport.multipart_calls[-1]["url"]
-    assert result.report["uploads"]["listing_images"]
-    assert result.report["uploads"]["digital_files"]
-    handoff = result.report["etsy_review_handoff"]
-    assert handoff["review_surface"] == "etsy_draft_listing"
-    assert handoff["publish_policy"]["manual_publish_required"] is True
-    assert handoff["publish_policy"]["auto_publish"] is False
-    assert "title" in handoff["autofilled_fields"]
-    assert "price" in handoff["autofilled_fields"]
-    assert "digital PDF files" in handoff["autofilled_fields"]
-    assert handoff["uploaded_assets"]["listing_image_count"] == 7
-    assert handoff["uploaded_assets"]["digital_file_count"] == 2
+    assert transport.calls == []
+    assert transport.multipart_calls == []
+    assert list(tmp_path.iterdir()) == []
 
 
-def test_live_submission_autofills_generated_price_when_env_price_is_blank(tmp_path):
-    payload_path = _draft_payload_path(tmp_path)
-    payload = json.loads(payload_path.read_text(encoding="utf-8"))
-    assert payload["price"]
+def test_etsy_api_write_methods_are_blocked_before_transport_or_file_access(tmp_path: Path) -> None:
     transport = FakeTransport()
-    config = EtsyApiConfig(
-        api_key="api-key",
-        access_token="access-token",
-        shop_id="42",
-        taxonomy_id="1234",
-        price="",
-        quantity=999,
-        api_secret="api-secret",
-    )
-    client = EtsyDraftApiClient(config=config, transport=transport)
+    client = EtsyDraftApiClient(config=_valid_config(), transport=transport)
 
-    submit_etsy_draft(payload_path, tmp_path / "submission", mode="live", config=config, api_client=client)
+    with pytest.raises(LegacyGenerationDisabledError, match="disabled in Phase 1"):
+        client.create_draft_listing({"title": "Fixture"})
+    with pytest.raises(LegacyGenerationDisabledError, match="disabled in Phase 1"):
+        client.upload_listing_image(42, tmp_path / "missing.png")
+    with pytest.raises(LegacyGenerationDisabledError, match="disabled in Phase 1"):
+        client.upload_listing_file(42, tmp_path / "missing.pdf")
 
-    assert transport.calls[0]["payload"]["price"] == payload["price"]
-
-
-def _draft_payload_path(tmp_path: Path) -> Path:
-    theme = load_theme(ROOT / "themes/minimal_neutral.json")
-    export = export_bundle(ROOT / "specs/bundles/component_showcase.json", theme, tmp_path / "export")
-    draft = EtsyDraftClient().create_draft_plan(export.manifest_path, export.output_dir / "listing")
-    payload = json.loads(draft.output_path.read_text(encoding="utf-8"))
-    assert payload["state"] == "draft"
-    return draft.output_path
+    assert transport.calls == []
+    assert transport.multipart_calls == []
 
 
 def _valid_config() -> EtsyApiConfig:
