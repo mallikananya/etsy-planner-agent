@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "adapter_id": "tablet_4_3.v1",
+  "medium": "tablet",
+  "dimensions": {"width": 1536, "height": 2048, "unit": "px"},
+  "margins": {"top": 96, "right": 112, "bottom": 96, "left": 112},
+  "grid_scale": 1.08,
+  "writing_area_scale": 1.12,
+  "header_footer_treatment": "navigation_aware",
+  "tab_placement": "outer_edge",
+  "navigation_visible": true,
+  "print_safe_colors": false,
+  "annotation_spacing": 1.18,
+  "decoration_density": 0.65,
+  "text_scale_range": [1.0, 1.2],
+  "strip_decorations": false
+}

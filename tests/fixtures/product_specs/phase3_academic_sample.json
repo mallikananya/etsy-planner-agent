@@ -1,0 +1,244 @@
+{
+  "assets": [],
+  "capabilities": ["pdf_export", "printable_pdf"],
+  "declared_page_count": 7,
+  "design_intent": {
+    "autonomous": true,
+    "format_adapter_ids": [
+      "us_letter_print.v1",
+      "a4_print.v1",
+      "tablet_4_3.v1",
+      "low_ink.v1"
+    ],
+    "niche_profile_id": "student_planning",
+    "preferred_design_profile_ids": ["academic_editorial.v1"],
+    "product_family_id": "dated_navigable_planner"
+  },
+  "formats": [
+    {
+      "format_id": "us_letter_print",
+      "media_type": "application/pdf",
+      "page_size_id": "letter"
+    },
+    {
+      "format_id": "a4_print",
+      "media_type": "application/pdf",
+      "page_size_id": "a4"
+    },
+    {
+      "format_id": "tablet_4_3",
+      "media_type": "application/pdf",
+      "page_size_id": "tablet_4_3"
+    },
+    {
+      "format_id": "low_ink",
+      "media_type": "application/pdf",
+      "page_size_id": "letter"
+    }
+  ],
+  "identity": {
+    "brand_name": "Atelier Aurelia",
+    "product_id": "dated-navigable-planner-sample",
+    "product_name": "Student Planning Sample"
+  },
+  "inventory": [
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "edition_label": "Academic sample edition",
+            "emotional_promise": "A focused view of the term ahead",
+            "product_title": "Student Planning Sample",
+            "subtitle": "Phase 3 composition proof"
+          },
+          "page_role": "cover"
+        },
+        "page_id": "page-01-cover",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"product_title": "Student Planning Sample"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Cover"
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "section_labels": "Year, semester, month, week, assignments",
+            "section_targets": "Semantic navigation targets",
+            "usage_note": "Use the index to move between planning horizons"
+          },
+          "page_role": "index"
+        },
+        "page_id": "page-02-index",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"section_labels": "Planning horizons"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Index"
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "calendar_dates": "One representative month",
+            "deadlines": "Deadline markers",
+            "month_label": "September",
+            "monthly_priorities": "Three priorities",
+            "notes": "Monthly notes",
+            "weekday_labels": "Monday through Sunday"
+          },
+          "page_role": "monthly_calendar"
+        },
+        "page_id": "page-03-monthly-calendar",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"month_label": "September"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Monthly Calendar"
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "carry_forward": "Items to revisit",
+            "daily_outcomes": "One outcome per day",
+            "days": "Monday through Sunday",
+            "notes": "Weekly notes",
+            "priorities": "Top priorities",
+            "schedule_blocks": "Representative class blocks",
+            "top_priorities": "Three priorities",
+            "week_label": "Week 1"
+          },
+          "page_role": "weekly_schedule"
+        },
+        "page_id": "page-04-weekly-schedule",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"week_label": "Week 1"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Weekly Schedule"
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "academic_year_label": "2026–2027",
+            "anchor_dates": "Term anchors",
+            "month_labels": "Academic months",
+            "term_labels": "Fall and spring",
+            "year_priorities": "Academic priorities"
+          },
+          "page_role": "academic_year_overview"
+        },
+        "page_id": "page-05-academic-year-overview",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"academic_year_label": "2026–2027"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Academic Year Overview"
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "course_labels": "Representative courses",
+            "important_dates": "Exams and breaks",
+            "milestones": "Semester milestones",
+            "semester_goals": "Three goals",
+            "semester_label": "Fall Semester"
+          },
+          "page_role": "semester_overview"
+        },
+        "page_id": "page-06-semester-overview",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"semester_label": "Fall Semester"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Semester Overview"
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "metadata": {
+          "content": {
+            "assignment_rows": "Representative assignments",
+            "course": "Course",
+            "deadline": "Deadline",
+            "grade": "Grade",
+            "next_action": "Next action",
+            "status": "Status",
+            "weight": "Weight"
+          },
+          "page_role": "assignment_tracker"
+        },
+        "page_id": "page-07-assignment-tracker",
+        "page_type": "semantic_page",
+        "sections": [
+          {
+            "fields": {"content": {"assignment_rows": "Representative assignments"}},
+            "section_id": "content",
+            "section_type": "semantic_content",
+            "title": "Content"
+          }
+        ],
+        "subtitle": null,
+        "title": "Assignment Tracker"
+      },
+      "repeat": 1
+    }
+  ],
+  "navigation": [],
+  "purpose": "test",
+  "requested_claim_ids": [],
+  "revision": "r1",
+  "schema_version": "1.0.0",
+  "theme": {}
+}

@@ -131,7 +131,7 @@ def test_product_identity_hash_uses_only_explicitly_accepted_identity() -> None:
         ),
         (
             lambda data: data["formats"][0].update(page_size_id="unsupported"),
-            "page_size_id must be a4 or letter",
+            "page_size_id must be a4, letter, or tablet_4_3",
         ),
         (
             lambda data: data["assets"].append(

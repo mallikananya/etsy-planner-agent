@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "reference_registry_sha256": "6eb686245362ae979317afa0dfc20fd7ebfb989118f941a7878d91985b14c27e",
+  "patterns": [
+    {
+      "pattern_id": "weekly_choice_visibility",
+      "principle": "Make weekly choices and commitments visible at a glance without copying source composition.",
+      "source_ids": ["papier-planner-collection", "passion-planner-digital-product"],
+      "niches": ["student_planning"],
+      "confidence": "medium",
+      "review_status": "reviewed"
+    },
+    {
+      "pattern_id": "structured_medium_density",
+      "principle": "Use a controlled medium-density hierarchy that remains legible at discovery scale.",
+      "source_ids": ["papier-planner-collection", "pinterest-minimal-planner-reference"],
+      "niches": ["student_planning"],
+      "confidence": "high",
+      "review_status": "validated"
+    },
+    {
+      "pattern_id": "guided_progression_visibility",
+      "principle": "Expose the order and expected outcome of guided exercises before showing breadth.",
+      "source_ids": ["passion-planner-digital-product"],
+      "niches": ["small_business_branding"],
+      "confidence": "medium",
+      "review_status": "reviewed"
+    },
+    {
+      "pattern_id": "actionable_proof",
+      "principle": "Demonstrate usefulness through representative action-oriented page structures.",
+      "source_ids": ["passion-planner-digital-product"],
+      "niches": ["small_business_branding"],
+      "confidence": "medium",
+      "review_status": "reviewed"
+    },
+    {
+      "pattern_id": "quick_scan_status_visibility",
+      "principle": "Make categories and completion state scannable without reproducing source artwork.",
+      "source_ids": ["papier-planner-collection", "pinterest-minimal-planner-reference"],
+      "niches": ["home_management"],
+      "confidence": "medium",
+      "review_status": "reviewed"
+    },
+    {
+      "pattern_id": "repeatable_checkoff_structure",
+      "principle": "Use repeatable checkoff structures with clear cadence and status semantics.",
+      "source_ids": ["papier-planner-collection"],
+      "niches": ["home_management"],
+      "confidence": "medium",
+      "review_status": "reviewed"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/format_adapter.schema.json",
+  "title": "Format Adapter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adapter_id",
+    "medium",
+    "dimensions",
+    "margins",
+    "grid_scale",
+    "writing_area_scale",
+    "header_footer_treatment",
+    "tab_placement",
+    "navigation_visible",
+    "print_safe_colors",
+    "annotation_spacing",
+    "decoration_density",
+    "text_scale_range",
+    "strip_decorations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "adapter_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,118}\\.v[1-9][0-9]{0,7}$"},
+    "medium": {"enum": ["print", "tablet", "low_ink"]},
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "unit"],
+      "properties": {
+        "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
+        "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 10000},
+        "unit": {"enum": ["pt", "px"]}
+      }
+    },
+    "margins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["top", "right", "bottom", "left"],
+      "properties": {
+        "top": {"type": "number", "minimum": 0, "maximum": 2000},
+        "right": {"type": "number", "minimum": 0, "maximum": 2000},
+        "bottom": {"type": "number", "minimum": 0, "maximum": 2000},
+        "left": {"type": "number", "minimum": 0, "maximum": 2000}
+      }
+    },
+    "grid_scale": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
+    "writing_area_scale": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
+    "header_footer_treatment": {"$ref": "#/$defs/identifier"},
+    "tab_placement": {"$ref": "#/$defs/identifier"},
+    "navigation_visible": {"type": "boolean"},
+    "print_safe_colors": {"type": "boolean"},
+    "annotation_spacing": {"type": "number", "exclusiveMinimum": 0, "maximum": 4},
+    "decoration_density": {"type": "number", "minimum": 0, "maximum": 1},
+    "text_scale_range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 4}
+    },
+    "strip_decorations": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"medium": {"const": "low_ink"}}, "required": ["medium"]},
+      "then": {
+        "properties": {
+          "strip_decorations": {"const": true},
+          "decoration_density": {"const": 0},
+          "print_safe_colors": {"const": true}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"}
+  }
+}

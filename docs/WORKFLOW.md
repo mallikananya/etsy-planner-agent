@@ -1,6 +1,6 @@
 # Canonical Foundation and Intelligence Workflow
 
-Only foundation and intelligence workflows are public through Phase 2. Legacy commercial generation, campaign preview, bundle export, and Etsy draft commands remain intentionally disabled.
+Foundation, intelligence, and bounded design-sample workflows are public through Phase 3. Legacy commercial generation, campaign preview, bundle export, and Etsy draft commands remain intentionally disabled.
 
 ## 1. Validate the product specification
 
@@ -81,6 +81,49 @@ planner-generator validate-asset-registry --registry specs/assets/registry.json
 
 The permitted scopes are `customer_file_redistributed`, `product_embedded`, `marketing_only`, and `source_only`. A marketing-only asset is rejected from customer output. Required attribution propagates from the approved record. Reference media, copied seller content, protected branding, paid candidates, unclear rights, incompatible redistribution, or incomplete generated provenance are hard rejections or quarantine outcomes. AI generation starts rejected without provider-license evidence and remains `NEEDS_REVIEW` for originality and protected-brand checks after that evidence is supplied.
 
-## Prohibited Phase 2 outputs
+## Phase 3 design-platform validation
+
+```bash
+planner-generator validate-design-platform
+```
+
+This command loads the family, content-profile, design-profile, template, format-adapter, asset, reference-registry, and stable reference-pattern configurations. It verifies:
+
+- family/niche resolution and every required page role;
+- at least one production template for each required role and all declared formats;
+- design-profile and template compatibility;
+- exact registered asset bytes approved for `product_embedded` use;
+- stable reference-pattern IDs bound to the exact Phase 2 reference-registry digest;
+- parent-brand, template-maturity, and closed-schema contracts.
+
+New product families, niches, profiles, templates, adapters, approved assets, and reference patterns are added through configuration and registries, not selector code.
+
+## Resolve and render bounded samples
+
+```bash
+planner-generator render-design-samples \
+  --spec tests/fixtures/product_specs/phase3_academic_sample.json \
+  --output <temporary-directory>
+```
+
+The resolver follows this deterministic flow:
+
+```text
+ProductSpecification + DesignIntent
+  -> resolve structural family and niche requirements
+  -> verify reference-pattern evidence and approved exact asset bytes
+  -> hard-filter template/profile/format/maturity combinations
+  -> rank compatible combinations with template-ranking.v1 integer basis points
+  -> render cover, defining, dense, simple, print, and optional tablet samples
+  -> evaluate product, asset, and visual hard policies
+  -> fall back after candidate-local failure or select the highest passing plan
+  -> write hash-bound plan, selection report, sample manifest, and contact sheet
+```
+
+The run is isolated at `<output>/<product>/revisions/<revision>/runs/<run>/`. Renderer infrastructure failures stop immediately. Experimental and validated templates may support internal prototypes when autonomy is disabled, but only production templates can reach an autonomous run.
+
+The legacy `planner_specs`, `theme_engine`, `brand_system`, stacked page layout, and hard-coded product design paths remain compatibility-only for earlier fixtures. They are not imported by Phase 3 domains and are not authoritative for resolved designs.
+
+## Prohibited Phase 3 outputs
 
 Do not create a customer bundle, ZIP package, listing campaign, marketplace payload, Etsy draft, or full commercial planner during this phase.

@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "template_id": "academic_index_navigation_map.v1",
+  "template_type": "page_family",
+  "page_role": "index",
+  "semantic_purpose": "Expose planner sections and navigation destinations in one scan.",
+  "composition_variant": "navigation_map",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "section_labels",
+    "section_targets"
+  ],
+  "optional_content_fields": [
+    "usage_note"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "section_map",
+      "semantic_role": "navigation_tile_matrix",
+      "required_content_fields": [
+        "section_labels",
+        "section_targets"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.07,
+        0.17,
+        0.86,
+        0.66
+      ]
+    },
+    {
+      "region_id": "usage_note",
+      "semantic_role": "instruction_footer",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "usage_note"
+      ],
+      "bounds": [
+        0.07,
+        0.86,
+        0.86,
+        0.07
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.42,
+    0.66
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "section_targets"
+  ],
+  "known_failure_conditions": [
+    "more_than_twelve_sections",
+    "section_label_longer_than_28_characters"
+  ],
+  "qa_policy_id": "index.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "navigation_demonstration",
+    "tablet_hero",
+    "page_cascade"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

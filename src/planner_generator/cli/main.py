@@ -1,14 +1,27 @@
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import sys
+import tempfile
 from pathlib import Path
 
+from planner_generator.artifacts.paths import ProductRunPaths
+from planner_generator.assets.models import UsageScope
 from planner_generator.assets.registry import (
     load_asset_registry,
     validate_asset_registry,
 )
+from planner_generator.content_profiles.registry import load_content_profile_registry
+from planner_generator.content_profiles.resolution import resolve_content_profile
+from planner_generator.creative_system.design_profiles import load_design_profile_registry
+from planner_generator.creative_system.brand_policy import BrandPolicy
+from planner_generator.format_adapters.base import load_format_adapter_registry
 from planner_generator.product_compiler import compile_product
+from planner_generator.product_design.samples import render_candidate_samples
+from planner_generator.product_design.selection import resolve_product_design
+from planner_generator.product_families.registry import load_product_family_registry
 from planner_generator.product_specification.loader import load_product_specification
 from planner_generator.product_specification.models import SpecPurpose
 from planner_generator.reference_corpus import (
@@ -21,16 +34,26 @@ from planner_generator.reference_corpus.ingestion.retrieval import PinnedHttpsRe
 from planner_generator.reference_corpus.ingestion.snapshots import SnapshotRetriever
 from planner_generator.reference_corpus.registry import (
     ReferenceRegistry,
+    load_reference_registry,
     validate_generated_reference_documents,
     write_reference_documents,
     write_reference_registry,
 )
+from planner_generator.reference_corpus.pattern_index import load_reference_pattern_index
+from planner_generator.templates.compatibility import (
+    CompatibilityRequest,
+    evaluate_compatibility,
+)
+from planner_generator.templates.registry import load_template_registry
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="planner-generator",
-        description="Validate canonical truth and build Phase 2 reference/asset intelligence.",
+        description="Validate canonical truth and build Phase 2/3 intelligence and design samples.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -82,6 +105,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Validate the closed, reject-by-default Phase 2 asset registry.",
     )
     asset_validate.add_argument("--registry", required=True)
+
+    platform_validate = subparsers.add_parser(
+        "validate-design-platform",
+        help="Validate all Phase 3 registries, coverage, and exact approved assets.",
+    )
+    _add_design_platform_arguments(platform_validate)
+
+    sample_render = subparsers.add_parser(
+        "render-design-samples",
+        help="Resolve and render bounded Phase 3 candidate samples; no full product is generated.",
+    )
+    sample_render.add_argument("--spec", required=True)
+    sample_render.add_argument("--output", required=True)
+    sample_render.add_argument("--run-id", default="phase3-sample")
+    _add_design_platform_arguments(sample_render)
     return parser
 
 
@@ -100,11 +138,73 @@ def main(argv: list[str] | None = None) -> None:
         print("Asset registry valid: {} registered assets.".format(len(registry.records)))
         return
 
+    if args.command == "validate-design-platform":
+        platform = _load_design_platform(args)
+        counts = _validate_design_platform(platform)
+        print(
+            "Design platform valid: {} product families, {} content profiles, "
+            "{} design profiles, {} production templates, and {} format adapters.".format(
+                counts[0], counts[1], counts[2], counts[3], counts[4]
+            )
+        )
+        return
+
     if args.command == "build-reference-intelligence":
         _build_reference_intelligence(args)
         return
 
     specification = load_product_specification(args.spec)
+
+    if args.command == "render-design-samples":
+        platform = _load_design_platform(args)
+        _validate_design_platform(platform)
+        paths = ProductRunPaths(
+            Path(args.output),
+            specification.identity.product_id,
+            specification.revision,
+            args.run_id,
+        )
+        run_root = paths.prepare_run_root()
+        sample_root = run_root / "design-samples"
+        resolution = resolve_product_design(
+            specification,
+            family_registry=platform[0],
+            content_registry=platform[1],
+            design_registry=platform[2],
+            brand_policy=platform[8],
+            template_registry=platform[3],
+            adapter_registry=platform[4],
+            asset_registry=platform[5],
+            asset_root=platform[6],
+            reference_pattern_index=platform[7],
+            sample_evaluator=lambda candidate: render_candidate_samples(
+                candidate, sample_root, asset_root=platform[6]
+            ),
+        )
+        manifest_root = run_root / "manifests"
+        manifest_root.mkdir(exist_ok=True)
+        plan_path = _atomic_json(
+            manifest_root / "resolved-design-plan.json", resolution.plan.to_dict()
+        )
+        compatibility_path = _atomic_json(
+            manifest_root / "design-compatibility-report.json",
+            resolution.compatibility_report.to_dict(),
+        )
+        report_path = _atomic_json(
+            manifest_root / "design-selection-report.json",
+            resolution.report.to_dict(),
+        )
+        contact_sheet = (
+            sample_root
+            / resolution.plan.candidate_id
+            / "minimal-contact-sheet.svg"
+        )
+        print("Phase 3 candidate samples rendered; no full product was generated.")
+        print("Resolved design plan: {}".format(plan_path))
+        print("Compatibility report: {}".format(compatibility_path))
+        print("Selection report: {}".format(report_path))
+        print("Minimal contact sheet: {}".format(contact_sheet))
+        return
 
     if args.command == "validate-product-spec":
         print(
@@ -167,6 +267,170 @@ def _build_reference_intelligence(args: argparse.Namespace) -> None:
     print("Reference intelligence built from {} configured sources.".format(len(registry.records)))
     print("Reference registry: {}".format(registry_path))
     print("Generated corpus documents: {}".format(len(docs)))
+
+
+def _add_design_platform_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--families", default=str(REPOSITORY_ROOT / "specs" / "product_families")
+    )
+    parser.add_argument(
+        "--content-profiles",
+        default=str(REPOSITORY_ROOT / "specs" / "content_profiles"),
+    )
+    parser.add_argument(
+        "--design-profiles", default=str(REPOSITORY_ROOT / "creative_profiles")
+    )
+    parser.add_argument("--templates", default=str(REPOSITORY_ROOT / "templates"))
+    parser.add_argument(
+        "--format-adapters",
+        default=str(REPOSITORY_ROOT / "specs" / "format_adapters"),
+    )
+    parser.add_argument(
+        "--asset-registry",
+        default=str(REPOSITORY_ROOT / "specs" / "assets" / "registry.json"),
+    )
+    parser.add_argument(
+        "--asset-root", default=str(REPOSITORY_ROOT / "assets" / "approved")
+    )
+    parser.add_argument(
+        "--reference-registry",
+        default=str(
+            REPOSITORY_ROOT / "specs" / "references" / "reference_registry.json"
+        ),
+    )
+    parser.add_argument(
+        "--reference-patterns",
+        default=str(REPOSITORY_ROOT / "specs" / "references" / "pattern_index.json"),
+    )
+
+
+def _load_design_platform(args: argparse.Namespace):
+    reference_registry = load_reference_registry(Path(args.reference_registry))
+    policy_paths = tuple(Path(args.design_profiles).glob("*.brand-policy.json"))
+    if len(policy_paths) != 1:
+        raise ValueError("Design platform requires exactly one parent brand policy.")
+    return (
+        load_product_family_registry(Path(args.families)),
+        load_content_profile_registry(Path(args.content_profiles)),
+        load_design_profile_registry(Path(args.design_profiles)),
+        load_template_registry(Path(args.templates)),
+        load_format_adapter_registry(Path(args.format_adapters)),
+        load_asset_registry(Path(args.asset_registry)),
+        Path(args.asset_root),
+        load_reference_pattern_index(Path(args.reference_patterns), reference_registry),
+        BrandPolicy.load(policy_paths[0]),
+    )
+
+
+def _validate_design_platform(platform) -> tuple[int, int, int, int, int]:
+    (
+        families,
+        contents,
+        designs,
+        templates,
+        adapters,
+        assets,
+        asset_root,
+        reference_patterns,
+        brand_policy,
+    ) = platform
+    if any(
+        profile.parent_brand_policy_id != brand_policy.policy_id
+        for profile in designs.profiles
+    ):
+        raise ValueError("Design profiles do not share the loaded parent brand policy.")
+    validate_asset_registry(assets)
+    approved_asset_ids = []
+    for profile in designs.profiles:
+        for asset_id in profile.referenced_asset_ids:
+            record = assets.get(asset_id)
+            if record is None:
+                raise ValueError(
+                    "Design profile '{}' references an unregistered asset '{}'.".format(
+                        profile.design_profile_id, asset_id
+                    )
+                )
+            assets.require_approved(
+                asset_id,
+                UsageScope.PRODUCT_EMBEDDED,
+                file_path=asset_root / record.relative_path,
+            )
+            approved_asset_ids.append(asset_id)
+    available_assets = tuple(sorted(set(approved_asset_ids)))
+    for content in contents.profiles:
+        for family_id in content.compatible_product_families:
+            family = families.require(family_id)
+            requirements = resolve_content_profile(family, content)
+            unknown_patterns = set(requirements.reference_patterns).difference(
+                reference_patterns.pattern_ids
+            )
+            if unknown_patterns:
+                raise ValueError(
+                    "Content profile references unknown evidence pattern(s): {}.".format(
+                        ", ".join(sorted(unknown_patterns))
+                    )
+                )
+            matching_profiles = tuple(
+                profile
+                for profile in designs.profiles
+                if content.niche_id in profile.buyer_fit.niches
+            )
+            if not matching_profiles:
+                raise ValueError(
+                    "No design profile supports niche '{}'.".format(content.niche_id)
+                )
+            for role in requirements.required_page_roles:
+                if not any(
+                    evaluate_compatibility(
+                        manifest,
+                        CompatibilityRequest(
+                            product_family_id=family.family_id,
+                            niche_id=content.niche_id,
+                            page_role=role,
+                            required_format_ids=family.supported_format_ids,
+                            design_profile_id=profile.design_profile_id,
+                            available_asset_ids=available_assets,
+                            available_reference_patterns=requirements.reference_patterns,
+                            autonomous=True,
+                        ),
+                    ).compatible
+                    for profile in matching_profiles
+                    for manifest in templates.for_page_role(role)
+                ):
+                    raise ValueError(
+                        "No production template covers required role '{}' for '{}'.".format(
+                            role, content.niche_id
+                        )
+                    )
+    return (
+        len(families.families),
+        len(contents.profiles),
+        len(designs.profiles),
+        len(templates.production_templates),
+        len(adapters.adapters),
+    )
+
+
+def _atomic_json(path: Path, payload: object) -> Path:
+    data = (
+        json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    ).encode("utf-8")
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=".{}-".format(path.name), suffix=".tmp", dir=str(path.parent)
+    )
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if path.is_symlink():
+            raise ValueError("Manifest destination cannot be a symlink.")
+        os.replace(str(temporary), str(path))
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+    return path
 
 
 if __name__ == "__main__":

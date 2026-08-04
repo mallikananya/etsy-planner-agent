@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "template_id": "assignment_status_matrix.v1",
+  "template_type": "page_family",
+  "page_role": "assignment_tracker",
+  "semantic_purpose": "Track assignment ownership, deadlines, status, and course context in a sortable visual matrix.",
+  "composition_variant": "status_matrix",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "assignment_rows",
+    "course",
+    "deadline",
+    "status"
+  ],
+  "optional_content_fields": [
+    "weight",
+    "grade",
+    "next_action"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "summary_strip",
+      "semantic_role": "status_summary_cards",
+      "required_content_fields": [
+        "status"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.05,
+        0.12,
+        0.9,
+        0.14
+      ]
+    },
+    {
+      "region_id": "assignment_table",
+      "semantic_role": "assignment_tracking_matrix",
+      "required_content_fields": [
+        "assignment_rows",
+        "course",
+        "deadline"
+      ],
+      "optional_content_fields": [
+        "weight",
+        "grade",
+        "next_action"
+      ],
+      "bounds": [
+        0.05,
+        0.3,
+        0.9,
+        0.62
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.62,
+    0.82
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_twenty_assignment_rows",
+    "course_label_longer_than_20_characters"
+  ],
+  "qa_policy_id": "assignment_tracker.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "digital_print_comparison",
+    "feature_detail"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

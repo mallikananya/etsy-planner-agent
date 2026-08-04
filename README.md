@@ -1,8 +1,8 @@
 # Etsy Planner Agent
 
-This repository has completed the **Reference and Asset Intelligence** implementation phase. The active system now combines the Phase 1 canonical product foundation with a data-driven reference corpus and a reject-by-default registry for zero-paid or generated visual assets.
+This repository has completed the **Product-Family and Creative-Template Platform** implementation phase. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, and Phase 3 deterministic family, niche, design-profile, template, format-adapter, and candidate-selection contracts.
 
-Phase 2 still does **not** generate a commercial product, listing campaign, customer bundle, or Etsy draft. Earlier commercial commands remain disabled while Phase 3 is built on these evidence and provenance contracts.
+Phase 3 still does **not** generate a full commercial product, listing campaign, customer bundle, or Etsy draft. It resolves a complete design plan and renders only bounded representative SVG samples. Earlier commercial commands remain disabled until the template platform is accepted for downstream generation.
 
 ## Setup
 
@@ -70,6 +70,23 @@ planner-generator validate-asset-registry \
 
 The first command writes a hash-bound `reference-registry.json` and generates all four corpus documents. Reference HTML and image bytes are discarded after analysis; only bounded retrieval metadata and SHA-256 image evidence remain. Live retrieval uses direct, DNS-pinned HTTPS with SSRF, redirect, media-type, response-size, and image-count limits.
 
+Validate the complete Phase 3 registry graph, including exact asset bytes and reference-pattern evidence:
+
+```bash
+planner-generator validate-design-platform
+```
+
+Resolve the checked-in academic sample and render only its representative candidate pages:
+
+```bash
+output_dir="$(mktemp -d)"
+planner-generator render-design-samples \
+  --spec tests/fixtures/product_specs/phase3_academic_sample.json \
+  --output "$output_dir"
+```
+
+The sample run writes a hash-bound resolved plan, explainable selection report, five or six SVG samples, their exact-byte manifest, and a minimal SVG contact sheet under the product/revision/run path. It writes no PDFs, ZIPs, campaign images, listing copy, marketplace payloads, or Etsy drafts.
+
 ## Canonical architecture
 
 - `product_specification/` owns accepted identity, inventory, formats, capabilities, and revision.
@@ -78,11 +95,19 @@ The first command writes a hash-bound `reference-registry.json` and generates al
 - `quality/` owns deterministic policy outcomes and hash-bound claim evidence.
 - `reference_corpus/` retrieves and analyzes data-driven links while separating product observations from campaign observations.
 - `assets/` owns acquisition, generated provenance, license evidence, usage scopes, immutable registry records, and pre-render policy gates.
+- `product_families/` owns behavior, required roles, navigation expectations, format support, and variant rules without niche aesthetics.
+- `content_profiles/` owns buyer jobs, vocabulary, required roles, objections, prohibited claims, and evidence-pattern IDs.
+- `creative_system/` owns the Atelier Aurelia parent policy plus collection-level typography, palettes, grids, and approved motif references.
+- `templates/` owns declarative page compositions, compatibility, maturity, and versioned integer-basis-point ranking.
+- `format_adapters/` owns semantic-preserving Letter, A4, tablet 4:3, and low-ink adaptations.
+- `product_design/` is the sole cross-domain Phase 3 resolver, fallback selector, report writer, and bounded sample-rendering surface.
 - `workflow/` resolves one product context used by rendering and artifact publication.
 
 Reference media is evidence only and can never be promoted to a product asset. External assets require verified source and license evidence, zero paid cost, compatible commercial/redistribution rights, technical approval, and an explicit usage scope. AI and code-generated assets use hash-bound provenance and may only supply visual layers; required text remains deterministic. AI output without captured provider-license evidence is rejected, and AI output with that evidence still requires originality and protected-brand review.
 
 Market and SEO modules may suggest opportunities, but they cannot change accepted product identity. Compiler and renderer modules do not import market, SEO, listing, campaign, or Etsy packages.
+
+The legacy `planner_specs`, `theme_engine`, palette-oriented `brand_system`, universal stacked layout, and hard-coded product design modules are compatibility inputs only. Phase 3 code cannot import them. A `DesignProfile`, not the legacy `theme` mapping, is authoritative for Phase 3 sample composition; pure geometry helpers remain reusable.
 
 ## Test and verify
 

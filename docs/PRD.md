@@ -29,6 +29,29 @@ Reference ingestion records requested/final URLs, date, access result, HTTP/medi
 
 Asset evaluation is reject-by-default. Every approved record binds creator/source, license evidence, commercial/modification/redistribution facts, attribution obligations, Etsy compatibility, retrieval date, content hash, local ID/path, usage scopes, product usage, technical review, and provenance. AI assets additionally bind provider, model, prompt hash, generation date, output hash, and allowed use; they cannot provide required text. Missing provider-license evidence rejects an AI output, while complete evidence advances it only to originality and protected-brand review.
 
+## Phase 3: Product-Family and Creative-Template Platform
+
+Phase 3 replaces the universal worksheet assumption with six independent, composable concerns:
+
+1. structural product-family behavior;
+2. niche-specific buyer and content requirements;
+3. Atelier Aurelia parent quality policy and collection art direction;
+4. declarative page-family compositions;
+5. semantic-preserving format adaptation;
+6. downstream mockup/campaign compatibility metadata.
+
+The implemented representative pairs are:
+
+- `dated_navigable_planner` + `student_planning` + `academic_editorial.v1`;
+- `guided_workbook` + `small_business_branding` + `modern_business.v1`;
+- `tracker_and_log` + `home_management` + `warm_home_management.v1`.
+
+Twenty-four production templates cover every required role across all four Phase 3 formats. Experimental, validated, and deprecated examples prove maturity gates; only production templates are eligible for autonomous selection. The versioned ranking policy uses integer basis points and stable candidate-ID tie breaks. Hard compatibility, reference, asset, content, format, and maturity gates run before ranking.
+
+Each resolved plan binds the exact product specification and identity hashes, registry hashes, reference-corpus digest, design profile, templates, adapters, semantic page fingerprints, asset/license hashes, scoring policy, and candidate score. Candidate-local visual failures fall back to the next compatible composition. Missing roles, identity drift, unlicensed or changed assets, stale reference evidence, and renderer infrastructure errors stop the run.
+
+Phase 3 outputs are deliberately lightweight: representative SVG samples, an exact-byte sample manifest, a contact sheet, the resolved design plan, and the selection report. No full commercial bundle is produced.
+
 ## Required behavior
 
 1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
@@ -41,6 +64,11 @@ Asset evaluation is reject-by-default. Every approved record binds creator/sourc
 8. `PASS`, `REVISE`, `ESCALATE`, and `BLOCK` decisions are deterministic.
 9. Reference sources are added as data, without Python changes.
 10. Missing or ambiguous asset licenses block validation.
+11. Structural families cannot contain niche aesthetics, and design profiles cannot change identity or semantic content.
+12. Every required role must have a production template for every requested format before autonomous selection.
+13. Format adapters preserve the same semantic-page fingerprint; low-ink removes decoration only.
+14. Reference-pattern IDs must resolve through a structured index bound to the exact corpus digest.
+15. Candidate selection and fallback are deterministic and fully reported.
 
 ## Current boundaries
 
@@ -55,10 +83,14 @@ In scope:
 - pinned, bounded public-HTTPS reference retrieval;
 - offline snapshot ingestion for deterministic tests;
 - generated corpus documents and a pre-render asset approval gate.
+- three structural families, three niche profiles, three differentiated design profiles, and four format adapters;
+- declarative page-template manifests, compatibility, maturity, deterministic ranking, and visual-QA fallback;
+- exact Phase 2 asset authorization and reference-pattern binding before candidate construction;
+- lightweight representative sample rendering and machine-validated selection reports.
 
 Out of scope:
 
-- a full commercial product;
+- a full commercial product or customer bundle;
 - surrogate or campaign preview generation;
 - customer ZIPs and listing campaigns;
 - SEO-driven product mutation;

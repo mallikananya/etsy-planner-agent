@@ -43,12 +43,20 @@ Status: implemented and verified on `codex/reference-asset-intelligence`.
 
 ## Phase 3: Product-family and template platform
 
-Planned only after Phase 2 approval:
+Status: implemented and verified on `codex/product-family-template-platform`.
 
-- add reusable, specification-driven page and product-family templates;
-- compose only with approved registry assets and canonical product truth;
-- introduce larger non-commercial fixtures before full product generation;
-- preserve exact render, preview, evidence, and quality contracts.
+- added immutable structural-family and niche-content registries with three representative families;
+- added the Atelier Aurelia parent quality policy and three visibly distinct collection design profiles;
+- added 27 declarative template manifests, including 24 production templates with complete required-role and four-format coverage;
+- added Letter, A4, tablet 4:3, and low-ink adapters that preserve semantic fingerprints;
+- added exact code-generated, zero-paid motif assets with Phase 2 license and hash provenance;
+- added a stable reference-pattern index bound to the generated Phase 2 reference-registry digest;
+- added hard compatibility/maturity/asset/content gates, versioned integer ranking, deterministic candidate enumeration, and visual-QA fallback;
+- added hash-bound resolved plans, selection reports, representative SVG samples, exact-byte sample manifests, and contact sheets;
+- retained one public product compiler and one canonical full-render coordinator while keeping Phase 3 resolution upstream;
+- kept all full commercial generation, packaging, campaign, listing, and Etsy entrypoints disabled.
+
+Phase 3 verification uses `validate-design-platform` and `render-design-samples` with `phase3_academic_sample.json`. It produces no full product.
 
 ## Phase 4: Commercial packaging and campaigns
 

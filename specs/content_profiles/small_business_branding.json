@@ -1,0 +1,52 @@
+{
+  "niche_id": "small_business_branding",
+  "target_buyer": "Small-business owners clarifying a usable brand direction",
+  "functional_job": "Turn brand decisions into an ordered set of exercises and actions",
+  "compatible_product_families": [
+    "guided_workbook"
+  ],
+  "required_page_roles": [
+    "brand_foundations_exercise",
+    "audience_profile",
+    "brand_voice_exercise",
+    "visual_direction_checklist",
+    "action_plan"
+  ],
+  "optional_page_roles": [
+    "reflection",
+    "checklist",
+    "notes"
+  ],
+  "common_use_cases": [
+    "define a target audience",
+    "document brand voice decisions",
+    "plan consistent brand actions"
+  ],
+  "content_vocabulary": [
+    "audience",
+    "positioning",
+    "brand voice",
+    "touchpoint"
+  ],
+  "buyer_objections": [
+    "branding feels abstract",
+    "exercises do not lead to action"
+  ],
+  "buyer_priorities": [
+    "clear prompts",
+    "practical decisions",
+    "ordered next steps"
+  ],
+  "useful_variants": [
+    "service_business",
+    "product_business"
+  ],
+  "unsupported_claims": [
+    "guarantees_business_growth",
+    "creates_trademark_rights"
+  ],
+  "reference_patterns": [
+    "guided_progression_visibility",
+    "actionable_proof"
+  ]
+}

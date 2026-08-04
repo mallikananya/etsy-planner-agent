@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/design_profile.schema.json",
+  "title": "Collection Design Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "design_profile_id",
+    "parent_brand_policy_id",
+    "buyer_fit",
+    "typography",
+    "palette",
+    "composition",
+    "assets",
+    "compatible_template_families",
+    "compatible_campaign_families"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "design_profile_id": {"$ref": "#/$defs/identifier"},
+    "parent_brand_policy_id": {"$ref": "#/$defs/identifier"},
+    "buyer_fit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["niches", "emotional_attributes"],
+      "properties": {
+        "niches": {"$ref": "#/$defs/identifiers"},
+        "emotional_attributes": {"$ref": "#/$defs/identifiers"}
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roles"],
+      "properties": {
+        "roles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["product_title", "page_title", "section_label", "body", "annotation"],
+          "properties": {
+            "product_title": {"$ref": "#/$defs/typography_role"},
+            "page_title": {"$ref": "#/$defs/typography_role"},
+            "section_label": {"$ref": "#/$defs/typography_role"},
+            "body": {"$ref": "#/$defs/typography_role"},
+            "annotation": {"$ref": "#/$defs/typography_role"}
+          }
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary", "accents", "neutrals", "contrast_pairs", "prohibited_combinations"],
+      "properties": {
+        "primary": {"$ref": "#/$defs/colors"},
+        "secondary": {"$ref": "#/$defs/colors"},
+        "accents": {"$ref": "#/$defs/colors"},
+        "neutrals": {"$ref": "#/$defs/colors"},
+        "contrast_pairs": {"$ref": "#/$defs/color_pairs"},
+        "prohibited_combinations": {"$ref": "#/$defs/color_pairs_allow_empty"}
+      }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grid", "density_range", "corner_style", "divider_style", "ornament_frequency"],
+      "properties": {
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["grid_id", "columns", "gutter_ratio", "baseline_pt", "margin_ratios"],
+          "properties": {
+            "grid_id": {"$ref": "#/$defs/identifier"},
+            "columns": {"type": "integer", "minimum": 1, "maximum": 24},
+            "gutter_ratio": {"type": "number", "minimum": 0, "maximum": 0.5},
+            "baseline_pt": {"type": "number", "minimum": 1, "maximum": 36},
+            "margin_ratios": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {"type": "number", "minimum": 0, "maximum": 0.25}
+            }
+          }
+        },
+        "density_range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "corner_style": {"$ref": "#/$defs/identifier"},
+        "divider_style": {"$ref": "#/$defs/identifier"},
+        "ornament_frequency": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed_asset_sets", "prohibited_asset_categories"],
+      "properties": {
+        "allowed_asset_sets": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^asset\\.[a-z0-9][a-z0-9._-]{0,121}$"}
+        },
+        "prohibited_asset_categories": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        }
+      }
+    },
+    "compatible_template_families": {"$ref": "#/$defs/identifiers"},
+    "compatible_campaign_families": {"$ref": "#/$defs/identifiers"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"},
+    "identifiers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "typography_role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["font_token", "fallback_font", "weight", "min_size_pt", "max_size_pt"],
+      "properties": {
+        "font_token": {"type": "string", "pattern": "^builtin\\.[a-z0-9][a-z0-9._-]{0,119}$"},
+        "fallback_font": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "weight": {"type": "integer", "minimum": 100, "maximum": 900, "multipleOf": 100},
+        "min_size_pt": {"type": "number", "exclusiveMinimum": 0, "maximum": 144},
+        "max_size_pt": {"type": "number", "exclusiveMinimum": 0, "maximum": 144}
+      }
+    },
+    "color": {"type": "string", "pattern": "^#[0-9A-F]{6}$"},
+    "colors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/color"}
+    },
+    "color_pair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"$ref": "#/$defs/color"}
+    },
+    "color_pairs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {"$ref": "#/$defs/color_pair"}
+    },
+    "color_pairs_allow_empty": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {"$ref": "#/$defs/color_pair"}
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "adapter_id": "low_ink.v1",
+  "medium": "low_ink",
+  "dimensions": {"width": 612, "height": 792, "unit": "pt"},
+  "margins": {"top": 36, "right": 36, "bottom": 36, "left": 36},
+  "grid_scale": 1.0,
+  "writing_area_scale": 1.0,
+  "header_footer_treatment": "compact",
+  "tab_placement": "outer_edge",
+  "navigation_visible": true,
+  "print_safe_colors": true,
+  "annotation_spacing": 1.0,
+  "decoration_density": 0.0,
+  "text_scale_range": [0.9, 1.1],
+  "strip_decorations": true
+}

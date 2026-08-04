@@ -70,7 +70,7 @@ def test_build_reference_intelligence_generates_structured_registry_and_four_doc
     assert "Reference registry:" in capsys.readouterr().out
 
 
-def test_validate_empty_asset_registry_fixture(capsys) -> None:
+def test_validate_phase3_code_generated_asset_registry(capsys) -> None:
     main(
         [
             "validate-asset-registry",
@@ -79,7 +79,7 @@ def test_validate_empty_asset_registry_fixture(capsys) -> None:
         ]
     )
 
-    assert "0 registered assets" in capsys.readouterr().out
+    assert "3 registered assets" in capsys.readouterr().out
 
 
 def test_build_reference_intelligence_rejects_snapshot_path_escape(

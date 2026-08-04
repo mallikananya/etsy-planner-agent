@@ -1,0 +1,51 @@
+{
+  "niche_id": "home_management",
+  "target_buyer": "Households coordinating recurring care, cleaning, and maintenance",
+  "functional_job": "Make household responsibilities repeatable and easy to review",
+  "compatible_product_families": [
+    "tracker_and_log"
+  ],
+  "required_page_roles": [
+    "home_dashboard",
+    "cleaning_tracker",
+    "maintenance_log",
+    "household_checklist"
+  ],
+  "optional_page_roles": [
+    "routine_schedule",
+    "inventory_log",
+    "notes"
+  ],
+  "common_use_cases": [
+    "coordinate weekly cleaning",
+    "record household maintenance",
+    "review recurring responsibilities"
+  ],
+  "content_vocabulary": [
+    "room",
+    "task",
+    "frequency",
+    "last completed"
+  ],
+  "buyer_objections": [
+    "too many separate sheets",
+    "tracking takes longer than the task"
+  ],
+  "buyer_priorities": [
+    "quick status visibility",
+    "repeatable routines",
+    "clear ownership"
+  ],
+  "useful_variants": [
+    "household",
+    "shared_home"
+  ],
+  "unsupported_claims": [
+    "guarantees_a_clean_home",
+    "prevents_all_maintenance_failures"
+  ],
+  "reference_patterns": [
+    "quick_scan_status_visibility",
+    "repeatable_checkoff_structure"
+  ]
+}

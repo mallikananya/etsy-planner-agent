@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "design_profile_id": "modern_business.v1",
+  "parent_brand_policy_id": "atelier_aurelia.v1",
+  "buyer_fit": {
+    "niches": ["content_creation", "small_business_branding", "small_business_operations"],
+    "emotional_attributes": ["credible", "decisive", "efficient"]
+  },
+  "typography": {
+    "roles": {
+      "product_title": {"font_token": "builtin.sans_geometric", "fallback_font": "Arial", "weight": 800, "min_size_pt": 24, "max_size_pt": 40},
+      "page_title": {"font_token": "builtin.sans_geometric", "fallback_font": "Arial", "weight": 700, "min_size_pt": 16, "max_size_pt": 24},
+      "section_label": {"font_token": "builtin.sans_geometric", "fallback_font": "Arial", "weight": 600, "min_size_pt": 9, "max_size_pt": 12},
+      "body": {"font_token": "builtin.sans_neutral", "fallback_font": "Helvetica", "weight": 400, "min_size_pt": 9, "max_size_pt": 12},
+      "annotation": {"font_token": "builtin.sans_neutral", "fallback_font": "Helvetica", "weight": 400, "min_size_pt": 7, "max_size_pt": 9}
+    }
+  },
+  "palette": {
+    "primary": ["#111827"],
+    "secondary": ["#F3F4F6"],
+    "accents": ["#0F766E", "#D97706"],
+    "neutrals": ["#FFFFFF", "#374151"],
+    "contrast_pairs": [["#111827", "#FFFFFF"], ["#374151", "#F3F4F6"]],
+    "prohibited_combinations": [["#0F766E", "#374151"]]
+  },
+  "composition": {
+    "grid": {"grid_id": "business_modular_grid.v1", "columns": 10, "gutter_ratio": 0.03, "baseline_pt": 8, "margin_ratios": [0.055, 0.06, 0.055, 0.06]},
+    "density_range": [0.46, 0.7],
+    "corner_style": "square",
+    "divider_style": "structured",
+    "ornament_frequency": "minimal"
+  },
+  "assets": {
+    "allowed_asset_sets": ["asset.motif.business-grid.v1"],
+    "prohibited_asset_categories": ["hand_drawn_doodles", "romantic_florals"]
+  },
+  "compatible_template_families": ["checklists", "covers", "dashboards", "schedules", "worksheets"],
+  "compatible_campaign_families": ["feature_proof", "included_files", "page_category_overview", "printable_hero"]
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "template_id": "brand_voice_spectrum_lab.v1",
+  "template_type": "page_family",
+  "page_role": "brand_voice_exercise",
+  "semantic_purpose": "Define voice behavior through calibrated spectrums and rewrite practice.",
+  "composition_variant": "spectrum_phrase_lab",
+  "maturity": "production",
+  "supported_product_families": [
+    "guided_workbook"
+  ],
+  "supported_niches": [
+    "small_business_branding"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "voice_attributes",
+    "voice_spectrums",
+    "rewrite_prompts"
+  ],
+  "optional_content_fields": [
+    "approved_phrases",
+    "avoid_phrases"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "spectrum_panel",
+      "semantic_role": "voice_spectrum_scales",
+      "required_content_fields": [
+        "voice_attributes",
+        "voice_spectrums"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.06,
+        0.13,
+        0.39,
+        0.79
+      ]
+    },
+    {
+      "region_id": "phrase_lab",
+      "semantic_role": "message_rewrite_lab",
+      "required_content_fields": [
+        "rewrite_prompts"
+      ],
+      "optional_content_fields": [
+        "approved_phrases",
+        "avoid_phrases"
+      ],
+      "bounds": [
+        0.49,
+        0.13,
+        0.45,
+        0.79
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.5,
+    0.74
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_five_voice_spectrums",
+    "rewrite_prompt_longer_than_220_characters"
+  ],
+  "qa_policy_id": "brand_voice_exercise.v1",
+  "validated_reference_patterns": [
+    "guided_progression_visibility"
+  ],
+  "compatible_design_profiles": [
+    "modern_business.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

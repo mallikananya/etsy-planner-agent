@@ -1,0 +1,28 @@
+{
+  "attempts": [
+    {
+      "artifact_refs": [
+        "cover-page-01-cover-us_letter_print.v1.svg:e945bf2d0d4be2335e0106e9fd3b7343b32c3df574c946a548c2d6d7f2f2f169",
+        "defining_interior-page-02-index-us_letter_print.v1.svg:63bf8edd50e1abaae17b6c04499ca25fcda7cdda8a7df17b46325f94915a044d",
+        "dense-page-07-assignment-tracker-us_letter_print.v1.svg:c60c3385ecf868d792200612828304c8ca9a9bc3d0170d5497c82f0630b7e96f",
+        "print_adaptation-page-02-index-us_letter_print.v1.svg:4d8238b9c02b36f0dcf05e9abe6c384c4d9dc2c543360b7dcab089f34a7d1a86",
+        "sample-manifest.json:1bbed7a1aa2cdc1453e975a3e4457c516d8f9d2fbc884c7a4128701fc5f90fc2",
+        "simple-page-02-index-us_letter_print.v1.svg:afaad502f251046a95126f8df55ee2a4feb6d85597c9a56bec5d7943e5838101",
+        "tablet_navigation-page-02-index-tablet_4_3.v1.svg:d3385d8decf5f1f3864260bad51bcb0af66c9dae42efdd0cded5363917d7ae15"
+      ],
+      "candidate_id": "candidate-01f72bfe860457fc",
+      "decision": "PASS",
+      "reasons": []
+    }
+  ],
+  "identity_sha256": "885d35480e707594a12eb33e73d439f470acab47ba6cb869d4441afa8771aa4b",
+  "rejected_facts": [
+    "Page 'page-01-cover' rejected template 'business_workbook_outcome_cover.v1': Template does not support design profile 'academic_editorial.v1'. | Template does not support niche 'student_planning'. | Template does not support product family 'dated_navigable_planner'. | Template lacks available reference pattern(s): guided_progression_visibility.",
+    "Page 'page-01-cover' rejected template 'home_system_badge_cover.v1': Template does not support design profile 'academic_editorial.v1'. | Template does not support niche 'student_planning'. | Template does not support product family 'dated_navigable_planner'. | Template lacks available reference pattern(s): quick_scan_status_visibility.",
+    "Page 'page-04-weekly-schedule' rejected template 'weekly_horizontal_overview.experimental.v1': Autonomous selection requires production template maturity."
+  ],
+  "schema_version": "1.0",
+  "selected_candidate_id": "candidate-01f72bfe860457fc",
+  "selected_plan_sha256": "3bd84e58b2d183daaf6e57cd379f204b7ea61403f41f2bdf272c9945638641a0",
+  "specification_sha256": "9b65d7558a2045300bbf5e95ec9786a29fb105c689d0fd0cc04e4f1ca510da4c"
+}

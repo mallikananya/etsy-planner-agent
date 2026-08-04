@@ -22,7 +22,8 @@ from planner_generator.product_specification.validation import (
 
 CURRENT_SCHEMA_VERSION = "1.0.0"
 MAX_ASSETS = 1000
-MAX_FORMATS = 2
+MAX_FORMATS = 4
+MAX_FOUNDATION_FORMATS = 2
 MAX_INVENTORY_ENTRIES = 200
 MAX_NAVIGATION_LINKS = 1000
 MAX_PAGE_COUNT = 200
@@ -82,8 +83,8 @@ class OutputFormat:
                 "Phase 1 output formats support only media_type application/pdf."
             )
         validate_identifier(self.page_size_id, "page_size_id")
-        if self.page_size_id not in {"a4", "letter"}:
-            raise ValueError("Phase 1 page_size_id must be a4 or letter.")
+        if self.page_size_id not in {"a4", "letter", "tablet_4_3"}:
+            raise ValueError("page_size_id must be a4, letter, or tablet_4_3.")
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "OutputFormat":
@@ -321,6 +322,71 @@ class AssetInput:
 
 
 @dataclass(frozen=True)
+class DesignIntent:
+    product_family_id: str
+    niche_profile_id: str
+    preferred_design_profile_ids: Tuple[str, ...]
+    format_adapter_ids: Tuple[str, ...]
+    autonomous: bool = False
+
+    def __post_init__(self) -> None:
+        validate_identifier(self.product_family_id, "product_family_id")
+        validate_identifier(self.niche_profile_id, "niche_profile_id")
+        profiles = tuple(self.preferred_design_profile_ids)
+        adapters = tuple(self.format_adapter_ids)
+        if any(not isinstance(item, str) for item in profiles):
+            raise TypeError("preferred_design_profile_ids must contain strings.")
+        if any(not isinstance(item, str) for item in adapters):
+            raise TypeError("format_adapter_ids must contain strings.")
+        for profile_id in profiles:
+            validate_identifier(profile_id, "design_profile_id")
+        for adapter_id in adapters:
+            validate_identifier(adapter_id, "format_adapter_id")
+        if not adapters:
+            raise ValueError("Design intent requires at least one format adapter.")
+        require_unique(list(profiles), "design profile id")
+        require_unique(list(adapters), "format adapter id")
+        if not isinstance(self.autonomous, bool):
+            raise TypeError("autonomous must be a boolean.")
+        object.__setattr__(self, "preferred_design_profile_ids", profiles)
+        object.__setattr__(self, "format_adapter_ids", adapters)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> "DesignIntent":
+        require_object_fields(
+            data,
+            (
+                "product_family_id",
+                "niche_profile_id",
+                "preferred_design_profile_ids",
+                "format_adapter_ids",
+                "autonomous",
+            ),
+            label="design intent",
+        )
+        return cls(
+            product_family_id=data["product_family_id"],
+            niche_profile_id=data["niche_profile_id"],
+            preferred_design_profile_ids=tuple(
+                data.get("preferred_design_profile_ids", ())
+            ),
+            format_adapter_ids=tuple(data.get("format_adapter_ids", ())),
+            autonomous=data.get("autonomous", False),
+        )
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "product_family_id": self.product_family_id,
+            "niche_profile_id": self.niche_profile_id,
+            "preferred_design_profile_ids": list(
+                self.preferred_design_profile_ids
+            ),
+            "format_adapter_ids": list(self.format_adapter_ids),
+            "autonomous": self.autonomous,
+        }
+
+
+@dataclass(frozen=True)
 class ProductSpecification:
     schema_version: str
     revision: str
@@ -334,6 +400,7 @@ class ProductSpecification:
     navigation: Tuple[NavigationLink, ...] = ()
     requested_claim_ids: Tuple[str, ...] = ()
     assets: Tuple[AssetInput, ...] = ()
+    design_intent: Optional[DesignIntent] = None
 
     def __post_init__(self) -> None:
         if self.schema_version != CURRENT_SCHEMA_VERSION:
@@ -369,6 +436,15 @@ class ProductSpecification:
             raise ValueError("Product specification must declare at least one inventory entry.")
         if len(formats) > MAX_FORMATS:
             raise ValueError("Product specification supports at most {} formats.".format(MAX_FORMATS))
+        if (
+            purpose is SpecPurpose.FOUNDATION_FIXTURE
+            and len(formats) > MAX_FOUNDATION_FORMATS
+        ):
+            raise ValueError(
+                "Foundation fixtures support at most {} formats.".format(
+                    MAX_FOUNDATION_FORMATS
+                )
+            )
         if len(inventory) > MAX_INVENTORY_ENTRIES:
             raise ValueError(
                 "Product specification supports at most {} inventory entries.".format(
@@ -397,6 +473,10 @@ class ProductSpecification:
             raise TypeError("navigation must contain only NavigationLink values.")
         if any(not isinstance(item, AssetInput) for item in assets):
             raise TypeError("assets must contain only AssetInput values.")
+        if self.design_intent is not None and not isinstance(
+            self.design_intent, DesignIntent
+        ):
+            raise TypeError("design_intent must be a DesignIntent or null.")
         require_unique([item.format_id for item in formats], "format_id")
         require_unique([item.page.page_id for item in inventory], "page_id")
         require_unique(list(capabilities), "capability")
@@ -435,6 +515,18 @@ class ProductSpecification:
                 )
         if navigation and "internal_navigation" not in capabilities and "hyperlinked_pdf" not in capabilities:
             raise ValueError("Navigation links require an internal_navigation capability.")
+        if self.design_intent is not None:
+            format_ids = tuple(item.format_id for item in formats)
+            adapter_format_ids = tuple(
+                item.rsplit(".v", 1)[0]
+                if ".v" in item and item.rsplit(".v", 1)[1].isdigit()
+                else item
+                for item in self.design_intent.format_adapter_ids
+            )
+            if set(adapter_format_ids) != set(format_ids):
+                raise ValueError(
+                    "Design intent format adapters must cover specification format_id values."
+                )
         if not isinstance(self.theme, Mapping):
             raise TypeError("theme must be a mapping.")
         object.__setattr__(self, "formats", formats)
@@ -467,6 +559,7 @@ class ProductSpecification:
                 "requested_claim_ids",
                 "assets",
             ),
+            optional=("design_intent",),
             label="product specification",
         )
         return cls(
@@ -482,6 +575,11 @@ class ProductSpecification:
             navigation=tuple(NavigationLink.from_dict(item) for item in data.get("navigation", ())),
             requested_claim_ids=tuple(data.get("requested_claim_ids", ())),
             assets=tuple(AssetInput.from_dict(item) for item in data.get("assets", ())),
+            design_intent=(
+                DesignIntent.from_dict(data["design_intent"])
+                if data.get("design_intent") is not None
+                else None
+            ),
         )
 
     def to_dict(self) -> Dict[str, Any]:
@@ -498,4 +596,9 @@ class ProductSpecification:
             "navigation": [item.to_dict() for item in self.navigation],
             "requested_claim_ids": list(self.requested_claim_ids),
             "assets": [item.to_dict() for item in self.assets],
+            "design_intent": (
+                self.design_intent.to_dict()
+                if self.design_intent is not None
+                else None
+            ),
         }

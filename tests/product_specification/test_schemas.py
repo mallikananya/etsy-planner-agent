@@ -30,7 +30,7 @@ def test_product_specification_schema_uses_draft_2020_12() -> None:
     assert "not" in asset_path
     assert r"\.\." in asset_path["not"]["pattern"]
     assert schema["properties"]["declared_page_count"]["maximum"] == 200
-    assert schema["properties"]["formats"]["maxItems"] == 2
+    assert schema["properties"]["formats"]["maxItems"] == 4
     assert schema["properties"]["navigation"]["maxItems"] == 1000
 
     fixture = json.loads(
@@ -39,13 +39,14 @@ def test_product_specification_schema_uses_draft_2020_12() -> None:
     Draft202012Validator(schema).validate(fixture)
 
     over_limit = json.loads(json.dumps(fixture))
-    over_limit["formats"].append(
-        {
-            "format_id": "third-pdf",
-            "media_type": "application/pdf",
-            "page_size_id": "letter",
-        }
-    )
+    for index in range(3, 6):
+        over_limit["formats"].append(
+            {
+                "format_id": "format-{}".format(index),
+                "media_type": "application/pdf",
+                "page_size_id": "letter",
+            }
+        )
     assert list(Draft202012Validator(schema).iter_errors(over_limit))
 
 

@@ -1,0 +1,101 @@
+{
+  "candidate_id": "candidate-01f72bfe860457fc",
+  "design_profile_id": "academic_editorial.v1",
+  "family_id": "dated_navigable_planner",
+  "hard_gates_passed": true,
+  "niche_id": "student_planning",
+  "pages": [
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-01-cover",
+      "page_role": "cover",
+      "semantic_fingerprint": "a46ab891ebbb346f40f2c78e461847de827ccc4b7134faeb4ae672eb53f5690a",
+      "template_id": "academic_cover_split_hero.v1"
+    },
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-02-index",
+      "page_role": "index",
+      "semantic_fingerprint": "4aeefbcc4749cd1c0d9ed6bee2d2f104dfa4799511f7ce7da320294f911d4bb2",
+      "template_id": "academic_index_navigation_map.v1"
+    },
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-03-monthly-calendar",
+      "page_role": "monthly_calendar",
+      "semantic_fingerprint": "3ab8925a97c5aa02bcd7003fb9ad0cf768995b992e95f3620d27c763801df66f",
+      "template_id": "monthly_academic_deadline_calendar.v1"
+    },
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-04-weekly-schedule",
+      "page_role": "weekly_schedule",
+      "semantic_fingerprint": "eeaf90da260dcf44361deb6be6a201fadd209730f9b12effc1cc8ed7f7afc382",
+      "template_id": "weekly_academic_schedule.v1"
+    },
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-05-academic-year-overview",
+      "page_role": "academic_year_overview",
+      "semantic_fingerprint": "c111168cce319e127769bc92277a92c10b62ea5dd5fdaf0555733a6db9824fef",
+      "template_id": "academic_year_term_map.v1"
+    },
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-06-semester-overview",
+      "page_role": "semester_overview",
+      "semantic_fingerprint": "b4228502f81fe2118f49db9244b90719be4fce44359ce619cd7882bc7a661979",
+      "template_id": "semester_milestone_lane.v1"
+    },
+    {
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "page_id": "page-07-assignment-tracker",
+      "page_role": "assignment_tracker",
+      "semantic_fingerprint": "bdcffe4d9125209db901f70916e5ac453791370f8972a855563f8db38bbecfe5",
+      "template_id": "assignment_status_matrix.v1"
+    }
+  ],
+  "reference_registry_sha256": "6eb686245362ae979317afa0dfc20fd7ebfb989118f941a7878d91985b14c27e",
+  "rejected_facts": [
+    "Page 'page-01-cover' rejected template 'business_workbook_outcome_cover.v1': Template does not support design profile 'academic_editorial.v1'. | Template does not support niche 'student_planning'. | Template does not support product family 'dated_navigable_planner'. | Template lacks available reference pattern(s): guided_progression_visibility.",
+    "Page 'page-01-cover' rejected template 'home_system_badge_cover.v1': Template does not support design profile 'academic_editorial.v1'. | Template does not support niche 'student_planning'. | Template does not support product family 'dated_navigable_planner'. | Template lacks available reference pattern(s): quick_scan_status_visibility.",
+    "Page 'page-04-weekly-schedule' rejected template 'weekly_horizontal_overview.experimental.v1': Autonomous selection requires production template maturity."
+  ],
+  "schema_version": "1.0",
+  "specification_sha256": "9b65d7558a2045300bbf5e95ec9786a29fb105c689d0fd0cc04e4f1ca510da4c"
+}

@@ -33,11 +33,17 @@ testpaths = ["tests"]
 branch = true
 source = [
   "planner_generator.assets",
+  "planner_generator.content_profiles",
+  "planner_generator.creative_system",
+  "planner_generator.format_adapters",
+  "planner_generator.product_design",
+  "planner_generator.product_families",
   "planner_generator.product_specification",
   "planner_generator.artifacts",
   "planner_generator.product_compiler",
   "planner_generator.quality",
   "planner_generator.reference_corpus",
+  "planner_generator.templates",
   "planner_generator.planner_specs",
   "planner_generator.workflow.context",
   "planner_generator.workflow.state",
