@@ -20,6 +20,20 @@ from planner_generator.content_profiles.resolution import resolve_content_profil
 from planner_generator.creative_system.design_profiles import load_design_profile_registry
 from planner_generator.creative_system.brand_policy import BrandPolicy
 from planner_generator.format_adapters.base import load_format_adapter_registry
+from planner_generator.opportunities.selection import select_opportunities
+from planner_generator.orchestration.foundation_runner import (
+    FoundationFixtureRunner,
+    resolve_repository_manifest,
+)
+from planner_generator.orchestration.models import JobState
+from planner_generator.orchestration.paths import OrchestrationRunPaths
+from planner_generator.orchestration.queue import (
+    load_job_history,
+    load_json_object,
+    load_opportunity_queue,
+    write_job_history,
+)
+from planner_generator.orchestration.scheduler import DailyProductionPolicy, ProductionScheduler
 from planner_generator.product_compiler import compile_product
 from planner_generator.product_design.samples import render_candidate_samples
 from planner_generator.product_design.selection import resolve_product_design
@@ -42,6 +56,8 @@ from planner_generator.reference_corpus.registry import (
     write_reference_registry,
 )
 from planner_generator.reference_corpus.pattern_index import load_reference_pattern_index
+from planner_generator.final_review.decisions import ReviewDecision, record_review_decision
+from planner_generator.final_review.release_summary import ReleaseReviewPackage
 from planner_generator.templates.compatibility import (
     CompatibilityRequest,
     evaluate_compatibility,
@@ -55,7 +71,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="planner-generator",
-        description="Validate canonical truth and build bounded intelligence, design, and marketing fixtures.",
+        description="Validate canonical truth and run bounded local product-studio workflows.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -139,6 +155,48 @@ def build_parser() -> argparse.ArgumentParser:
     marketing_build.add_argument("--asset-registry")
     marketing_build.add_argument("--asset-root")
     marketing_build.add_argument("--retry-budget", type=int, default=2)
+
+    orchestration_validate = subparsers.add_parser(
+        "validate-orchestration-config",
+        help="Validate the closed Phase 6 daily policy and opportunity queue.",
+    )
+    orchestration_validate.add_argument("--policy", required=True)
+    orchestration_validate.add_argument("--opportunities", required=True)
+
+    orchestration_run = subparsers.add_parser(
+        "run-orchestration-batch",
+        help="Run a bounded local multi-job fixture batch without product or Etsy publication.",
+    )
+    orchestration_run.add_argument("--policy", required=True)
+    orchestration_run.add_argument("--opportunities", required=True)
+    orchestration_run.add_argument("--output", required=True)
+    orchestration_run.add_argument("--batch-id", required=True)
+    orchestration_run.add_argument("--resume", action="store_true")
+
+    revision_run = subparsers.add_parser(
+        "run-orchestration-revision",
+        help="Run one explicitly addressed immutable revision job without latest-job discovery.",
+    )
+    revision_run.add_argument("--policy", required=True)
+    revision_run.add_argument("--opportunities", required=True)
+    revision_run.add_argument("--history", required=True)
+    revision_run.add_argument("--parent-history", required=True)
+    revision_run.add_argument("--output", required=True)
+
+    review_decision = subparsers.add_parser(
+        "record-final-review-decision",
+        help="Record an immutable approve, reject, or request-revision decision.",
+    )
+    review_decision.add_argument("--history", required=True)
+    review_decision.add_argument("--package", required=True)
+    review_decision.add_argument(
+        "--decision",
+        required=True,
+        choices=("approve", "reject", "request-revision"),
+    )
+    review_decision.add_argument("--reason", required=True)
+    review_decision.add_argument("--output", required=True)
+    review_decision.add_argument("--timestamp", required=True)
     return parser
 
 
@@ -194,6 +252,114 @@ def main(argv: list[str] | None = None) -> None:
         print("Mockup contact sheet: {}".format(result.mockup_contact_sheet_path))
         print("Carousel contact sheet: {}".format(result.carousel_contact_sheet_path))
         print("Showroom: {}".format(result.showroom_path))
+        return
+
+    if args.command in {
+        "validate-orchestration-config",
+        "run-orchestration-batch",
+        "run-orchestration-revision",
+    }:
+        policy = DailyProductionPolicy.from_dict(load_json_object(Path(args.policy)))
+        queue = load_opportunity_queue(Path(args.opportunities))
+        selection = select_opportunities(queue.candidates, policy.scoring)
+        for item in selection.selected:
+            manifest_path = resolve_repository_manifest(
+                REPOSITORY_ROOT,
+                item.candidate.verified_manifest_path,
+            )
+            manifest = load_verified_product_manifest(manifest_path)
+            if manifest.product_id != item.candidate.product_id:
+                raise ValueError(
+                    "Selected opportunity '{}' does not match its verified manifest identity.".format(
+                        item.candidate.candidate_id
+                    )
+                )
+        if args.command == "validate-orchestration-config":
+            print(
+                "Orchestration configuration valid: {} opportunities, {} selected, and {} rejected by policy.".format(
+                    len(queue.candidates), len(selection.selected), len(selection.rejected)
+                )
+            )
+            return
+        if args.command == "run-orchestration-revision":
+            job = load_job_history(Path(args.history))
+            revision_item = next(
+                (
+                    item
+                    for item in (*selection.selected, *selection.rejected)
+                    if item.candidate.candidate_id == job.candidate_id
+                    and item.candidate.product_id == job.product_id
+                ),
+                None,
+            )
+            if revision_item is None:
+                raise ValueError("Revision history does not match an explicit opportunity queue entry.")
+            if not revision_item.score_report.eligible:
+                raise ValueError("Revision opportunity no longer passes configured eligibility gates.")
+            candidate = revision_item.candidate
+            result, _ = ProductionScheduler(
+                policy=policy,
+                runner=FoundationFixtureRunner(REPOSITORY_ROOT),
+            ).run_revision_job(
+                candidate,
+                history_path=Path(args.history),
+                parent_history_path=Path(args.parent_history),
+                output_root=Path(args.output),
+            )
+            print("Immutable revision job complete: {} -> {}.".format(result.job_id, result.state.value))
+            print("Job history: {}".format(result.history_path))
+            return
+        result = ProductionScheduler(
+            policy=policy,
+            runner=FoundationFixtureRunner(REPOSITORY_ROOT),
+        ).run_batch(
+            queue.candidates,
+            output_root=Path(args.output),
+            batch_id=args.batch_id,
+            resume=args.resume,
+        )
+        escalations = sum(1 for item in result.jobs if item.state is JobState.NEEDS_OPERATOR_REVIEW)
+        print(
+            "Phase 6 fixture batch complete: {} evaluated, {} selected, and {} genuine escalation(s); "
+            "no product, customer ZIP, Etsy draft, or live listing was generated.".format(
+                len(queue.candidates), len(result.jobs), escalations
+            )
+        )
+        print("Batch manifest: {}".format(result.batch_manifest_path))
+        print("Final-review inbox: {}".format(result.inbox_path))
+        print("Operational metrics: {}".format(result.metrics_path))
+        return
+
+    if args.command == "record-final-review-decision":
+        history_path = Path(args.history)
+        job = load_job_history(history_path)
+        package = ReleaseReviewPackage.from_dict(load_json_object(Path(args.package)))
+        decision = {
+            "approve": ReviewDecision.APPROVE,
+            "reject": ReviewDecision.REJECT,
+            "request-revision": ReviewDecision.REQUEST_REVISION,
+        }[args.decision]
+        result = record_review_decision(
+            job,
+            package,
+            decision=decision,
+            reason=args.reason,
+            output_root=Path(args.output) / "review-decisions",
+            timestamp=args.timestamp,
+            artifact_root=history_path.parents[1],
+        )
+        write_job_history(history_path, result.job)
+        print("Final review decision recorded: {} -> {}.".format(job.job_id, result.job.state.value))
+        print("Decision record: {}".format(result.record_path))
+        if result.new_revision_job is not None:
+            paths = OrchestrationRunPaths(
+                Path(args.output),
+                result.new_revision_job.product_id,
+                result.new_revision_job.revision,
+                result.new_revision_job.run_id,
+            )
+            write_job_history(paths.history_path, result.new_revision_job)
+            print("New revision job: {}".format(paths.history_path))
         return
 
     if args.command == "build-reference-intelligence":

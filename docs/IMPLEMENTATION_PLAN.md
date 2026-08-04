@@ -83,11 +83,28 @@ Status: fixture-safe implementation complete; production verification awaits Pha
 - added a final-manifest-last rule so render or QA failures cannot produce a verified package;
 - kept all product generation, customer ZIPs, Etsy payloads, drafts, and live publication out of scope.
 
-## Phase 6: Etsy integration and publication
+## Phase 6: Autonomous orchestration and final review
 
-Planned only after Phase 4 production artifacts and Phase 5 review are accepted:
+Status: local-first orchestration foundation implemented; production release completion awaits Phase 4.
 
-- prepare draft payloads from approved listing-package manifests;
+- added closed opportunity candidates, explainable integer scoring, hard eligibility gates, and deterministic daily limits;
+- added per-product/revision/run/attempt isolation with no global, latest, or fallback artifact discovery;
+- added immutable job projections and append-only transition histories with exact input/output hashes;
+- added dependency-aware invalidation so known failures restart only their responsible stage and dependents;
+- added hard-block, operator-escalation, repairable, and retryable-external failure classes;
+- added deterministic backoff receipts, per-stage and total retry budgets, bounded job concurrency, and named subsystem concurrency limits;
+- added persisted `RETRY_WAITING` resume behavior and retained failed attempt directories;
+- added compact final-review inboxes, production-readiness gates, and hash-locked approve/reject/request-revision decisions with exact active-artifact verification;
+- added an explicit revision-history runner so operator revisions execute without latest-folder discovery;
+- added operational metrics for selection, state, retries, templates, assets, and estimated generation cost;
+- added a representative two-job fixture batch plus one policy-rejected unsafe opportunity;
+- fixture jobs must escalate at release with `missing_phase4_verified_product` and cannot be approved.
+
+## Phase 7: Etsy integration and publication
+
+Planned only after Phase 4 production artifacts and Phase 6 production release candidates are accepted:
+
+- prepare draft payloads from approved immutable release candidates;
 - validate live taxonomy, prices, files, images, claims, and credentials;
 - require an explicit approval gate for every network write;
 - keep final listing publication manual unless a later policy explicitly changes it.

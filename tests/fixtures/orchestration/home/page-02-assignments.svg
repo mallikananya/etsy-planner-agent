@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#fffaf4"/>
+  <text x="64" y="92" font-family="sans-serif" font-size="42" fill="#31483b">Home Reset Tracker</text>
+  <text x="64" y="142" font-family="sans-serif" font-size="24" fill="#68786d">Home Task Tracker</text>
+  <rect x="64" y="190" width="672" height="690" rx="16" fill="#edf3eb" stroke="#31483b"/>
+  <text x="88" y="236" font-family="sans-serif" font-size="20" fill="#31483b">Assignments</text>
+  <path d="M88 290H712M88 370H712M88 450H712M88 530H712M88 610H712M88 690H712M88 770H712" stroke="#9aaa9d"/>
+</svg>

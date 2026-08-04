@@ -1,6 +1,6 @@
 # Canonical Foundation and Intelligence Workflow
 
-Foundation, intelligence, bounded design-sample, and fixture-safe marketing workflows are public. Legacy commercial generation, surrogate preview, bundle export, and Etsy publication commands remain intentionally disabled.
+Foundation, intelligence, bounded design-sample, fixture-safe marketing, and bounded multi-job orchestration workflows are public. Legacy commercial generation, surrogate preview, bundle export, and Etsy publication commands remain intentionally disabled.
 
 ## 1. Validate the product specification
 
@@ -170,3 +170,67 @@ When `marketing_asset_ids` are declared, both `--asset-registry` and `--asset-ro
 ## Prohibited Phase 5 outputs
 
 Do not create a customer PDF, customer ZIP, Etsy request payload, draft, or live listing. Phase 5 prepares a local package for review only.
+
+## Phase 6 opportunity and scheduler validation
+
+```bash
+planner-generator validate-orchestration-config \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json
+```
+
+The policy owns daily job limits, maximum concurrency, stage and total retry budgets, minimum opportunity/release scores, deterministic external backoff, and named AI/browser/Etsy/reference concurrency limits. Opportunity reports expose every score component and every hard rejection reason.
+
+## Run and inspect a bounded batch
+
+```bash
+planner-generator run-orchestration-batch \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json \
+  --output <temporary-directory> \
+  --batch-id phase6-smoke
+```
+
+The representative queue contains two eligible, visually distinct fixture products and one unsafe opportunity rejected before generation. The selected jobs run concurrently in:
+
+```text
+runs/<product_id>/revision-<number>/<run_id>/
+  attempts/attempt-<number>/<stage>/
+  history/job-history.json
+  review/release-review-package.json
+```
+
+Inspect `batches/<batch_id>/batch-manifest.json`, `queue/queue-snapshot.json`, `review/final-review-inbox.json`, and `observability/metrics.json`. Each active artifact is resolved only by its explicit ID, stage, relative path, and SHA-256. Failed attempt files are retained for diagnosis.
+
+The fixture runner executes the real Phase 5 campaign pipeline, then records `NEEDS_OPERATOR_REVIEW` because Phase 4 customer files do not exist. Resume a persisted external wait with the same command plus `--resume`.
+
+## Record a final-review decision
+
+```bash
+planner-generator record-final-review-decision \
+  --history <job-history.json> \
+  --package <release-review-package.json> \
+  --decision request-revision \
+  --reason "Supply a Phase 4 verified customer product" \
+  --output <same-output-root> \
+  --timestamp <UTC-ISO-8601>
+```
+
+Approve is accepted only for a current, hash-matching `production_release_candidate`. Reject and request-revision are available for genuine fixture escalations; request-revision creates a new immutable revision job.
+
+Run only that explicitly returned revision history; no newest-folder discovery is permitted:
+
+```bash
+planner-generator run-orchestration-revision \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json \
+  --history <revision-job-history.json> \
+  --parent-history <revision-requested-parent-history.json> \
+  --output <same-output-root>
+```
+
+Approval additionally verifies that the hero, contact sheets, release artifact, and all required QA reports are active bindings in the same job and that every exact file still matches its recorded SHA-256.
+
+## Prohibited Phase 6 outputs
+
+Do not treat a fixture escalation as a release candidate. Do not generate or commit customer bundles, runtime job databases, temporary batch outputs, Etsy payloads, drafts, credentials, or live listings.

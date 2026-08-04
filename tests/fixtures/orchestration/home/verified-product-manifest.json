@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "manifest_kind": "verified_product_fixture",
+  "verification_decision": "PASS",
+  "product_id": "home-reset-orchestration",
+  "product_name": "Home Reset Tracker",
+  "brand_name": "Atelier Aurelia",
+  "revision": "r1",
+  "run_id": "phase6-home-input",
+  "spec_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "artifact_manifest_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "quality_report_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "capabilities": ["two_page_fixture", "multi_format", "internal_navigation"],
+  "formats": ["us_letter_print.v1", "tablet_4_3.v1"],
+  "pages": [
+    {
+      "artifact_id": "page-home-weekly",
+      "page_id": "home-weekly",
+      "page_number": 1,
+      "page_role": "weekly_schedule",
+      "template_id": "weekly_home_reset.v1",
+      "format_id": "us_letter_print.v1",
+      "media_type": "image/svg+xml",
+      "relative_path": "page-01-weekly.svg",
+      "sha256": "543bc3022b37e30b295fccaef689e263e6187684d80e70190da860a7051ef7b8",
+      "width": 800,
+      "height": 1000,
+      "section_ids": ["schedule", "priorities", "notes"],
+      "visible_text": ["Home Reset Tracker", "Weekly Home Reset", "Schedule", "Priorities", "Notes"]
+    },
+    {
+      "artifact_id": "page-home-tasks",
+      "page_id": "home-tasks",
+      "page_number": 2,
+      "page_role": "assignment_tracker",
+      "template_id": "home_task_tracker.v1",
+      "format_id": "tablet_4_3.v1",
+      "media_type": "image/svg+xml",
+      "relative_path": "page-02-assignments.svg",
+      "sha256": "325b0642dac011c408bbb1ecac1e959c39322b2ccb9d083ea43c68643227699b",
+      "width": 800,
+      "height": 1000,
+      "section_ids": ["assignments"],
+      "visible_text": ["Home Reset Tracker", "Home Task Tracker", "Assignments"]
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim-two-pages",
+      "text": "Includes two tracker pages",
+      "supported_capability": "two_page_fixture",
+      "evidence": {
+        "schema_version": "1.0",
+        "claim_id": "claim-two-pages",
+        "supported_capability": "two_page_fixture",
+        "product_revision": "r1",
+        "spec_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "artifact_id": "page-home-weekly",
+        "artifact_sha256": "543bc3022b37e30b295fccaef689e263e6187684d80e70190da860a7051ef7b8",
+        "evidence_kind": "page_inventory",
+        "page_numbers": [1, 2]
+      }
+    },
+    {
+      "claim_id": "claim-multiformat",
+      "text": "Includes print and tablet formats",
+      "supported_capability": "multi_format",
+      "evidence": {
+        "schema_version": "1.0",
+        "claim_id": "claim-multiformat",
+        "supported_capability": "multi_format",
+        "product_revision": "r1",
+        "spec_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "artifact_id": "page-home-tasks",
+        "artifact_sha256": "325b0642dac011c408bbb1ecac1e959c39322b2ccb9d083ea43c68643227699b",
+        "evidence_kind": "format_manifest",
+        "page_numbers": [2]
+      }
+    },
+    {
+      "claim_id": "claim-navigation",
+      "text": "Includes linked tablet navigation",
+      "supported_capability": "internal_navigation",
+      "evidence": {
+        "schema_version": "1.0",
+        "claim_id": "claim-navigation",
+        "supported_capability": "internal_navigation",
+        "product_revision": "r1",
+        "spec_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "artifact_id": "page-home-tasks",
+        "artifact_sha256": "325b0642dac011c408bbb1ecac1e959c39322b2ccb9d083ea43c68643227699b",
+        "evidence_kind": "pdf_link_annotation",
+        "page_numbers": [2]
+      }
+    }
+  ],
+  "marketing_asset_ids": [],
+  "buyer": {
+    "audience": "households coordinating recurring home tasks",
+    "primary_outcome": "see weekly home responsibilities clearly",
+    "niche_terms": ["home planner", "home task tracker", "weekly reset"]
+  },
+  "demonstrations": [
+    {
+      "demonstration_id": "home-filled-example",
+      "source_page_id": "home-weekly",
+      "sample_content": {
+        "schedule": ["Monday laundry", "Friday kitchen reset"],
+        "priorities": ["Plan groceries"]
+      }
+    }
+  ]
+}

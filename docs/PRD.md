@@ -70,6 +70,16 @@ The marketing pipeline:
 - writes the final listing-package manifest only after the selected attempt passes;
 - performs no Etsy API call, payload creation, draft creation, or publication.
 
+## Phase 6: Autonomous Orchestration and Final Review
+
+Phase 6 coordinates multiple independent product opportunities through one bounded local scheduler. Opportunity inputs and scheduler limits are data-driven. Scores use integer basis points with a complete component report; hard eligibility failures cannot be offset by a high weighted score.
+
+Every selected opportunity owns an explicit product/revision/run coordinate and immutable attempt directories. Stage runners return exact artifact IDs, relative paths, hashes, QA decisions, and scores. The scheduler never searches for a newest folder, a first manifest, a global mockup, or another product's output. Failed attempts remain available while only dependent active artifacts are invalidated.
+
+Known presentation and generation failures can revise within configured per-stage and per-product budgets. External failures record deterministic backoff and can remain in `RETRY_WAITING` for safe resume. Legal ambiguity, false required claims, corrupt customer files, secret exposure, and other hard failures cannot be retried into success.
+
+Only a production runner with all required release and QA artifacts may reach `READY_FOR_FINAL_REVIEW`. Approval reopens every required artifact from the explicit run root and verifies its active binding, stage, and SHA-256. Operator feedback creates a new immutable revision that must be run through its exact history path. The current repository has no Phase 4 verified customer-product producer, so the checked-in Phase 6 runner accepts only `verified_product_fixture` inputs and creates `fixture_escalation` review cards. Those cards may be rejected or sent to a new immutable revision, but never approved as Etsy-ready.
+
 ## Required behavior
 
 1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
@@ -91,6 +101,12 @@ The marketing pipeline:
 17. Visible proof must be the artifact named by the selected claim evidence, not merely another valid page.
 18. Final listing copy cannot change product identity or include internal development language.
 19. The final marketing manifest is never published after render failure, `BLOCK`, or `ESCALATE`.
+20. Opportunity hard gates take precedence over weighted commercial scores.
+21. Every job transition and active artifact is bound to explicit product, revision, run, attempt, and content hashes.
+22. Revision invalidates only the responsible stage and its dependents; failed attempt files remain immutable.
+23. Retry budgets and named subsystem concurrency limits come from versioned configuration.
+24. Fixture, incomplete, or stale review packages cannot be approved.
+25. No Phase 6 command creates an Etsy request, draft, or live listing.
 
 ## Current boundaries
 
@@ -111,6 +127,8 @@ In scope:
 - lightweight representative sample rendering and machine-validated selection reports.
 - fixture-safe demonstrations, mockups, campaign planning, listing copy, visual QA, bounded revision, and local showroom generation;
 - versioned verified-product, slide-brief, visual-report, and listing-package schemas.
+- explainable opportunity queues, bounded multi-job scheduling, immutable histories, selective retries, compact review packages, and local operational metrics;
+- fixture-safe multi-job verification that ends in explicit Phase 4 escalations.
 
 Out of scope:
 
@@ -119,6 +137,7 @@ Out of scope:
 - Phase 4 customer ZIPs and full commercial products;
 - SEO-driven product mutation;
 - Etsy payload creation, draft creation, upload, or publication;
+- production release-candidate completion until Phase 4 supplies verified customer files and receipts;
 - a web application or SaaS platform.
 
 ## Later product direction

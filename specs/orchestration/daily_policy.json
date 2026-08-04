@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "opportunity_scoring": {
+    "minimum_opportunity_score_basis_points": 7800,
+    "minimum_commercial_confidence_basis_points": 7600,
+    "maximum_existing_similarity_basis_points": 7000,
+    "maximum_new_jobs": 2,
+    "dimension_weights": {
+      "buyer_specificity": 900,
+      "market_relevance": 1100,
+      "product_usefulness": 1100,
+      "template_readiness": 1200,
+      "format_support": 800,
+      "asset_readiness": 900,
+      "reference_support": 800,
+      "collection_fit": 600,
+      "differentiation": 1100,
+      "commercial_potential": 1000,
+      "generation_risk": 500
+    }
+  },
+  "maximum_concurrent_jobs": 2,
+  "maximum_revision_attempts_per_stage": 3,
+  "maximum_total_attempts_per_product": 8,
+  "minimum_release_score_basis_points": 8500,
+  "external_backoff_seconds": [5, 15, 60],
+  "automatic_external_retry": true,
+  "rate_limits": {
+    "ai": 2,
+    "browser": 2,
+    "etsy": 1,
+    "reference_source": 2
+  }
+}

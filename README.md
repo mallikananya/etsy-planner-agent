@@ -1,8 +1,8 @@
 # Etsy Planner Agent
 
-This repository now includes the **Marketing Studio and Automated Visual QA foundation**. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, Phase 3 deterministic design resolution, and a Phase 5 fixture-safe listing-package pipeline.
+This repository now includes the **Autonomous Orchestration and Final Review foundation**. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, Phase 3 deterministic design resolution, Phase 5 fixture-safe marketing, and a Phase 6 bounded multi-job scheduler.
 
-Phase 4's verified customer-product compiler is not present yet. Phase 5 therefore consumes a strict, explicit `verified_product_fixture` contract for smoke verification. It does **not** generate a customer product, customer ZIP, Etsy payload, draft, or live listing. The same consumer contract can accept a production `verified_product` only when Phase 4 supplies exact PASS-bound artifacts.
+Phase 4's verified customer-product compiler is not present yet. Phase 6 therefore exercises real Phase 5 fixture campaigns, preserves their full job histories, and creates genuine operator-escalation cards at the release gate. It does **not** relabel fixtures as release candidates or generate a customer product, customer ZIP, Etsy payload, draft, or live listing.
 
 ## Setup
 
@@ -102,6 +102,34 @@ planner-generator build-listing-package \
 
 The build creates demonstrations, traceable mockups, an ordered carousel, exactly 13 tags, listing copy, pricing/category recommendations, claim/copy/visual/license/Etsy QA reports, contact sheets, gallery and mobile simulations, and a local showroom. Every slide claim is bound to the exact canonical page shown in its proof. The final listing-package manifest is written last and only after a deterministic PASS. No network or publication code is reachable from this entrypoint.
 
+Validate and run the representative Phase 6 opportunity batch:
+
+```bash
+planner-generator validate-orchestration-config \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json
+
+output_dir="$(mktemp -d)"
+planner-generator run-orchestration-batch \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json \
+  --output "$output_dir" \
+  --batch-id phase6-smoke
+```
+
+The configured queue evaluates three opportunities, rejects the unsafe unlicensed/reference-conflicted candidate before generation, and runs two isolated fixture jobs concurrently. Each selected job records immutable transitions, exact artifact hashes, explicit retry state, a compact review package, and operational metrics. Both smoke jobs end in `NEEDS_OPERATOR_REVIEW` with `missing_phase4_verified_product`; this is the correct release-gate outcome until Phase 4 exists.
+
+Operator feedback creates a new immutable revision history. Run that exact history without directory discovery:
+
+```bash
+planner-generator run-orchestration-revision \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json \
+  --history <revision-job-history.json> \
+  --parent-history <revision-requested-parent-history.json> \
+  --output <same-output-root>
+```
+
 ## Canonical architecture
 
 - `product_specification/` owns accepted identity, inventory, formats, capabilities, and revision.
@@ -122,6 +150,10 @@ The build creates demonstrations, traceable mockups, an ordered carousel, exactl
 - `copy/` derives identity-preserving copy, 13 tags, compatibility text, and policy-based pricing only from verified product truth.
 - `visual_quality/` evaluates claim/proof provenance, message bounds, thumbnail safety, text-ledger agreement, and composition duplication.
 - `revision/` owns bounded deterministic retry, escalation, and block behavior.
+- `opportunities/` owns explainable integer scoring, hard admission gates, and deterministic daily selection.
+- `orchestration/` owns isolated job paths, immutable lifecycle transitions, dependency-aware retry, bounded concurrency, resume, and the fixture-safe stage runner.
+- `final_review/` owns compact release-review packages and hash-locked approve, reject, and request-revision decisions. Approval reopens every required artifact through its exact run root and verifies the recorded SHA-256; the package name preserves the legacy `review.py` rendering API.
+- `observability/` derives bounded operational metrics from immutable job projections without storing private copy or credentials.
 - `workflow/` resolves one product context used by rendering and artifact publication.
 
 Reference media is evidence only and can never be promoted to a product asset. External assets require verified source and license evidence, zero paid cost, compatible commercial/redistribution rights, technical approval, and an explicit usage scope. AI and code-generated assets use hash-bound provenance and may only supply visual layers; required text remains deterministic. AI output without captured provider-license evidence is rejected, and AI output with that evidence still requires originality and protected-brand review.

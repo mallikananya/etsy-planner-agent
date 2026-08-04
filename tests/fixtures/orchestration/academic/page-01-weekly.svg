@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <rect width="800" height="1000" fill="#fffdf8"/>
+  <text x="64" y="92" font-family="sans-serif" font-size="42" fill="#25324a">Academic Focus Planner</text>
+  <text x="64" y="142" font-family="sans-serif" font-size="24" fill="#59657a">Weekly Schedule</text>
+  <rect x="64" y="190" width="672" height="430" rx="16" fill="#eef2f7" stroke="#25324a"/>
+  <text x="88" y="236" font-family="sans-serif" font-size="20" fill="#25324a">Schedule</text>
+  <rect x="64" y="660" width="320" height="220" rx="16" fill="#f8efe7" stroke="#25324a"/>
+  <text x="88" y="706" font-family="sans-serif" font-size="20" fill="#25324a">Priorities</text>
+  <rect x="416" y="660" width="320" height="220" rx="16" fill="#f8efe7" stroke="#25324a"/>
+  <text x="440" y="706" font-family="sans-serif" font-size="20" fill="#25324a">Notes</text>
+</svg>

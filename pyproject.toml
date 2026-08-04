@@ -32,6 +32,10 @@ testpaths = ["tests"]
 [tool.coverage.run]
 branch = true
 source = [
+  "planner_generator.opportunities",
+  "planner_generator.orchestration",
+  "planner_generator.final_review",
+  "planner_generator.observability",
   "planner_generator.campaign",
   "planner_generator.copy",
   "planner_generator.demonstrations",
