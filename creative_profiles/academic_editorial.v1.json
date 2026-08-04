@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "design_profile_id": "academic_editorial.v1",
+  "parent_brand_policy_id": "atelier_aurelia.v1",
+  "buyer_fit": {
+    "niches": ["student_planning", "teacher_planning"],
+    "emotional_attributes": ["capable", "focused", "organized"]
+  },
+  "typography": {
+    "roles": {
+      "product_title": {"font_token": "builtin.serif_editorial", "fallback_font": "Georgia", "weight": 700, "min_size_pt": 24, "max_size_pt": 42},
+      "page_title": {"font_token": "builtin.serif_editorial", "fallback_font": "Georgia", "weight": 700, "min_size_pt": 16, "max_size_pt": 26},
+      "section_label": {"font_token": "builtin.sans_condensed", "fallback_font": "Arial", "weight": 700, "min_size_pt": 9, "max_size_pt": 13},
+      "body": {"font_token": "builtin.sans_humanist", "fallback_font": "Arial", "weight": 400, "min_size_pt": 9, "max_size_pt": 12},
+      "annotation": {"font_token": "builtin.sans_humanist", "fallback_font": "Arial", "weight": 400, "min_size_pt": 7, "max_size_pt": 9}
+    }
+  },
+  "palette": {
+    "primary": ["#20304A"],
+    "secondary": ["#F6F3EA"],
+    "accents": ["#C65945"],
+    "neutrals": ["#FFFFFF", "#111827"],
+    "contrast_pairs": [["#20304A", "#FFFFFF"], ["#111827", "#F6F3EA"]],
+    "prohibited_combinations": [["#F6F3EA", "#FFFFFF"]]
+  },
+  "composition": {
+    "grid": {"grid_id": "academic_grid.v1", "columns": 12, "gutter_ratio": 0.025, "baseline_pt": 6, "margin_ratios": [0.06, 0.055, 0.06, 0.055]},
+    "density_range": [0.55, 0.78],
+    "corner_style": "subtle",
+    "divider_style": "fine",
+    "ornament_frequency": "low"
+  },
+  "assets": {
+    "allowed_asset_sets": ["asset.motif.academic-lines.v1"],
+    "prohibited_asset_categories": ["juvenile_clip_art", "photorealistic_lifestyle"]
+  },
+  "compatible_template_families": ["covers", "indexes", "monthly", "trackers", "weekly", "yearly"],
+  "compatible_campaign_families": ["digital_print_comparison", "navigation_demonstration", "page_cascade", "tablet_hero"]
+}

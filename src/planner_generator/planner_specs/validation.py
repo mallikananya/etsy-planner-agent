@@ -19,6 +19,7 @@ def validate_page_spec(page: PageSpec) -> None:
 
 
 def validate_bundle_spec(bundle: BundleSpec) -> None:
+    """Validate legacy structure before the canonical adapter checks cross-field truth."""
     ids = _unique_ids([Path(ref.page).stem for ref in bundle.pages], f"bundle '{bundle.id}' page")
     if ids:
         raise ValueError(ids)

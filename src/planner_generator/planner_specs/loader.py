@@ -22,3 +22,16 @@ def load_bundle_spec(path: str | Path) -> BundleSpec:
     bundle = BundleSpec.from_dict(_load_json(path))
     validate_bundle_spec(bundle)
     return bundle
+
+
+def load_legacy_product_specification(
+    bundle_path: str | Path,
+    theme_path: str | Path,
+    *,
+    revision: str,
+):
+    """Temporary migration bridge; no rendering or artifact writes occur."""
+
+    from planner_generator.product_specification.legacy_adapter import adapt_legacy_bundle
+
+    return adapt_legacy_bundle(bundle_path, theme_path, revision=revision)

@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "template_id": "academic_cover_split_hero.v1",
+  "template_type": "page_family",
+  "page_role": "cover",
+  "semantic_purpose": "Introduce the academic planner with a focused title, edition, and restrained promise.",
+  "composition_variant": "split_hero",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "product_title",
+    "edition_label",
+    "emotional_promise"
+  ],
+  "optional_content_fields": [
+    "subtitle"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "title_field",
+      "semantic_role": "editorial_title_block",
+      "required_content_fields": [
+        "product_title",
+        "edition_label"
+      ],
+      "optional_content_fields": [
+        "subtitle"
+      ],
+      "bounds": [
+        0.08,
+        0.12,
+        0.62,
+        0.48
+      ]
+    },
+    {
+      "region_id": "promise_band",
+      "semantic_role": "outcome_strip",
+      "required_content_fields": [
+        "emotional_promise"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.08,
+        0.68,
+        0.84,
+        0.16
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.22,
+    0.42
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "start"
+  ],
+  "known_failure_conditions": [
+    "product_title_longer_than_42_characters"
+  ],
+  "qa_policy_id": "cover.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "tablet_hero",
+    "digital_print_comparison",
+    "page_cascade"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

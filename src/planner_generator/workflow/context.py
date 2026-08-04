@@ -2,102 +2,108 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List
+from typing import Tuple
 
-from planner_generator.bundle_builder.lifestyle_pages import build_lifestyle_pages
-from planner_generator.market_intelligence.concepts import build_product_concept
-from planner_generator.market_intelligence.differentiation import build_differentiation_brief
-from planner_generator.market_intelligence.listing_upgrades import build_listing_upgrade_path
-from planner_generator.market_intelligence.models import (
-    DifferentiationBrief,
-    ListingUpgradePath,
-    MarketSignal,
-    NicheBrief,
-    PricingStrategy,
-    ProductConcept,
+from planner_generator.artifacts.hashing import canonical_sha256
+from planner_generator.artifacts.paths import ProductRunPaths
+from planner_generator.product_specification.models import (
+    CanonicalPage,
+    NavigationLink,
+    OutputFormat,
+    ProductIdentity,
+    ProductSpecification,
 )
-from planner_generator.market_intelligence.pricing import build_pricing_strategy
-from planner_generator.market_intelligence.signals import build_market_brief
-from planner_generator.planner_specs.loader import load_bundle_spec, load_page_spec
-from planner_generator.planner_specs.models import BundleSpec, PageSpec
-from planner_generator.planner_specs.validation import validate_page_count
-from planner_generator.theme_engine.loader import load_theme
+from planner_generator.product_specification.validation import thaw_json, validate_product_specification
 from planner_generator.theme_engine.models import Theme
 
 
-DEFAULT_BUNDLE = Path("specs/bundles/wellness_starter.json")
-DEFAULT_THEME = Path("themes/minimal_neutral.json")
-DEFAULT_OUTPUT = Path("output")
-
-
 @dataclass(frozen=True)
-class WorkflowContext:
-    bundle_path: Path
-    theme_path: Path
-    output_root: Path
-    output_dir: Path
-    bundle: BundleSpec
+class ResolvedProductContext:
+    """The single immutable view of all canonical render truth for one run."""
+
+    specification: ProductSpecification
+    specification_sha256: str
+    identity: ProductIdentity
+    revision: str
+    run_id: str
+    formats: Tuple[OutputFormat, ...]
+    pages: Tuple[CanonicalPage, ...]
     theme: Theme
-    pages: List[PageSpec]
-    market_brief: NicheBrief
-    product_concept: ProductConcept
-    differentiation: DifferentiationBrief
-    listing_upgrade_path: ListingUpgradePath
-    pricing_strategy: PricingStrategy
+    capabilities: Tuple[str, ...]
+    navigation: Tuple[NavigationLink, ...]
+    paths: ProductRunPaths
+
+    @property
+    def product_id(self) -> str:
+        return self.identity.product_id
+
+    @property
+    def product_name(self) -> str:
+        return self.identity.product_name
+
+    @property
+    def output_root(self) -> Path:
+        return Path(self.paths.output_root)
+
+    @property
+    def output_dir(self) -> Path:
+        return self.paths.run_root
 
 
-def build_workflow_context(
-    bundle_path: str | Path = DEFAULT_BUNDLE,
-    theme_path: str | Path = DEFAULT_THEME,
-    output_root: str | Path = DEFAULT_OUTPUT,
-    market_signals: List[MarketSignal] | None = None,
-) -> WorkflowContext:
-    bundle_path = Path(bundle_path)
-    theme_path = Path(theme_path)
-    output_root = Path(output_root)
-    bundle = load_bundle_spec(bundle_path)
-    theme = load_theme(theme_path)
-    base_pages = _load_bundle_base_pages(bundle, bundle_path.parent)
-    pages = build_lifestyle_pages(bundle, _repeat_pages(base_pages, bundle.sequence_repeat))
-    validate_page_count(bundle, pages)
+WorkflowContext = ResolvedProductContext
 
-    market_brief = build_market_brief(bundle, pages, market_signals)
-    product_concept = build_product_concept(market_brief, bundle, pages)
-    differentiation = build_differentiation_brief(market_brief, product_concept)
-    listing_upgrade_path = build_listing_upgrade_path(market_brief, product_concept, differentiation)
-    pricing_strategy = build_pricing_strategy(market_brief, product_concept, differentiation, page_count=len(pages))
 
-    return WorkflowContext(
-        bundle_path=bundle_path,
-        theme_path=theme_path,
-        output_root=output_root,
-        output_dir=output_root / bundle.id,
-        bundle=bundle,
-        theme=theme,
+def resolve_product_context(
+    specification: ProductSpecification,
+    output_root: str | Path,
+    run_id: str | None = None,
+) -> ResolvedProductContext:
+    validate_product_specification(specification)
+    specification_sha256 = canonical_sha256(specification)
+    resolved_run_id = run_id or "run-{}".format(specification_sha256[:12])
+    paths = ProductRunPaths(
+        output_root=Path(output_root),
+        product_id=specification.identity.product_id,
+        revision=specification.revision,
+        run_id=resolved_run_id,
+    )
+    theme_data = thaw_json(specification.theme)
+    theme = Theme.from_dict(
+        {
+            "id": str(theme_data.get("theme_id") or theme_data.get("id") or "canonical-theme"),
+            "name": str(theme_data.get("name") or theme_data.get("theme_id") or "Canonical Theme"),
+            "colors": theme_data.get("colors", {}),
+            "typography": theme_data.get("typography", {}),
+            "spacing": theme_data.get("spacing", {}),
+            "strokes": theme_data.get("strokes", {}),
+        }
+    )
+    pages = tuple(
+        entry.page
+        for entry in specification.inventory
+        for _ in range(entry.repeat)
+    )
+    return ResolvedProductContext(
+        specification=specification,
+        specification_sha256=specification_sha256,
+        identity=specification.identity,
+        revision=specification.revision,
+        run_id=resolved_run_id,
+        formats=specification.formats,
         pages=pages,
-        market_brief=market_brief,
-        product_concept=product_concept,
-        differentiation=differentiation,
-        listing_upgrade_path=listing_upgrade_path,
-        pricing_strategy=pricing_strategy,
+        theme=theme,
+        capabilities=specification.capabilities,
+        navigation=specification.navigation,
+        paths=paths,
     )
 
 
-def _load_bundle_base_pages(bundle: BundleSpec, bundle_dir: Path) -> List[PageSpec]:
-    loaded_pages: List[PageSpec] = []
-    for page_ref in bundle.pages:
-        page_path = Path(page_ref.page)
-        if not page_path.is_absolute():
-            page_path = bundle_dir / page_path
-        page = load_page_spec(page_path)
-        for _ in range(page_ref.repeat):
-            loaded_pages.append(page)
-    return loaded_pages
+def build_workflow_context(
+    specification: ProductSpecification,
+    output_root: str | Path,
+    run_id: str | None = None,
+) -> ResolvedProductContext:
+    """Compatibility alias for callers migrating to canonical product truth."""
 
-
-def _repeat_pages(pages: List[PageSpec], count: int) -> List[PageSpec]:
-    repeated: List[PageSpec] = []
-    for _ in range(count):
-        repeated.extend(pages)
-    return repeated
+    return resolve_product_context(specification, output_root, run_id=run_id)
 

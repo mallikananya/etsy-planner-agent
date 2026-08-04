@@ -1,0 +1,52 @@
+{
+  "niche_id": "student_planning",
+  "target_buyer": "Students balancing classes, assignments, and deadlines",
+  "functional_job": "Make academic commitments visible and manageable",
+  "compatible_product_families": [
+    "dated_navigable_planner"
+  ],
+  "required_page_roles": [
+    "academic_year_overview",
+    "semester_overview",
+    "monthly_calendar",
+    "weekly_schedule",
+    "assignment_tracker"
+  ],
+  "optional_page_roles": [
+    "grade_tracker",
+    "study_plan",
+    "reading_log"
+  ],
+  "common_use_cases": [
+    "plan a semester",
+    "track assignment deadlines",
+    "balance weekly class commitments"
+  ],
+  "content_vocabulary": [
+    "semester",
+    "course",
+    "assignment",
+    "deadline"
+  ],
+  "buyer_objections": [
+    "too much setup",
+    "not enough writing room"
+  ],
+  "buyer_priorities": [
+    "deadline visibility",
+    "class organization",
+    "manageable weekly workload"
+  ],
+  "useful_variants": [
+    "college",
+    "secondary_school"
+  ],
+  "unsupported_claims": [
+    "guarantees_higher_grades",
+    "eliminates_academic_stress"
+  ],
+  "reference_patterns": [
+    "weekly_choice_visibility",
+    "structured_medium_density"
+  ]
+}

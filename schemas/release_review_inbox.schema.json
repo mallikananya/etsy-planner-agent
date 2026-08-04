@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/release_review_inbox.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "batch_id", "items"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "batch_id": {"$ref": "#/$defs/identifier"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/package"}}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+    "nullableId": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/identifier"}]},
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "package_id", "package_kind", "job_id", "job_history_sha256",
+        "product_id", "product_name", "collection_id", "product_family", "target_buyer",
+        "hero_artifact_id", "carousel_contact_sheet_artifact_id", "product_contact_sheet_artifact_id",
+        "included_formats", "verified_claim_ids", "page_count", "file_count", "price_minor_units",
+        "currency", "overall_qa_score_basis_points", "warning_codes", "revision_count",
+        "release_candidate_artifact_id", "required_report_artifact_ids", "production_ready", "package_sha256"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "package_id": {"$ref": "#/$defs/identifier"},
+        "package_kind": {"enum": ["production_release_candidate", "fixture_escalation"]},
+        "job_id": {"$ref": "#/$defs/identifier"},
+        "job_history_sha256": {"$ref": "#/$defs/sha256"},
+        "product_id": {"$ref": "#/$defs/identifier"},
+        "product_name": {"type": "string", "minLength": 1},
+        "collection_id": {"$ref": "#/$defs/identifier"},
+        "product_family": {"$ref": "#/$defs/identifier"},
+        "target_buyer": {"type": "string", "minLength": 1},
+        "hero_artifact_id": {"$ref": "#/$defs/nullableId"},
+        "carousel_contact_sheet_artifact_id": {"$ref": "#/$defs/nullableId"},
+        "product_contact_sheet_artifact_id": {"$ref": "#/$defs/nullableId"},
+        "included_formats": {"$ref": "#/$defs/ids"},
+        "verified_claim_ids": {"$ref": "#/$defs/ids"},
+        "page_count": {"type": "integer", "minimum": 0},
+        "file_count": {"type": "integer", "minimum": 0},
+        "price_minor_units": {"type": "integer", "minimum": 0},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "overall_qa_score_basis_points": {"type": "integer", "minimum": 0, "maximum": 10000},
+        "warning_codes": {"$ref": "#/$defs/ids"},
+        "revision_count": {"type": "integer", "minimum": 0},
+        "release_candidate_artifact_id": {"$ref": "#/$defs/nullableId"},
+        "required_report_artifact_ids": {"$ref": "#/$defs/ids"},
+        "production_ready": {"type": "boolean"},
+        "package_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

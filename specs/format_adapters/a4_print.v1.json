@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "adapter_id": "a4_print.v1",
+  "medium": "print",
+  "dimensions": {"width": 595.276, "height": 841.89, "unit": "pt"},
+  "margins": {"top": 34, "right": 34, "bottom": 34, "left": 34},
+  "grid_scale": 0.98,
+  "writing_area_scale": 1.04,
+  "header_footer_treatment": "compact",
+  "tab_placement": "outer_edge",
+  "navigation_visible": true,
+  "print_safe_colors": true,
+  "annotation_spacing": 1.02,
+  "decoration_density": 0.52,
+  "text_scale_range": [0.9, 1.08],
+  "strip_decorations": false
+}

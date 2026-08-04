@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Iterable, List, Sequence
 
 from planner_generator.brand_system import Palette, atelier_system
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.market_intelligence.models import DifferentiationBrief, ListingUpgradePath, NicheBrief, ProductConcept
 from planner_generator.planner_specs.models import BundleSpec, PageSpec
 from planner_generator.rendering.html_to_png import render_html_to_png
@@ -66,6 +67,9 @@ def write_etsy_listing_carousel(
     differentiation: DifferentiationBrief | None = None,
     listing_upgrade_path: ListingUpgradePath | None = None,
 ) -> List[Path]:
+    raise LegacyGenerationDisabledError(
+        "Etsy carousel generation is disabled in Phase 1; listing assets must wait for approved canonical claims."
+    )
     output_dir = Path(output_dir)
     output_root = output_dir.parent
     listing_root = output_root / "listing_assets"
@@ -297,7 +301,6 @@ def _features(context: _CampaignContext, assets: CarouselAssets, palette: Palett
     concept = context.product_concept
     brief = context.market_brief
     differentiation = context.differentiation
-    product_name = str(getattr(concept, "product_name", None) or context.product_name or context.bundle.name)
     promise = str(getattr(concept, "promise", None) or "Your most productive year starts here.")
     differentiators = [str(value) for value in (getattr(differentiation, "differentiators", None) or []) if str(value).strip()]
     for fallback in ["Hyperlinked PDF", "GoodNotes ready", "Instant download", f"{context.page_count or 52} planning pages"]:
@@ -407,7 +410,6 @@ def _transformation(context: _CampaignContext, assets: CarouselAssets, palette: 
 def _covers(context: _CampaignContext, assets: CarouselAssets, palette: Palette) -> str:
     concept = context.product_concept
     brief = context.market_brief
-    product_name = _clean_name(str(getattr(concept, "product_name", None) or context.product_name or context.bundle.name), context.bundle.name)
     cover_count = min(5, len(assets.covers))
     cards = []
     for index, asset in enumerate(assets.covers[:5]):
@@ -467,7 +469,6 @@ def _compatibility(context: _CampaignContext, assets: CarouselAssets, palette: P
 def _detail(context: _CampaignContext, assets: CarouselAssets, palette: Palette) -> str:
     concept = context.product_concept
     differentiation = context.differentiation
-    product_name = str(getattr(concept, "product_name", None) or context.product_name or context.bundle.name)
     promise = str(getattr(concept, "promise", None) or "Your most productive year starts here.")
     differentiators = [str(value) for value in (getattr(differentiation, "differentiators", None) or []) if str(value).strip()]
     for fallback in ["Hyperlinked PDF", "GoodNotes ready", "Instant download"]:

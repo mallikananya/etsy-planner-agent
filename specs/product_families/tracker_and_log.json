@@ -1,0 +1,32 @@
+{
+  "family_id": "tracker_and_log",
+  "date_hierarchy": [],
+  "calendar_relationships": [],
+  "navigation_expectation": "optional",
+  "required_page_roles": [
+    "cover",
+    "bundle_index",
+    "tracker",
+    "checklist"
+  ],
+  "optional_page_roles": [
+    "home_dashboard",
+    "cleaning_tracker",
+    "maintenance_log",
+    "household_checklist",
+    "routine_schedule",
+    "inventory_log",
+    "notes"
+  ],
+  "supported_format_ids": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "variant_rules": [
+    "tracking_interval_declared",
+    "completion_state_visible",
+    "bundle_sections_identifiable"
+  ]
+}

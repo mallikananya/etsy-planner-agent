@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.example/schemas/quality-report-1.0.json",
+  "title": "Atelier Aurelia Quality Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "spec_sha256",
+    "artifact_manifest_sha256",
+    "results",
+    "decision",
+    "claim_evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "spec_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "artifact_manifest_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/qa_result"
+      }
+    },
+    "decision": {
+      "enum": [
+        "PASS",
+        "REVISE",
+        "ESCALATE",
+        "BLOCK"
+      ]
+    },
+    "claim_evidence": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/claim_evidence"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "results": {
+            "contains": {
+              "type": "object",
+              "required": ["passed", "severity"],
+              "properties": {
+                "passed": {"const": false},
+                "severity": {"const": "HARD"}
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "decision": {"const": "BLOCK"}
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "results": {
+              "contains": {
+                "type": "object",
+                "required": ["passed", "requires_human_review"],
+                "properties": {
+                  "passed": {"const": false},
+                  "requires_human_review": {"const": true}
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "decision": {"const": "ESCALATE"}
+          }
+        },
+        "else": {
+          "if": {
+            "properties": {
+              "results": {
+                "contains": {
+                  "type": "object",
+                  "required": ["passed"],
+                  "properties": {
+                    "passed": {"const": false}
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {"const": "REVISE"}
+            }
+          },
+          "else": {
+            "properties": {
+              "decision": {"const": "PASS"}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "qa_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "policy_id",
+        "passed",
+        "severity",
+        "score",
+        "message",
+        "requires_human_review",
+        "evidence_refs"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "severity": {
+          "enum": [
+            "ADVISORY",
+            "HARD"
+          ]
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires_human_review": {
+          "type": "boolean"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "claim_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "claim_id",
+        "supported_capability",
+        "product_revision",
+        "spec_sha256",
+        "artifact_id",
+        "artifact_sha256",
+        "evidence_kind",
+        "page_numbers"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supported_capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spec_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "evidence_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page_numbers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

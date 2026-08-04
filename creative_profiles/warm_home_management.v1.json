@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "design_profile_id": "warm_home_management.v1",
+  "parent_brand_policy_id": "atelier_aurelia.v1",
+  "buyer_fit": {
+    "niches": ["home_management", "meal_planning"],
+    "emotional_attributes": ["grounded", "reassured", "welcoming"]
+  },
+  "typography": {
+    "roles": {
+      "product_title": {"font_token": "builtin.serif_soft", "fallback_font": "Georgia", "weight": 600, "min_size_pt": 25, "max_size_pt": 44},
+      "page_title": {"font_token": "builtin.serif_soft", "fallback_font": "Georgia", "weight": 600, "min_size_pt": 17, "max_size_pt": 27},
+      "section_label": {"font_token": "builtin.sans_rounded", "fallback_font": "Arial", "weight": 700, "min_size_pt": 9, "max_size_pt": 13},
+      "body": {"font_token": "builtin.sans_rounded", "fallback_font": "Arial", "weight": 400, "min_size_pt": 9, "max_size_pt": 12},
+      "annotation": {"font_token": "builtin.sans_rounded", "fallback_font": "Arial", "weight": 400, "min_size_pt": 7, "max_size_pt": 9}
+    }
+  },
+  "palette": {
+    "primary": ["#6B3F2A"],
+    "secondary": ["#F7EFE5"],
+    "accents": ["#B85C38"],
+    "neutrals": ["#FFFFFF", "#2F241F"],
+    "contrast_pairs": [["#6B3F2A", "#FFFFFF"], ["#2F241F", "#F7EFE5"]],
+    "prohibited_combinations": [["#F7EFE5", "#FFFFFF"]]
+  },
+  "composition": {
+    "grid": {"grid_id": "home_flow_grid.v1", "columns": 8, "gutter_ratio": 0.04, "baseline_pt": 7, "margin_ratios": [0.07, 0.065, 0.07, 0.065]},
+    "density_range": [0.38, 0.62],
+    "corner_style": "rounded",
+    "divider_style": "soft",
+    "ornament_frequency": "medium"
+  },
+  "assets": {
+    "allowed_asset_sets": ["asset.motif.home-arch.v1"],
+    "prohibited_asset_categories": ["corporate_diagrams", "neon_gradients"]
+  },
+  "compatible_template_families": ["calendars", "checklists", "covers", "dashboards", "schedules", "trackers"],
+  "compatible_campaign_families": ["included_files", "page_cascade", "printable_hero", "room_context"]
+}

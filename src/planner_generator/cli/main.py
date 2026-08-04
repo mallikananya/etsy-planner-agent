@@ -1,249 +1,667 @@
 from __future__ import annotations
 
-import os
 import argparse
 import json
+import os
+import sys
+import tempfile
 from pathlib import Path
 
-from planner_generator.bundle_builder.batch import build_all
-from planner_generator.bundle_builder.variations import build_variation_set
-from planner_generator.exports.bundle_exporter import export_bundle
-from planner_generator.etsy_integration.client import EtsyDraftClient
-from planner_generator.etsy_integration.oauth import env_lines_for_tokens, finish_oauth_flow, refresh_oauth_token, start_oauth_flow
-from planner_generator.etsy_integration.preflight import run_etsy_preflight
-from planner_generator.etsy_integration.shops import env_line_for_shop, lookup_shop
-from planner_generator.etsy_integration.submission import submit_etsy_draft
-from planner_generator.etsy_integration.taxonomy import env_line_for_taxonomy, search_taxonomy_candidates, select_taxonomy
-from planner_generator.market_intelligence.concepts import build_product_concept
-from planner_generator.market_intelligence.differentiation import build_differentiation_brief
-from planner_generator.market_intelligence.discovery import discover_market_signals
-from planner_generator.market_intelligence.listing_upgrades import build_listing_upgrade_path
-from planner_generator.market_intelligence.pricing import build_pricing_strategy
-from planner_generator.market_intelligence.signals import build_market_brief, load_market_signals
-from planner_generator.rendering.page_renderer import render_page_to_pdf
-from planner_generator.planner_specs.loader import load_bundle_spec, load_page_spec
-from planner_generator.theme_engine.loader import load_theme
-from planner_generator.utils.env import load_dotenv
+from planner_generator.artifacts.paths import ProductRunPaths
+from planner_generator.assets.models import UsageScope
+from planner_generator.assets.registry import (
+    load_asset_registry,
+    validate_asset_registry,
+)
+from planner_generator.campaign.loader import load_verified_product_manifest
+from planner_generator.campaign.pipeline import build_listing_package
+from planner_generator.content_profiles.registry import load_content_profile_registry
+from planner_generator.content_profiles.resolution import resolve_content_profile
+from planner_generator.creative_system.design_profiles import load_design_profile_registry
+from planner_generator.creative_system.brand_policy import BrandPolicy
+from planner_generator.format_adapters.base import load_format_adapter_registry
+from planner_generator.opportunities.selection import select_opportunities
+from planner_generator.orchestration.foundation_runner import (
+    FoundationFixtureRunner,
+    resolve_repository_manifest,
+)
+from planner_generator.orchestration.models import JobState
+from planner_generator.orchestration.paths import OrchestrationRunPaths
+from planner_generator.orchestration.queue import (
+    load_job_history,
+    load_json_object,
+    load_opportunity_queue,
+    write_job_history,
+)
+from planner_generator.orchestration.scheduler import DailyProductionPolicy, ProductionScheduler
+from planner_generator.product_compiler import compile_product
+from planner_generator.product_design.samples import render_candidate_samples
+from planner_generator.product_design.selection import resolve_product_design
+from planner_generator.product_families.registry import load_product_family_registry
+from planner_generator.product_specification.loader import load_product_specification
+from planner_generator.product_specification.models import SpecPurpose
+from planner_generator.reference_corpus import (
+    load_reference_corpus,
+    validate_reference_corpus,
+)
+from planner_generator.reference_corpus.analysis.patterns import synthesize_patterns
+from planner_generator.reference_corpus.ingestion import ReferenceIngestionService
+from planner_generator.reference_corpus.ingestion.retrieval import PinnedHttpsRetriever
+from planner_generator.reference_corpus.ingestion.snapshots import SnapshotRetriever
+from planner_generator.reference_corpus.registry import (
+    ReferenceRegistry,
+    load_reference_registry,
+    validate_generated_reference_documents,
+    write_reference_documents,
+    write_reference_registry,
+)
+from planner_generator.reference_corpus.pattern_index import load_reference_pattern_index
+from planner_generator.final_review.decisions import ReviewDecision, record_review_decision
+from planner_generator.final_review.release_summary import ReleaseReviewPackage
+from planner_generator.templates.compatibility import (
+    CompatibilityRequest,
+    evaluate_compatibility,
+)
+from planner_generator.templates.registry import load_template_registry
 
 
-def main() -> None:
-    load_dotenv()
-    parser = argparse.ArgumentParser(prog="planner-generator")
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="planner-generator",
+        description="Validate canonical truth and run bounded local product-studio workflows.",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    page_parser = subparsers.add_parser("build-page", help="Render a single page PDF.")
-    page_parser.add_argument("--page", required=True, help="Path to a page spec JSON file.")
-    page_parser.add_argument("--theme", required=True, help="Path to a theme JSON file.")
-    page_parser.add_argument("--size", default="letter", choices=["letter", "a4"])
-    page_parser.add_argument("--output", required=True, help="Output PDF path.")
+    validate_parser = subparsers.add_parser(
+        "validate-product-spec",
+        help="Validate a canonical ProductSpecification without writing artifacts.",
+    )
+    validate_parser.add_argument("--spec", required=True, help="ProductSpecification JSON path.")
 
-    bundle_parser = subparsers.add_parser("build-bundle", help="Render a planner bundle.")
-    bundle_parser.add_argument("--bundle", required=True, help="Path to a bundle spec JSON file.")
-    bundle_parser.add_argument("--theme", required=True, help="Path to a theme JSON file.")
-    bundle_parser.add_argument("--output", default="output", help="Output root directory.")
-    bundle_parser.add_argument("--market-signals", default=None, help="JSON file of live market trend signals to rank for this product.")
-    bundle_parser.add_argument("--discover-market-trends", action="store_true", help="Fetch current public Etsy related-search signals automatically.")
+    render_parser = subparsers.add_parser(
+        "render-foundation-fixture",
+        help="Render only the two-page Phase 1 smoke fixture through the canonical compiler.",
+    )
+    render_parser.add_argument("--spec", required=True, help="Foundation ProductSpecification JSON path.")
+    render_parser.add_argument("--output", required=True, help="Output root for the isolated revision/run.")
+    render_parser.add_argument("--run-id", default=None, help="Optional deterministic run identifier.")
 
-    listing_parser = subparsers.add_parser("generate-listing-assets", help="Generate listing assets through the bundle export pipeline.")
-    listing_parser.add_argument("--bundle", required=True)
-    listing_parser.add_argument("--theme", required=True)
-    listing_parser.add_argument("--output", default="output")
-    listing_parser.add_argument("--market-signals", default=None, help="JSON file of live market trend signals to rank for this product.")
-    listing_parser.add_argument("--discover-market-trends", action="store_true", help="Fetch current public Etsy related-search signals automatically.")
+    reference_validate = subparsers.add_parser(
+        "validate-reference-corpus",
+        help="Validate a data-driven reference source registry without retrieving it.",
+    )
+    reference_validate.add_argument("--sources", required=True)
 
-    market_parser = subparsers.add_parser("analyze-market-signals", help="Rank live trend signals and print the selected planner niche brief.")
-    market_parser.add_argument("--bundle", required=True)
-    market_parser.add_argument("--market-signals", default=None)
-    market_parser.add_argument("--discover-market-trends", action="store_true", help="Fetch current public Etsy related-search signals automatically.")
+    reference_build = subparsers.add_parser(
+        "build-reference-intelligence",
+        help="Ingest references and generate the structured registry and corpus documents.",
+    )
+    reference_build.add_argument("--sources", required=True)
+    reference_build.add_argument("--snapshot-map")
+    reference_build.add_argument("--snapshot-root")
+    reference_build.add_argument(
+        "--live",
+        action="store_true",
+        help="Retrieve configured public HTTPS pages using the pinned safe retriever.",
+    )
+    reference_build.add_argument("--retrieved-on", required=True)
+    reference_build.add_argument("--output", required=True)
+    reference_build.add_argument(
+        "--registry-output",
+        help="Optional exact registry JSON destination (defaults under --output).",
+    )
+    reference_build.add_argument(
+        "--docs-output",
+        help="Optional exact generated-docs directory (defaults under --output).",
+    )
 
-    discover_parser = subparsers.add_parser("discover-market-trends", help="Fetch public Etsy related-search signals and write them to JSON.")
-    discover_parser.add_argument("--output", default="output/current_etsy_signals.json")
-    discover_parser.add_argument("--max-signals", type=int, default=20)
+    asset_validate = subparsers.add_parser(
+        "validate-asset-registry",
+        help="Validate the closed, reject-by-default Phase 2 asset registry.",
+    )
+    asset_validate.add_argument("--registry", required=True)
 
-    variations_parser = subparsers.add_parser("build-bundle-variations", help="Build ranked niche/theme bundle variations from market signals.")
-    variations_parser.add_argument("--bundle", required=True)
-    variations_parser.add_argument("--themes", default="themes", help="Directory containing theme JSON files.")
-    variations_parser.add_argument("--output", default="output/variations")
-    variations_parser.add_argument("--market-signals", default=None)
-    variations_parser.add_argument("--discover-market-trends", action="store_true", help="Fetch current public Etsy related-search signals automatically.")
-    variations_parser.add_argument("--max-variations", type=int, default=4)
+    platform_validate = subparsers.add_parser(
+        "validate-design-platform",
+        help="Validate all Phase 3 registries, coverage, and exact approved assets.",
+    )
+    _add_design_platform_arguments(platform_validate)
 
-    batch_parser = subparsers.add_parser("build-all", help="Render every bundle/theme combination.")
-    batch_parser.add_argument("--bundles", default="specs/bundles", help="Directory containing bundle spec JSON files.")
-    batch_parser.add_argument("--themes", default="themes", help="Directory containing theme JSON files.")
-    batch_parser.add_argument("--output", default="output/batch", help="Batch output directory.")
+    sample_render = subparsers.add_parser(
+        "render-design-samples",
+        help="Resolve and render bounded Phase 3 candidate samples; no full product is generated.",
+    )
+    sample_render.add_argument("--spec", required=True)
+    sample_render.add_argument("--output", required=True)
+    sample_render.add_argument("--run-id", default="phase3-sample")
+    _add_design_platform_arguments(sample_render)
 
-    etsy_parser = subparsers.add_parser("prepare-etsy-draft", help="Reserved command for future Etsy draft creation.")
-    etsy_parser.add_argument("--manifest", required=True)
-    etsy_parser.add_argument("--output", default=None, help="Directory for the draft payload JSON.")
+    marketing_validate = subparsers.add_parser(
+        "validate-marketing-input",
+        help="Validate an exact PASS-bound Phase 5 verified-product manifest.",
+    )
+    marketing_validate.add_argument("--manifest", required=True)
 
-    etsy_submit_parser = subparsers.add_parser("submit-etsy-draft", help="Submit or dry-run an Etsy draft payload.")
-    etsy_submit_parser.add_argument("--payload", required=True, help="Path to etsy_draft_payload.json.")
-    etsy_submit_parser.add_argument("--output", default=None, help="Directory for the submission report JSON.")
-    etsy_submit_parser.add_argument("--mode", choices=["dry-run", "live"], default="dry-run")
+    marketing_build = subparsers.add_parser(
+        "build-listing-package",
+        help="Build a local verified listing package without publishing or generating a customer product.",
+    )
+    marketing_build.add_argument("--manifest", required=True)
+    marketing_build.add_argument("--output", required=True)
+    marketing_build.add_argument("--run-id", default="phase5-smoke")
+    marketing_build.add_argument("--asset-registry")
+    marketing_build.add_argument("--asset-root")
+    marketing_build.add_argument("--retry-budget", type=int, default=2)
 
-    etsy_preflight_parser = subparsers.add_parser("etsy-preflight", help="Validate an Etsy draft payload before live submission.")
-    etsy_preflight_parser.add_argument("--payload", required=True, help="Path to etsy_draft_payload.json.")
-    etsy_preflight_parser.add_argument("--output", default=None, help="Directory for the preflight report JSON.")
+    orchestration_validate = subparsers.add_parser(
+        "validate-orchestration-config",
+        help="Validate the closed Phase 6 daily policy and opportunity queue.",
+    )
+    orchestration_validate.add_argument("--policy", required=True)
+    orchestration_validate.add_argument("--opportunities", required=True)
 
-    auth_start_parser = subparsers.add_parser("etsy-auth-start", help="Start Etsy OAuth PKCE flow.")
-    auth_start_parser.add_argument("--redirect-uri", required=True, help="Redirect URI configured in Etsy app.")
-    auth_start_parser.add_argument("--api-key", default=None, help="Etsy API key. Defaults to ETSY_API_KEY.")
-    auth_start_parser.add_argument("--state-path", default=".etsy/oauth_state.json")
+    orchestration_run = subparsers.add_parser(
+        "run-orchestration-batch",
+        help="Run a bounded local multi-job fixture batch without product or Etsy publication.",
+    )
+    orchestration_run.add_argument("--policy", required=True)
+    orchestration_run.add_argument("--opportunities", required=True)
+    orchestration_run.add_argument("--output", required=True)
+    orchestration_run.add_argument("--batch-id", required=True)
+    orchestration_run.add_argument("--resume", action="store_true")
 
-    auth_finish_parser = subparsers.add_parser("etsy-auth-finish", help="Finish Etsy OAuth PKCE flow with returned code.")
-    auth_finish_parser.add_argument("--code", required=True, help="Authorization code from Etsy redirect.")
-    auth_finish_parser.add_argument("--state-path", default=".etsy/oauth_state.json")
-    auth_finish_parser.add_argument("--output", default=".etsy/oauth_tokens.json")
+    revision_run = subparsers.add_parser(
+        "run-orchestration-revision",
+        help="Run one explicitly addressed immutable revision job without latest-job discovery.",
+    )
+    revision_run.add_argument("--policy", required=True)
+    revision_run.add_argument("--opportunities", required=True)
+    revision_run.add_argument("--history", required=True)
+    revision_run.add_argument("--parent-history", required=True)
+    revision_run.add_argument("--output", required=True)
 
-    auth_refresh_parser = subparsers.add_parser("etsy-auth-refresh", help="Refresh Etsy OAuth access token.")
-    auth_refresh_parser.add_argument("--api-key", default=None, help="Etsy API key. Defaults to ETSY_API_KEY.")
-    auth_refresh_parser.add_argument("--refresh-token", default=None, help="Refresh token. Defaults to ETSY_REFRESH_TOKEN.")
-    auth_refresh_parser.add_argument("--output", default=".etsy/oauth_tokens.json")
-
-    refresh_token_parser = subparsers.add_parser("refresh-etsy-token", help="Alias for refreshing Etsy OAuth access token.")
-    refresh_token_parser.add_argument("--api-key", default=None, help="Etsy API key. Defaults to ETSY_API_KEY.")
-    refresh_token_parser.add_argument("--refresh-token", default=None, help="Refresh token. Defaults to ETSY_REFRESH_TOKEN.")
-    refresh_token_parser.add_argument("--output", default=".etsy/oauth_tokens.json")
-
-    taxonomy_parser = subparsers.add_parser("etsy-taxonomy-search", help="Search local Etsy taxonomy candidates.")
-    taxonomy_parser.add_argument("--query", default="planner")
-
-    taxonomy_select_parser = subparsers.add_parser("etsy-taxonomy-select", help="Store a selected Etsy taxonomy candidate locally.")
-    taxonomy_select_parser.add_argument("--taxonomy-id", required=True)
-    taxonomy_select_parser.add_argument("--output", default=".etsy/taxonomy_selection.json")
-
-    shop_lookup_parser = subparsers.add_parser("etsy-shop-lookup", help="Look up Etsy shops for the authenticated account.")
-    shop_lookup_parser.add_argument("--shop-id", default=None, help="Optional shop id to select when multiple shops are returned.")
-    shop_lookup_parser.add_argument("--shop-name", default=None, help="Optional shop name to select when multiple shops are returned.")
-    shop_lookup_parser.add_argument("--output", default=".etsy/shop_selection.json")
-
-    args = parser.parse_args()
-
-    if args.command == "build-page":
-        page = load_page_spec(args.page)
-        theme = load_theme(args.theme)
-        render_page_to_pdf(page, theme, args.size, args.output)
-        print(f"Wrote {Path(args.output)}")
-    elif args.command in {"build-bundle", "generate-listing-assets"}:
-        theme = load_theme(args.theme)
-        market_signals = _market_signals_from_args(args)
-        result = export_bundle(args.bundle, theme, args.output, market_signals=market_signals)
-        print(f"Wrote bundle output to {result.output_dir}")
-        print(f"Manifest: {result.manifest_path}")
-    elif args.command == "analyze-market-signals":
-        bundle = load_bundle_spec(args.bundle)
-        market_signals = _market_signals_from_args(args)
-        if not market_signals:
-            raise SystemExit("Provide --market-signals or use --discover-market-trends.")
-        brief = build_market_brief(bundle, signals=market_signals)
-        concept = build_product_concept(brief, bundle, [])
-        differentiation = build_differentiation_brief(brief, concept)
-        upgrade_path = build_listing_upgrade_path(brief, concept, differentiation)
-        pricing = build_pricing_strategy(brief, concept, differentiation, page_count=len(concept.included_page_titles))
-        print(f"Selected niche: {brief.name}")
-        print(f"Opportunity score: {brief.score}")
-        print(f"Audience: {brief.audience}")
-        print(f"Product concept: {concept.product_name}")
-        print(f"Promise: {concept.promise}")
-        print(f"Differentiation: {differentiation.position}")
-        print(f"Listing upgrade goal: {upgrade_path.primary_listing_goal}")
-        print(f"Recommended price: ${pricing.recommended_price} ({pricing.recommended_offer})")
-        print(f"Launch sale price: ${pricing.launch_sale_price}")
-        print(f"Page strategy: {', '.join(concept.page_strategy)}")
-        print(f"SEO tags: {', '.join(brief.seo_tags)}")
-        print(f"Visual direction: {', '.join(brief.visual_keywords)}")
-    elif args.command == "discover-market-trends":
-        signals = discover_market_signals(max_signals=args.max_signals)
-        output_path = Path(args.output)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(json.dumps({"signals": [signal.__dict__ for signal in signals]}, indent=2) + "\n", encoding="utf-8")
-        print(f"Wrote {len(signals)} discovered market signals to {output_path}")
-    elif args.command == "build-bundle-variations":
-        market_signals = _market_signals_from_args(args)
-        if not market_signals:
-            raise SystemExit("Provide --market-signals or use --discover-market-trends.")
-        result = build_variation_set(args.bundle, args.themes, args.output, market_signals, max_variations=args.max_variations)
-        print(f"Wrote {len(result.items)} bundle variations to {result.output_dir}")
-        print(f"Variation manifest: {result.manifest_path}")
-    elif args.command == "build-all":
-        result = build_all(args.bundles, args.themes, args.output)
-        print(f"Wrote {len(result.items)} bundle/theme builds to {result.output_dir}")
-        print(f"Batch manifest: {result.manifest_path}")
-    elif args.command == "prepare-etsy-draft":
-        output_dir = args.output or str(Path(args.manifest).parent / "listing")
-        result = EtsyDraftClient().create_draft_plan(args.manifest, output_dir)
-        print("Prepared Etsy draft payload for manual review.")
-        print(f"Payload: {result.output_path}")
-        print("No Etsy API call was made and nothing was published.")
-    elif args.command == "submit-etsy-draft":
-        output_dir = args.output or str(Path(args.payload).parent)
-        result = submit_etsy_draft(args.payload, output_dir, mode=args.mode)
-        print(f"Wrote Etsy submission report to {result.output_path}")
-        if args.mode == "dry-run":
-            print("Dry run only. No Etsy API call was made.")
-        else:
-            print("Live mode created a draft listing only. Nothing was published.")
-            handoff = result.report.get("etsy_review_handoff", {})
-            if isinstance(handoff, dict):
-                if handoff.get("listing_id"):
-                    print(f"Etsy draft listing id: {handoff['listing_id']}")
-                print(str(handoff.get("open_in_etsy", "Review the draft in Etsy Shop Manager > Listings > Drafts.")))
-                print("Autofilled fields: " + ", ".join(str(field) for field in handoff.get("autofilled_fields", [])))
-                print("Final approval happens inside Etsy. Publish manually only after review.")
-    elif args.command == "etsy-preflight":
-        output_dir = args.output or str(Path(args.payload).parent)
-        result = run_etsy_preflight(args.payload, output_dir)
-        print(f"Wrote Etsy preflight report to {result.output_path}")
-        print(f"Ready for live draft: {result.report['ready_for_live_draft']}")
-        if result.report["errors"]:
-            print("Errors:")
-            for error in result.report["errors"]:
-                print(f"- {error}")
-    elif args.command == "etsy-auth-start":
-        api_key = args.api_key or os.environ.get("ETSY_API_KEY", "")
-        result = start_oauth_flow(api_key=api_key, redirect_uri=args.redirect_uri, state_path=args.state_path)
-        print(f"Wrote OAuth state to {result.state_path}")
-        print("Open this URL in your browser:")
-        print(result.authorization_url)
-    elif args.command == "etsy-auth-finish":
-        result = finish_oauth_flow(code=args.code, state_path=args.state_path, output_path=args.output)
-        print(f"Wrote OAuth tokens to {result.output_path}")
-        print("Add or update these lines in your local .env:")
-        for line in env_lines_for_tokens(result.tokens):
-            print(line)
-    elif args.command in {"etsy-auth-refresh", "refresh-etsy-token"}:
-        api_key = args.api_key or os.environ.get("ETSY_API_KEY", "")
-        refresh_token = args.refresh_token or os.environ.get("ETSY_REFRESH_TOKEN", "")
-        result = refresh_oauth_token(api_key=api_key, refresh_token=refresh_token, output_path=args.output)
-        print(f"Wrote refreshed OAuth tokens to {result.output_path}")
-        print("Add or update these lines in your local .env:")
-        for line in env_lines_for_tokens(result.tokens):
-            print(line)
-    elif args.command == "etsy-taxonomy-search":
-        matches = search_taxonomy_candidates(args.query)
-        for item in matches:
-            print(f"{item['id']}: {item['name']} - {' > '.join(item['path'])}")
-            print(f"  {item['notes']}")
-    elif args.command == "etsy-taxonomy-select":
-        result = select_taxonomy(args.taxonomy_id, args.output)
-        print(f"Wrote taxonomy selection to {result.output_path}")
-        print("Add or update this line in your local .env:")
-        print(env_line_for_taxonomy(result.selection))
-    elif args.command == "etsy-shop-lookup":
-        result = lookup_shop(output_path=args.output, shop_id=args.shop_id, shop_name=args.shop_name)
-        print(f"Wrote shop selection to {result.output_path}")
-        print("Add or update this line in your local .env:")
-        print(env_line_for_shop(result.shop))
+    review_decision = subparsers.add_parser(
+        "record-final-review-decision",
+        help="Record an immutable approve, reject, or request-revision decision.",
+    )
+    review_decision.add_argument("--history", required=True)
+    review_decision.add_argument("--package", required=True)
+    review_decision.add_argument(
+        "--decision",
+        required=True,
+        choices=("approve", "reject", "request-revision"),
+    )
+    review_decision.add_argument("--reason", required=True)
+    review_decision.add_argument("--output", required=True)
+    review_decision.add_argument("--timestamp", required=True)
+    return parser
 
 
-def _market_signals_from_args(args: argparse.Namespace):
-    if getattr(args, "market_signals", None):
-        return load_market_signals(args.market_signals)
-    if getattr(args, "discover_market_trends", False):
-        return discover_market_signals()
-    return None
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+
+    if args.command == "validate-reference-corpus":
+        corpus = load_reference_corpus(Path(args.sources))
+        validate_reference_corpus(corpus)
+        print("Reference corpus valid: {} sources.".format(len(corpus.sources)))
+        return
+
+    if args.command == "validate-asset-registry":
+        registry = load_asset_registry(Path(args.registry))
+        validate_asset_registry(registry)
+        print("Asset registry valid: {} registered assets.".format(len(registry.records)))
+        return
+
+    if args.command == "validate-design-platform":
+        platform = _load_design_platform(args)
+        counts = _validate_design_platform(platform)
+        print(
+            "Design platform valid: {} product families, {} content profiles, "
+            "{} design profiles, {} production templates, and {} format adapters.".format(
+                counts[0], counts[1], counts[2], counts[3], counts[4]
+            )
+        )
+        return
+
+    if args.command == "validate-marketing-input":
+        manifest = load_verified_product_manifest(Path(args.manifest))
+        print(
+            "Marketing input valid: {} revision {} with {} exact page artifact(s) and {} verified claim(s).".format(
+                manifest.product_id,
+                manifest.revision,
+                len(manifest.pages),
+                len(manifest.claims),
+            )
+        )
+        return
+
+    if args.command == "build-listing-package":
+        result = build_listing_package(
+            manifest_path=Path(args.manifest),
+            output_root=Path(args.output),
+            run_id=args.run_id,
+            asset_registry_path=Path(args.asset_registry) if args.asset_registry else None,
+            asset_root=Path(args.asset_root) if args.asset_root else None,
+            retry_budget=args.retry_budget,
+        )
+        print("Verified Phase 5 listing package built locally; no product or Etsy draft was generated.")
+        print("Listing package manifest: {}".format(result.package_manifest_path))
+        print("Mockup contact sheet: {}".format(result.mockup_contact_sheet_path))
+        print("Carousel contact sheet: {}".format(result.carousel_contact_sheet_path))
+        print("Showroom: {}".format(result.showroom_path))
+        return
+
+    if args.command in {
+        "validate-orchestration-config",
+        "run-orchestration-batch",
+        "run-orchestration-revision",
+    }:
+        policy = DailyProductionPolicy.from_dict(load_json_object(Path(args.policy)))
+        queue = load_opportunity_queue(Path(args.opportunities))
+        selection = select_opportunities(queue.candidates, policy.scoring)
+        for item in selection.selected:
+            manifest_path = resolve_repository_manifest(
+                REPOSITORY_ROOT,
+                item.candidate.verified_manifest_path,
+            )
+            manifest = load_verified_product_manifest(manifest_path)
+            if manifest.product_id != item.candidate.product_id:
+                raise ValueError(
+                    "Selected opportunity '{}' does not match its verified manifest identity.".format(
+                        item.candidate.candidate_id
+                    )
+                )
+        if args.command == "validate-orchestration-config":
+            print(
+                "Orchestration configuration valid: {} opportunities, {} selected, and {} rejected by policy.".format(
+                    len(queue.candidates), len(selection.selected), len(selection.rejected)
+                )
+            )
+            return
+        if args.command == "run-orchestration-revision":
+            job = load_job_history(Path(args.history))
+            revision_item = next(
+                (
+                    item
+                    for item in (*selection.selected, *selection.rejected)
+                    if item.candidate.candidate_id == job.candidate_id
+                    and item.candidate.product_id == job.product_id
+                ),
+                None,
+            )
+            if revision_item is None:
+                raise ValueError("Revision history does not match an explicit opportunity queue entry.")
+            if not revision_item.score_report.eligible:
+                raise ValueError("Revision opportunity no longer passes configured eligibility gates.")
+            candidate = revision_item.candidate
+            result, _ = ProductionScheduler(
+                policy=policy,
+                runner=FoundationFixtureRunner(REPOSITORY_ROOT),
+            ).run_revision_job(
+                candidate,
+                history_path=Path(args.history),
+                parent_history_path=Path(args.parent_history),
+                output_root=Path(args.output),
+            )
+            print("Immutable revision job complete: {} -> {}.".format(result.job_id, result.state.value))
+            print("Job history: {}".format(result.history_path))
+            return
+        result = ProductionScheduler(
+            policy=policy,
+            runner=FoundationFixtureRunner(REPOSITORY_ROOT),
+        ).run_batch(
+            queue.candidates,
+            output_root=Path(args.output),
+            batch_id=args.batch_id,
+            resume=args.resume,
+        )
+        escalations = sum(1 for item in result.jobs if item.state is JobState.NEEDS_OPERATOR_REVIEW)
+        print(
+            "Phase 6 fixture batch complete: {} evaluated, {} selected, and {} genuine escalation(s); "
+            "no product, customer ZIP, Etsy draft, or live listing was generated.".format(
+                len(queue.candidates), len(result.jobs), escalations
+            )
+        )
+        print("Batch manifest: {}".format(result.batch_manifest_path))
+        print("Final-review inbox: {}".format(result.inbox_path))
+        print("Operational metrics: {}".format(result.metrics_path))
+        return
+
+    if args.command == "record-final-review-decision":
+        history_path = Path(args.history)
+        job = load_job_history(history_path)
+        package = ReleaseReviewPackage.from_dict(load_json_object(Path(args.package)))
+        decision = {
+            "approve": ReviewDecision.APPROVE,
+            "reject": ReviewDecision.REJECT,
+            "request-revision": ReviewDecision.REQUEST_REVISION,
+        }[args.decision]
+        result = record_review_decision(
+            job,
+            package,
+            decision=decision,
+            reason=args.reason,
+            output_root=Path(args.output) / "review-decisions",
+            timestamp=args.timestamp,
+            artifact_root=history_path.parents[1],
+        )
+        write_job_history(history_path, result.job)
+        print("Final review decision recorded: {} -> {}.".format(job.job_id, result.job.state.value))
+        print("Decision record: {}".format(result.record_path))
+        if result.new_revision_job is not None:
+            paths = OrchestrationRunPaths(
+                Path(args.output),
+                result.new_revision_job.product_id,
+                result.new_revision_job.revision,
+                result.new_revision_job.run_id,
+            )
+            write_job_history(paths.history_path, result.new_revision_job)
+            print("New revision job: {}".format(paths.history_path))
+        return
+
+    if args.command == "build-reference-intelligence":
+        _build_reference_intelligence(args)
+        return
+
+    specification = load_product_specification(args.spec)
+
+    if args.command == "render-design-samples":
+        platform = _load_design_platform(args)
+        _validate_design_platform(platform)
+        paths = ProductRunPaths(
+            Path(args.output),
+            specification.identity.product_id,
+            specification.revision,
+            args.run_id,
+        )
+        paths.prepare_run_root()
+        sample_root = paths.prepare_destination(
+            "design-samples/.candidate-root"
+        ).parent
+        resolution = resolve_product_design(
+            specification,
+            family_registry=platform[0],
+            content_registry=platform[1],
+            design_registry=platform[2],
+            brand_policy=platform[8],
+            template_registry=platform[3],
+            adapter_registry=platform[4],
+            asset_registry=platform[5],
+            asset_root=platform[6],
+            reference_pattern_index=platform[7],
+            sample_evaluator=lambda candidate: render_candidate_samples(
+                candidate, sample_root, asset_root=platform[6]
+            ),
+        )
+        plan_path = _atomic_json(
+            paths.prepare_destination("manifests/resolved-design-plan.json"),
+            resolution.plan.to_dict(),
+        )
+        compatibility_path = _atomic_json(
+            paths.prepare_destination(
+                "manifests/design-compatibility-report.json"
+            ),
+            resolution.compatibility_report.to_dict(),
+        )
+        report_path = _atomic_json(
+            paths.prepare_destination("manifests/design-selection-report.json"),
+            resolution.report.to_dict(),
+        )
+        contact_sheet = (
+            sample_root
+            / resolution.plan.candidate_id
+            / "minimal-contact-sheet.svg"
+        )
+        print("Phase 3 candidate samples rendered; no full product was generated.")
+        print("Resolved design plan: {}".format(plan_path))
+        print("Compatibility report: {}".format(compatibility_path))
+        print("Selection report: {}".format(report_path))
+        print("Minimal contact sheet: {}".format(contact_sheet))
+        return
+
+    if args.command == "validate-product-spec":
+        print(
+            f"Product specification valid: {specification.identity.product_id} "
+            f"revision {specification.revision} ({specification.declared_page_count} pages)."
+        )
+        return
+
+    if specification.purpose is not SpecPurpose.FOUNDATION_FIXTURE:
+        raise SystemExit(
+            "render-foundation-fixture accepts only purpose=foundation_fixture; commercial generation is disabled in Phase 1."
+        )
+    result = compile_product(specification, Path(args.output), run_id=args.run_id)
+    print("Foundation fixture rendered through the canonical product compiler.")
+    print(f"Artifact manifest: {result.manifest_path}")
+    print(f"Quality report: {result.quality_report_path}")
+    print(f"Minimal contact sheet: {result.contact_sheet_path}")
+
+
+def _build_reference_intelligence(args: argparse.Namespace) -> None:
+    corpus = load_reference_corpus(Path(args.sources))
+    validate_reference_corpus(corpus)
+    has_snapshots = bool(args.snapshot_map or args.snapshot_root)
+    if args.live == has_snapshots:
+        raise ValueError(
+            "Choose exactly one retrieval mode: --live or both --snapshot-map and --snapshot-root."
+        )
+    if has_snapshots:
+        if not args.snapshot_map or not args.snapshot_root:
+            raise ValueError("Snapshot retrieval requires both map and root paths.")
+        retriever = SnapshotRetriever(
+            corpus, Path(args.snapshot_map), Path(args.snapshot_root)
+        )
+    else:
+        retriever = PinnedHttpsRetriever()
+    registry = ReferenceRegistry.ingest_corpus(
+        corpus,
+        ReferenceIngestionService(retriever),
+        retrieved_on=args.retrieved_on,
+    )
+    output = Path(args.output)
+    registry_destination = (
+        Path(args.registry_output)
+        if args.registry_output
+        else output / "reference-registry.json"
+    )
+    docs_destination = (
+        Path(args.docs_output) if args.docs_output else output / "docs"
+    )
+    registry_path = write_reference_registry(
+        registry, registry_destination
+    )
+    docs = write_reference_documents(
+        registry,
+        synthesize_patterns(registry.records),
+        docs_destination,
+        generated_on=args.retrieved_on,
+    )
+    validate_generated_reference_documents(registry, docs_destination)
+    print("Reference intelligence built from {} configured sources.".format(len(registry.records)))
+    print("Reference registry: {}".format(registry_path))
+    print("Generated corpus documents: {}".format(len(docs)))
+
+
+def _add_design_platform_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--families", default=str(REPOSITORY_ROOT / "specs" / "product_families")
+    )
+    parser.add_argument(
+        "--content-profiles",
+        default=str(REPOSITORY_ROOT / "specs" / "content_profiles"),
+    )
+    parser.add_argument(
+        "--design-profiles", default=str(REPOSITORY_ROOT / "creative_profiles")
+    )
+    parser.add_argument("--templates", default=str(REPOSITORY_ROOT / "templates"))
+    parser.add_argument(
+        "--format-adapters",
+        default=str(REPOSITORY_ROOT / "specs" / "format_adapters"),
+    )
+    parser.add_argument(
+        "--asset-registry",
+        default=str(REPOSITORY_ROOT / "specs" / "assets" / "registry.json"),
+    )
+    parser.add_argument(
+        "--asset-root", default=str(REPOSITORY_ROOT / "assets" / "approved")
+    )
+    parser.add_argument(
+        "--reference-registry",
+        default=str(
+            REPOSITORY_ROOT / "specs" / "references" / "reference_registry.json"
+        ),
+    )
+    parser.add_argument(
+        "--reference-patterns",
+        default=str(REPOSITORY_ROOT / "specs" / "references" / "pattern_index.json"),
+    )
+
+
+def _load_design_platform(args: argparse.Namespace):
+    reference_registry = load_reference_registry(Path(args.reference_registry))
+    policy_paths = tuple(Path(args.design_profiles).glob("*.brand-policy.json"))
+    if len(policy_paths) != 1:
+        raise ValueError("Design platform requires exactly one parent brand policy.")
+    return (
+        load_product_family_registry(Path(args.families)),
+        load_content_profile_registry(Path(args.content_profiles)),
+        load_design_profile_registry(Path(args.design_profiles)),
+        load_template_registry(Path(args.templates)),
+        load_format_adapter_registry(Path(args.format_adapters)),
+        load_asset_registry(Path(args.asset_registry)),
+        Path(args.asset_root),
+        load_reference_pattern_index(Path(args.reference_patterns), reference_registry),
+        BrandPolicy.load(policy_paths[0]),
+    )
+
+
+def _validate_design_platform(platform) -> tuple[int, int, int, int, int]:
+    (
+        families,
+        contents,
+        designs,
+        templates,
+        adapters,
+        assets,
+        asset_root,
+        reference_patterns,
+        brand_policy,
+    ) = platform
+    if any(
+        profile.parent_brand_policy_id != brand_policy.policy_id
+        for profile in designs.profiles
+    ):
+        raise ValueError("Design profiles do not share the loaded parent brand policy.")
+    validate_asset_registry(assets)
+    approved_asset_ids_by_profile = {}
+    for profile in designs.profiles:
+        approved_asset_ids = []
+        for asset_id in profile.referenced_asset_ids:
+            record = assets.get(asset_id)
+            if record is None:
+                raise ValueError(
+                    "Design profile '{}' references an unregistered asset '{}'.".format(
+                        profile.design_profile_id, asset_id
+                    )
+                )
+            assets.require_approved_bytes(
+                asset_id,
+                UsageScope.PRODUCT_EMBEDDED,
+                asset_root=asset_root,
+            )
+            approved_asset_ids.append(asset_id)
+        approved_asset_ids_by_profile[profile.design_profile_id] = tuple(
+            sorted(set(approved_asset_ids))
+        )
+    for family in families.families:
+        for format_id in family.supported_format_ids:
+            adapters.require_for_format(format_id)
+    for content in contents.profiles:
+        for family_id in content.compatible_product_families:
+            family = families.require(family_id)
+            requirements = resolve_content_profile(family, content)
+            unknown_patterns = set(requirements.reference_patterns).difference(
+                reference_patterns.pattern_ids
+            )
+            if unknown_patterns:
+                raise ValueError(
+                    "Content profile references unknown evidence pattern(s): {}.".format(
+                        ", ".join(sorted(unknown_patterns))
+                    )
+                )
+            matching_profiles = tuple(
+                profile
+                for profile in designs.profiles
+                if content.niche_id in profile.buyer_fit.niches
+            )
+            if not matching_profiles:
+                raise ValueError(
+                    "No design profile supports niche '{}'.".format(content.niche_id)
+                )
+            for profile in matching_profiles:
+                for role in requirements.required_page_roles:
+                    if not any(
+                        evaluate_compatibility(
+                            manifest,
+                            CompatibilityRequest(
+                                product_family_id=family.family_id,
+                                niche_id=content.niche_id,
+                                page_role=role,
+                                required_format_ids=family.supported_format_ids,
+                                design_profile_id=profile.design_profile_id,
+                                available_asset_ids=approved_asset_ids_by_profile[
+                                    profile.design_profile_id
+                                ],
+                                available_reference_patterns=requirements.reference_patterns,
+                                compatible_template_families=(
+                                    profile.compatible_template_families
+                                ),
+                                autonomous=True,
+                            ),
+                        ).compatible
+                        for manifest in templates.for_page_role(role)
+                    ):
+                        raise ValueError(
+                            "No production template covers required role '{}' for '{}' "
+                            "with profile '{}'.".format(
+                                role,
+                                content.niche_id,
+                                profile.design_profile_id,
+                            )
+                        )
+    return (
+        len(families.families),
+        len(contents.profiles),
+        len(designs.profiles),
+        len(templates.production_templates),
+        len(adapters.adapters),
+    )
+
+
+def _atomic_json(path: Path, payload: object) -> Path:
+    data = (
+        json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
+    ).encode("utf-8")
+    descriptor, temporary_name = tempfile.mkstemp(
+        prefix=".{}-".format(path.name), suffix=".tmp", dir=str(path.parent)
+    )
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if path.is_symlink():
+            raise ValueError("Manifest destination cannot be a symlink.")
+        os.replace(str(temporary), str(path))
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+    return path
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

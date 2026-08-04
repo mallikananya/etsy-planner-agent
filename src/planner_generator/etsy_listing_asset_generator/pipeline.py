@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.listing_assets.carousel import write_etsy_listing_carousel
 from planner_generator.listing_assets.constraints import ETSY_DIGITAL_FILE_MAX_COUNT, ETSY_LISTING_IMAGE_MAX_COUNT
 from planner_generator.workflow.context import WorkflowContext
@@ -18,6 +19,9 @@ class ListingAssetResult:
 
 
 def generate_listing_assets(context: WorkflowContext) -> ListingAssetResult:
+    raise LegacyGenerationDisabledError(
+        "Commercial listing asset generation is disabled in Phase 1."
+    )
     existing_manifest = json.loads(manifest_path(context.output_dir).read_text(encoding="utf-8"))
     listing_images = write_etsy_listing_carousel(
         context.output_dir,

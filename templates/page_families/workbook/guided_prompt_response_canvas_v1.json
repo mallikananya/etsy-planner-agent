@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "template_id": "guided_prompt_response_canvas.v1",
+  "template_type": "page_family",
+  "page_role": "guided_exercise",
+  "semantic_purpose": "Guide one focused business exercise from context and prompts into a synthesized response.",
+  "composition_variant": "prompt_response_canvas",
+  "maturity": "production",
+  "supported_product_families": [
+    "guided_workbook"
+  ],
+  "supported_niches": [
+    "small_business_branding"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "exercise_title",
+    "context",
+    "prompts",
+    "response_fields"
+  ],
+  "optional_content_fields": [
+    "example",
+    "reflection_note"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "prompt_flow",
+      "semantic_role": "numbered_prompt_sequence",
+      "required_content_fields": [
+        "exercise_title",
+        "context",
+        "prompts"
+      ],
+      "optional_content_fields": [
+        "example"
+      ],
+      "bounds": [
+        0.06,
+        0.1,
+        0.4,
+        0.83
+      ]
+    },
+    {
+      "region_id": "response_canvas",
+      "semantic_role": "structured_response_canvas",
+      "required_content_fields": [
+        "response_fields"
+      ],
+      "optional_content_fields": [
+        "reflection_note"
+      ],
+      "bounds": [
+        0.5,
+        0.1,
+        0.44,
+        0.83
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.52,
+    0.74
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_six_prompts",
+    "prompt_longer_than_180_characters"
+  ],
+  "qa_policy_id": "guided_exercise.v1",
+  "validated_reference_patterns": [
+    "guided_progression_visibility"
+  ],
+  "compatible_design_profiles": [
+    "modern_business.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

@@ -12,7 +12,12 @@ authors = [{ name = "Etsy Planner Agent" }]
 dependencies = ["playwright>=1.44"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = [
+  "jsonschema>=4.18",
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+]
 
 [project.scripts]
 planner-generator = "planner_generator.cli.main:main"
@@ -23,3 +28,59 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = [
+  "planner_generator.opportunities",
+  "planner_generator.orchestration",
+  "planner_generator.final_review",
+  "planner_generator.observability",
+  "planner_generator.campaign",
+  "planner_generator.copy",
+  "planner_generator.demonstrations",
+  "planner_generator.mockups",
+  "planner_generator.revision",
+  "planner_generator.visual_quality",
+  "planner_generator.assets",
+  "planner_generator.content_profiles",
+  "planner_generator.creative_system",
+  "planner_generator.format_adapters",
+  "planner_generator.product_design",
+  "planner_generator.product_families",
+  "planner_generator.product_specification",
+  "planner_generator.artifacts",
+  "planner_generator.product_compiler",
+  "planner_generator.quality",
+  "planner_generator.reference_corpus",
+  "planner_generator.templates",
+  "planner_generator.planner_specs",
+  "planner_generator.workflow.context",
+  "planner_generator.workflow.state",
+  "planner_generator.workflow.cli",
+  "planner_generator.cli.main",
+  "planner_generator.exports.bundle_exporter",
+  "planner_generator.market_intelligence.concepts",
+  "planner_generator.market_intelligence.signals",
+  "planner_generator.product_generation.previews",
+  "planner_generator.product_generation.pipeline",
+  "planner_generator.product_generator.pipeline",
+  "planner_generator.rendering.page_renderer",
+  "planner_generator.rendering.html_to_png",
+  "planner_generator.rendering.pdf_canvas",
+  "planner_generator.rendering.pdf_to_png",
+  "planner_generator.rendering.design_system",
+  "planner_generator.rendering.png_compositor",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E9", "F"]

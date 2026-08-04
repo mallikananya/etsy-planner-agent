@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "template_id": "home_cadence_grouped_checklist.v1",
+  "template_type": "page_family",
+  "page_role": "checklist",
+  "semantic_purpose": "Organize household tasks by group and cadence while preserving clear completion marks.",
+  "composition_variant": "cadence_grouped_list",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "group_labels",
+    "task_labels",
+    "completion_marks"
+  ],
+  "optional_content_fields": [
+    "cadence_labels",
+    "notes"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "task_groups",
+      "semantic_role": "grouped_completion_checklist",
+      "required_content_fields": [
+        "group_labels",
+        "task_labels",
+        "completion_marks"
+      ],
+      "optional_content_fields": [
+        "notes"
+      ],
+      "bounds": [
+        0.05,
+        0.13,
+        0.7,
+        0.79
+      ]
+    },
+    {
+      "region_id": "cadence_legend",
+      "semantic_role": "cadence_key_column",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "cadence_labels"
+      ],
+      "bounds": [
+        0.78,
+        0.13,
+        0.17,
+        0.79
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.52,
+    0.76
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_thirty_tasks",
+    "task_label_longer_than_72_characters"
+  ],
+  "qa_policy_id": "checklist.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

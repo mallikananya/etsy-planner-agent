@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "atelier_aurelia.v1",
+  "brand_name": "Atelier Aurelia",
+  "max_customer_title_words": 12,
+  "required_principles": [
+    "clear_buyer_and_emotional_promise",
+    "collection_level_visual_coherence",
+    "consistent_typographic_roles",
+    "identity_matches_product_and_campaign",
+    "thumbnail_resilient_hierarchy",
+    "traceable_product_page_mockups"
+  ],
+  "prohibited_behaviors": [
+    "generic_clip_art_mixtures",
+    "keyword_stuffed_titles",
+    "mixed_generic_clip_art",
+    "random_palette_colors",
+    "unlicensed_assets",
+    "unsupported_claims"
+  ],
+  "require_identity_match": true,
+  "require_approved_assets": true,
+  "require_traceable_mockups": true,
+  "require_thumbnail_hierarchy": true,
+  "require_emotional_promise": true
+}

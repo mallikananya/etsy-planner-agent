@@ -1,0 +1,40 @@
+{
+  "family_id": "dated_navigable_planner",
+  "date_hierarchy": [
+    "year",
+    "month",
+    "week"
+  ],
+  "calendar_relationships": [
+    "year_contains_months",
+    "month_contains_weeks",
+    "week_maps_to_dates"
+  ],
+  "navigation_expectation": "required",
+  "required_page_roles": [
+    "cover",
+    "index",
+    "monthly_calendar",
+    "weekly_schedule"
+  ],
+  "optional_page_roles": [
+    "academic_year_overview",
+    "semester_overview",
+    "assignment_tracker",
+    "grade_tracker",
+    "study_plan",
+    "reading_log",
+    "notes"
+  ],
+  "supported_format_ids": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "variant_rules": [
+    "dated_year_required",
+    "monday_or_sunday_start",
+    "navigation_targets_must_resolve"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.0",
+  "template_id": "home_command_status_dashboard.v1",
+  "template_type": "page_family",
+  "page_role": "home_dashboard",
+  "semantic_purpose": "Surface current household status, immediate priorities, and upcoming work on one page.",
+  "composition_variant": "command_dashboard",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "status_categories",
+    "priority_tasks",
+    "upcoming_items"
+  ],
+  "optional_content_fields": [
+    "household_note"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "status_cards",
+      "semantic_role": "household_status_cards",
+      "required_content_fields": [
+        "status_categories"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.05,
+        0.12,
+        0.9,
+        0.31
+      ]
+    },
+    {
+      "region_id": "priority_queue",
+      "semantic_role": "priority_task_queue",
+      "required_content_fields": [
+        "priority_tasks"
+      ],
+      "optional_content_fields": [
+        "household_note"
+      ],
+      "bounds": [
+        0.05,
+        0.48,
+        0.56,
+        0.44
+      ]
+    },
+    {
+      "region_id": "upcoming_panel",
+      "semantic_role": "upcoming_work_panel",
+      "required_content_fields": [
+        "upcoming_items"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.65,
+        0.48,
+        0.3,
+        0.44
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.48,
+    0.7
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_six_status_categories",
+    "more_than_ten_priority_tasks"
+  ],
+  "qa_policy_id": "home_dashboard.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "tablet_hero",
+    "page_cascade",
+    "feature_detail"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

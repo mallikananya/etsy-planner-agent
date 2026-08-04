@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.example/schemas/content-profile-1.0.json",
+  "title": "Atelier Aurelia Niche Content Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "niche_id",
+    "target_buyer",
+    "functional_job",
+    "compatible_product_families",
+    "required_page_roles",
+    "optional_page_roles",
+    "common_use_cases",
+    "content_vocabulary",
+    "buyer_objections",
+    "buyer_priorities",
+    "useful_variants",
+    "unsupported_claims",
+    "reference_patterns"
+  ],
+  "properties": {
+    "niche_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "target_buyer": {
+      "$ref": "#/$defs/text"
+    },
+    "functional_job": {
+      "$ref": "#/$defs/text"
+    },
+    "compatible_product_families": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    },
+    "required_page_roles": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    },
+    "optional_page_roles": {
+      "$ref": "#/$defs/identifierArray"
+    },
+    "common_use_cases": {
+      "$ref": "#/$defs/nonEmptyTextArray"
+    },
+    "content_vocabulary": {
+      "$ref": "#/$defs/nonEmptyTextArray"
+    },
+    "buyer_objections": {
+      "$ref": "#/$defs/nonEmptyTextArray"
+    },
+    "buyer_priorities": {
+      "$ref": "#/$defs/nonEmptyTextArray"
+    },
+    "useful_variants": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    },
+    "unsupported_claims": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    },
+    "reference_patterns": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "identifierArray": {
+      "type": "array",
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "nonEmptyIdentifierArray": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "nonEmptyTextArray": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  }
+}

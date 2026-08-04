@@ -1,0 +1,32 @@
+{
+  "family_id": "guided_workbook",
+  "date_hierarchy": [],
+  "calendar_relationships": [],
+  "navigation_expectation": "optional",
+  "required_page_roles": [
+    "cover",
+    "workbook_index",
+    "guided_exercise",
+    "action_plan"
+  ],
+  "optional_page_roles": [
+    "brand_foundations_exercise",
+    "audience_profile",
+    "brand_voice_exercise",
+    "visual_direction_checklist",
+    "reflection",
+    "checklist",
+    "notes"
+  ],
+  "supported_format_ids": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "variant_rules": [
+    "exercise_sequence_preserved",
+    "response_space_required",
+    "action_plan_concludes_sequence"
+  ]
+}

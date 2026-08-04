@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.local/template_manifest.schema.json",
+  "title": "Page-Family Template Manifest",
+  "description": "Closed semantic composition and compatibility metadata for one versioned page-template variant.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "template_id",
+    "template_type",
+    "page_role",
+    "semantic_purpose",
+    "composition_variant",
+    "maturity",
+    "supported_product_families",
+    "supported_niches",
+    "supported_formats",
+    "required_content_fields",
+    "optional_content_fields",
+    "layout_regions",
+    "typographic_roles",
+    "density_range",
+    "required_asset_ids",
+    "allowed_asset_purposes",
+    "navigation_anchors",
+    "known_failure_conditions",
+    "qa_policy_id",
+    "validated_reference_patterns",
+    "compatible_design_profiles",
+    "compatible_mockups",
+    "compatible_campaign_slides"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "template_id": {"$ref": "#/$defs/identifier"},
+    "template_type": {"const": "page_family"},
+    "page_role": {"$ref": "#/$defs/identifier"},
+    "semantic_purpose": {"type": "string", "minLength": 1, "maxLength": 500},
+    "composition_variant": {"$ref": "#/$defs/identifier"},
+    "maturity": {"enum": ["experimental", "validated", "production", "deprecated"]},
+    "supported_product_families": {"$ref": "#/$defs/nonemptyIdentifiers"},
+    "supported_niches": {"$ref": "#/$defs/nonemptyIdentifiers"},
+    "supported_formats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {"enum": ["us_letter_print", "a4_print", "tablet_4_3", "low_ink"]}
+    },
+    "required_content_fields": {"$ref": "#/$defs/nonemptyIdentifiers"},
+    "optional_content_fields": {"$ref": "#/$defs/identifiers"},
+    "layout_regions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/layoutRegion"}
+    },
+    "typographic_roles": {"$ref": "#/$defs/nonemptyIdentifiers"},
+    "density_range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {"type": "number", "minimum": 0, "maximum": 1},
+        {"type": "number", "minimum": 0, "maximum": 1}
+      ],
+      "items": false
+    },
+    "required_asset_ids": {"$ref": "#/$defs/identifiers"},
+    "allowed_asset_purposes": {"$ref": "#/$defs/identifiers"},
+    "navigation_anchors": {"$ref": "#/$defs/identifiers"},
+    "known_failure_conditions": {"$ref": "#/$defs/identifiers"},
+    "qa_policy_id": {"$ref": "#/$defs/identifier"},
+    "validated_reference_patterns": {"$ref": "#/$defs/identifiers"},
+    "compatible_design_profiles": {"$ref": "#/$defs/nonemptyIdentifiers"},
+    "compatible_mockups": {"$ref": "#/$defs/identifiers"},
+    "compatible_campaign_slides": {"$ref": "#/$defs/identifiers"}
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"maturity": {"const": "production"}},
+        "required": ["maturity"]
+      },
+      "then": {
+        "properties": {
+          "known_failure_conditions": {"minItems": 1},
+          "validated_reference_patterns": {"minItems": 1},
+          "compatible_mockups": {"minItems": 1},
+          "compatible_campaign_slides": {"minItems": 1}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "identifiers": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "nonemptyIdentifiers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "layoutRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "region_id",
+        "semantic_role",
+        "required_content_fields",
+        "optional_content_fields",
+        "bounds"
+      ],
+      "properties": {
+        "region_id": {"$ref": "#/$defs/identifier"},
+        "semantic_role": {"$ref": "#/$defs/identifier"},
+        "required_content_fields": {"$ref": "#/$defs/identifiers"},
+        "optional_content_fields": {"$ref": "#/$defs/identifiers"},
+        "bounds": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {"type": "number", "minimum": 0, "maximum": 1},
+            {"type": "number", "minimum": 0, "maximum": 1},
+            {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+          ],
+          "items": false
+        }
+      }
+    }
+  }
+}

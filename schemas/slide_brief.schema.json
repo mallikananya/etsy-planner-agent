@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/slide_brief.schema.json",
+  "title": "Slide Brief",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "order", "slide_type", "buyer_question", "primary_message", "verified_claim_id",
+    "visible_proof_artifact_id", "emotional_or_functional_purpose", "selected_mockup_id",
+    "composition_template", "copy_limit", "thumbnail_safe_region"
+  ],
+  "properties": {
+    "order": {"type": "integer", "minimum": 1},
+    "slide_type": {"type": "string", "minLength": 1},
+    "buyer_question": {"type": "string", "minLength": 1},
+    "primary_message": {"type": "string", "minLength": 1},
+    "verified_claim_id": {"type": "string", "minLength": 1},
+    "visible_proof_artifact_id": {"type": "string", "minLength": 1},
+    "emotional_or_functional_purpose": {"type": "string", "minLength": 1},
+    "selected_mockup_id": {"type": "string", "minLength": 1},
+    "composition_template": {"type": "string", "minLength": 1},
+    "copy_limit": {"type": "integer", "minimum": 20},
+    "thumbnail_safe_region": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {"type": "number", "minimum": 0, "maximum": 1}
+    }
+  }
+}

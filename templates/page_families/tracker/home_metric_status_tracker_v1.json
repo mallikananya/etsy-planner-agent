@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0",
+  "template_id": "home_metric_status_tracker.v1",
+  "template_type": "page_family",
+  "page_role": "tracker",
+  "semantic_purpose": "Track recurring household measures with quick status visibility and compact notes.",
+  "composition_variant": "metric_status_table",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "tracking_period",
+    "metric_labels",
+    "status_entries"
+  ],
+  "optional_content_fields": [
+    "targets",
+    "notes"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "status_strip",
+      "semantic_role": "tracking_status_summary",
+      "required_content_fields": [
+        "tracking_period"
+      ],
+      "optional_content_fields": [
+        "targets"
+      ],
+      "bounds": [
+        0.05,
+        0.11,
+        0.9,
+        0.15
+      ]
+    },
+    {
+      "region_id": "tracking_table",
+      "semantic_role": "recurring_metric_table",
+      "required_content_fields": [
+        "metric_labels",
+        "status_entries"
+      ],
+      "optional_content_fields": [
+        "notes"
+      ],
+      "bounds": [
+        0.05,
+        0.3,
+        0.9,
+        0.62
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.58,
+    0.8
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_twenty_metric_rows",
+    "more_than_thirty_one_period_columns"
+  ],
+  "qa_policy_id": "tracker.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

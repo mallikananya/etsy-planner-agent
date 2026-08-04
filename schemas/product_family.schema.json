@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.example/schemas/product-family-1.0.json",
+  "title": "Atelier Aurelia Structural Product Family",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "family_id",
+    "date_hierarchy",
+    "calendar_relationships",
+    "navigation_expectation",
+    "required_page_roles",
+    "optional_page_roles",
+    "supported_format_ids",
+    "variant_rules"
+  ],
+  "properties": {
+    "family_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "date_hierarchy": {
+      "$ref": "#/$defs/identifierArray"
+    },
+    "calendar_relationships": {
+      "$ref": "#/$defs/identifierArray"
+    },
+    "navigation_expectation": {
+      "enum": [
+        "none",
+        "optional",
+        "required"
+      ]
+    },
+    "required_page_roles": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    },
+    "optional_page_roles": {
+      "$ref": "#/$defs/identifierArray"
+    },
+    "supported_format_ids": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    },
+    "variant_rules": {
+      "$ref": "#/$defs/nonEmptyIdentifierArray"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "identifierArray": {
+      "type": "array",
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "nonEmptyIdentifierArray": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    }
+  }
+}

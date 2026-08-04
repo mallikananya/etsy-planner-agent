@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Protocol
 
+from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.etsy_integration.config import EtsyApiConfig
 
 
@@ -80,11 +81,15 @@ class EtsyDraftApiClient:
     transport: EtsyTransport
 
     def create_draft_listing(self, draft_payload: Dict[str, object]) -> Dict[str, object]:
+        raise LegacyGenerationDisabledError("Etsy draft creation is disabled in Phase 1.")
+
         self.config.validate_for_live_submission(require_price=not bool(draft_payload.get("price")))
         url = f"{self.config.api_base_url}/shops/{self.config.shop_id}/listings"
         return self.transport.post_json(url, self.config.headers(), _create_listing_request(draft_payload, self.config))
 
     def upload_listing_image(self, listing_id: int | str, image_path: str | Path, rank: int = 1) -> Dict[str, object]:
+        raise LegacyGenerationDisabledError("Etsy listing-image upload is disabled in Phase 1.")
+
         self.config.validate_for_live_submission(require_price=False)
         url = f"{self.config.api_base_url}/shops/{self.config.shop_id}/listings/{listing_id}/images"
         return self.transport.post_multipart(
@@ -95,6 +100,8 @@ class EtsyDraftApiClient:
         )
 
     def upload_listing_file(self, listing_id: int | str, file_path: str | Path, name: str | None = None) -> Dict[str, object]:
+        raise LegacyGenerationDisabledError("Etsy listing-file upload is disabled in Phase 1.")
+
         self.config.validate_for_live_submission(require_price=False)
         path = Path(file_path)
         url = f"{self.config.api_base_url}/shops/{self.config.shop_id}/listings/{listing_id}/files"
