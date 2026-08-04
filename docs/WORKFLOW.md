@@ -114,7 +114,8 @@ ProductSpecification + DesignIntent
   -> verify reference-pattern evidence and approved exact asset bytes
   -> hard-filter template/profile/format/maturity combinations
   -> rank compatible combinations with template-ranking.v1 integer basis points
-  -> render cover, defining, dense, simple, print, and optional tablet samples
+  -> render cover, defining, dense, simple, A4 print, tablet, and low-ink samples
+  -> evaluate template failure conditions and bounded content density
   -> evaluate product, asset, and visual hard policies
   -> fall back after candidate-local failure or select the highest passing plan
   -> write hash-bound plan, selection report, sample manifest, and contact sheet

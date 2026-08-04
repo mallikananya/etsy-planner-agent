@@ -52,7 +52,8 @@ Status: implemented and verified on `codex/product-family-template-platform`.
 - added exact code-generated, zero-paid motif assets with Phase 2 license and hash provenance;
 - added a stable reference-pattern index bound to the generated Phase 2 reference-registry digest;
 - added hard compatibility/maturity/asset/content gates, versioned integer ranking, deterministic candidate enumeration, and visual-QA fallback;
-- added hash-bound resolved plans, selection reports, representative SVG samples, exact-byte sample manifests, and contact sheets;
+- added hash-bound resolved plans with persisted per-format adaptations, selection reports, representative SVG samples, exact-byte sample manifests, and contact sheets;
+- enforced canonical navigation evidence, template failure-condition QA, symlink-safe artifact and asset paths, bounded selected assets, and attribution propagation;
 - retained one public product compiler and one canonical full-render coordinator while keeping Phase 3 resolution upstream;
 - kept all full commercial generation, packaging, campaign, listing, and Etsy entrypoints disabled.
 

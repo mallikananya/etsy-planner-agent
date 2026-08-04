@@ -85,7 +85,7 @@ planner-generator render-design-samples \
   --output "$output_dir"
 ```
 
-The sample run writes a hash-bound resolved plan, explainable selection report, five or six SVG samples, their exact-byte manifest, and a minimal SVG contact sheet under the product/revision/run path. It writes no PDFs, ZIPs, campaign images, listing copy, marketplace payloads, or Etsy drafts.
+The sample run writes a hash-bound resolved plan, explainable selection report, seven SVG samples (including distinct A4, tablet, and low-ink adaptations), their exact-byte manifest, and a minimal SVG contact sheet under the product/revision/run path. Template failure conditions and bounded-density checks can reject a candidate and trigger deterministic fallback. It writes no PDFs, ZIPs, campaign images, listing copy, marketplace payloads, or Etsy drafts.
 
 ## Canonical architecture
 

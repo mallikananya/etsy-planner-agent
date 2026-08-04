@@ -83,6 +83,16 @@ def test_page_role_and_niche_are_hard_compatibility_boundaries() -> None:
     assert any("page role" in reason for reason in result.reasons)
 
 
+def test_design_profile_template_family_is_a_hard_boundary() -> None:
+    result = evaluate_compatibility(
+        template_manifest(),
+        _request(compatible_template_families=("covers", "monthly")),
+    )
+
+    assert result.compatible is False
+    assert any("template family 'weekly'" in reason for reason in result.reasons)
+
+
 def test_registry_compatibility_filter_is_deterministic() -> None:
     registry = TemplateRegistry(
         (

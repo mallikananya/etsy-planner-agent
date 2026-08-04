@@ -34,6 +34,6 @@
     "allowed_asset_sets": ["asset.motif.home-arch.v1"],
     "prohibited_asset_categories": ["corporate_diagrams", "neon_gradients"]
   },
-  "compatible_template_families": ["calendars", "checklists", "covers", "schedules", "trackers"],
+  "compatible_template_families": ["calendars", "checklists", "covers", "dashboards", "schedules", "trackers"],
   "compatible_campaign_families": ["included_files", "page_cascade", "printable_hero", "room_context"]
 }

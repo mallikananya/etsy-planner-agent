@@ -1,6 +1,6 @@
 {
   "assets": [],
-  "capabilities": ["pdf_export", "printable_pdf"],
+  "capabilities": ["pdf_export", "printable_pdf", "internal_navigation"],
   "declared_page_count": 7,
   "design_intent": {
     "autonomous": true,
@@ -72,8 +72,8 @@
       "page": {
         "metadata": {
           "content": {
-            "section_labels": "Year, semester, month, week, assignments",
-            "section_targets": "Semantic navigation targets",
+            "section_labels": ["Year", "Semester", "Month", "Week", "Assignments"],
+            "section_targets": ["year", "semester", "month", "week", "assignments"],
             "usage_note": "Use the index to move between planning horizons"
           },
           "page_role": "index"
@@ -102,7 +102,8 @@
             "month_label": "September",
             "monthly_priorities": "Three priorities",
             "notes": "Monthly notes",
-            "weekday_labels": "Monday through Sunday"
+            "weekday_labels": "Monday through Sunday",
+            "year": 2026
           },
           "page_role": "monthly_calendar"
         },
@@ -132,7 +133,8 @@
             "priorities": "Top priorities",
             "schedule_blocks": "Representative class blocks",
             "top_priorities": "Three priorities",
-            "week_label": "Week 1"
+            "week_label": "Week 1",
+            "week_start": "monday"
           },
           "page_role": "weekly_schedule"
         },
@@ -235,7 +237,14 @@
       "repeat": 1
     }
   ],
-  "navigation": [],
+  "navigation": [
+    {
+      "source_page_id": "page-02-index",
+      "target_page_id": "page-03-monthly-calendar",
+      "bounds": [0.05, 0.05, 0.2, 0.08],
+      "label": "Open academic year overview"
+    }
+  ],
   "purpose": "test",
   "requested_claim_ids": [],
   "revision": "r1",

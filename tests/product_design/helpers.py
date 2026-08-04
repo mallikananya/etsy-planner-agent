@@ -11,6 +11,7 @@ from planner_generator.product_specification.models import (
     CanonicalSection,
     DesignIntent,
     InventoryEntry,
+    NavigationLink,
     OutputFormat,
     ProductIdentity,
     ProductSpecification,
@@ -89,10 +90,14 @@ def build_specification(
             }
         )
         content = {
-            field_name: "{} {}".format(role.replace("_", " ").title(), field_name)
+            field_name: field_name.replace("_", " ").title()
             for field_name in fields
         }
         content.update((content_overrides or {}).get(role, {}))
+        if role == "monthly_calendar":
+            content.setdefault("year", 2026)
+        if role == "weekly_schedule":
+            content.setdefault("week_start", "monday")
         inventory.append(
             InventoryEntry(
                 page=CanonicalPage(
@@ -120,6 +125,22 @@ def build_specification(
         )
         for format_id in base_format_ids
     )
+    navigation_required = family.navigation_expectation.value == "required"
+    navigation = (
+        (
+            NavigationLink(
+                source_page_id=inventory[1].page.page_id,
+                target_page_id=inventory[2].page.page_id,
+                bounds=(0.05, 0.05, 0.2, 0.08),
+                label="Open first planning page",
+            ),
+        )
+        if navigation_required and len(inventory) >= 3
+        else ()
+    )
+    capabilities = ("pdf_export", "printable_pdf") + (
+        ("internal_navigation",) if navigation_required else ()
+    )
     return ProductSpecification(
         schema_version="1.0.0",
         revision="r1",
@@ -133,7 +154,8 @@ def build_specification(
         formats=formats,
         inventory=tuple(inventory),
         theme={},
-        capabilities=("pdf_export", "printable_pdf"),
+        capabilities=capabilities,
+        navigation=navigation,
         design_intent=DesignIntent(
             product_family_id=family_id,
             niche_profile_id=niche_id,

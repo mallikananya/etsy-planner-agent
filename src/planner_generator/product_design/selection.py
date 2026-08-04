@@ -25,7 +25,7 @@ from planner_generator.format_adapters.base import (
 from planner_generator.product_families.models import NavigationExpectation
 from planner_generator.product_families.registry import ProductFamilyRegistry
 from planner_generator.product_specification.models import CanonicalPage, ProductSpecification
-from planner_generator.quality.models import QAResult, RevisionDecision, Severity, decide_revision
+from planner_generator.quality.models import RevisionDecision, decide_revision
 from planner_generator.reference_corpus.pattern_index import ReferencePatternIndex
 from planner_generator.templates.compatibility import evaluate_compatibility
 from planner_generator.templates.ranking import RankedTemplate, RankingContext, rank_templates
@@ -37,6 +37,7 @@ from .models import (
     CompatibilityReport,
     PageCompatibilityRecord,
     ProductDesignResolution,
+    ResolvedAdaptation,
     ResolvedAssetBinding,
     ResolvedPageDesign,
     ResolvedRegion,
@@ -47,6 +48,8 @@ from .models import (
 
 
 MAX_CANDIDATES = 64
+MAX_SELECTED_ASSETS = 8
+MAX_SELECTED_ASSET_BYTES = 2 * 1024 * 1024
 SampleEvaluator = Callable[[CandidateDesignPlan], SampleEvaluation]
 ResolvedCanonicalPage = Tuple[CanonicalPage, str, Mapping[str, object], str]
 
@@ -71,7 +74,7 @@ def resolve_product_design(
     asset_registry: AssetRegistry,
     asset_root: Path,
     reference_pattern_index: ReferencePatternIndex,
-    sample_evaluator: Optional[SampleEvaluator] = None,
+    sample_evaluator: SampleEvaluator,
 ) -> ProductDesignResolution:
     """Resolve and select the highest-ranked candidate that passes sample QA."""
 
@@ -82,6 +85,7 @@ def resolve_product_design(
         raise ValueError("Phase 3 design resolution requires design_intent.")
     _validate_brand_identity(specification, brand_policy)
     family = family_registry.require(intent.product_family_id)
+    _validate_navigation_contract(specification, family.navigation_expectation)
     content_profile = content_registry.require(intent.niche_profile_id)
     requirements = resolve_content_profile(family, content_profile)
     _validate_reference_patterns(
@@ -91,9 +95,9 @@ def resolve_product_design(
     )
     pages = _canonical_pages(specification)
     _require_page_roles(requirements.required_page_roles, pages)
+    _validate_variant_rules(family.variant_rules, pages)
     _require_family_formats(family.supported_format_ids, intent.format_adapter_ids)
     adapters = tuple(adapter_registry.require(item) for item in intent.format_adapter_ids)
-    verified_assets = _verified_assets(asset_registry, Path(asset_root))
     profiles = _selected_profiles(intent.preferred_design_profile_ids, design_registry)
     registry_sha256s = {
         "asset_registry": canonical_sha256(asset_registry.to_dict()),
@@ -147,7 +151,7 @@ def resolve_product_design(
             template_registry=template_registry,
             adapter_ids=intent.format_adapter_ids,
             adapters=adapters,
-            available_asset_ids=verified_assets,
+            available_asset_ids=tuple(item.asset_id for item in bindings),
             reference_patterns=requirements.reference_patterns,
             autonomous=intent.autonomous,
             asset_bindings=bindings,
@@ -170,10 +174,9 @@ def resolve_product_design(
             key=lambda item: (-item.score_basis_points, item.candidate_id),
         )[:MAX_CANDIDATES]
     )
-    evaluator = sample_evaluator or _default_sample_evaluator
     attempts = []
     for candidate in ranked_candidates:
-        evaluation = evaluator(candidate)
+        evaluation = sample_evaluator(candidate)
         if not isinstance(evaluation, SampleEvaluation):
             raise TypeError("sample_evaluator must return SampleEvaluation.")
         decision = decide_revision(evaluation.results)
@@ -260,6 +263,70 @@ def _require_page_roles(
         raise ValueError("Missing required page role(s): {}.".format(", ".join(missing)))
 
 
+def _validate_variant_rules(
+    rule_ids: Sequence[str],
+    pages: Sequence[ResolvedCanonicalPage],
+) -> None:
+    by_role = {}
+    for _, role, content, _ in pages:
+        by_role.setdefault(role, []).append(content)
+    supported = {
+        "dated_year_required",
+        "monday_or_sunday_start",
+        "navigation_targets_must_resolve",
+        "exercise_sequence_preserved",
+        "response_space_required",
+        "action_plan_concludes_sequence",
+        "tracking_interval_declared",
+        "completion_state_visible",
+        "bundle_sections_identifiable",
+    }
+    unknown = sorted(set(rule_ids).difference(supported))
+    if unknown:
+        raise ValueError("Unsupported product-family variant rule(s): {}.".format(", ".join(unknown)))
+    if "dated_year_required" in rule_ids and not any(
+        content.get("year") for content in by_role.get("monthly_calendar", ())
+    ):
+        raise ValueError("dated_year_required needs monthly_calendar content.year.")
+    if "monday_or_sunday_start" in rule_ids and any(
+        content.get("week_start") not in {"monday", "sunday"}
+        for content in by_role.get("weekly_schedule", ())
+    ):
+        raise ValueError("monday_or_sunday_start requires week_start monday or sunday.")
+    role_order = [role for _, role, _, _ in pages]
+    if "exercise_sequence_preserved" in rule_ids:
+        if role_order.index("workbook_index") > role_order.index("guided_exercise"):
+            raise ValueError("exercise_sequence_preserved requires the workbook index first.")
+    if "response_space_required" in rule_ids and any(
+        not content.get("response_fields")
+        for content in by_role.get("guided_exercise", ())
+    ):
+        raise ValueError("response_space_required needs guided response_fields.")
+    if "action_plan_concludes_sequence" in rule_ids:
+        if role_order.index("action_plan") < max(
+            index for index, role in enumerate(role_order) if role == "guided_exercise"
+        ):
+            raise ValueError("action_plan_concludes_sequence requires the action plan last.")
+    if "tracking_interval_declared" in rule_ids and any(
+        not content.get("tracking_period")
+        for content in by_role.get("tracker", ())
+    ):
+        raise ValueError("tracking_interval_declared needs tracker tracking_period.")
+    if "completion_state_visible" in rule_ids:
+        completion_values = tuple(
+            content.get("completion_marks") or content.get("status_entries")
+            for role in ("checklist", "tracker")
+            for content in by_role.get(role, ())
+        )
+        if not completion_values or any(not value for value in completion_values):
+            raise ValueError("completion_state_visible needs completion or status fields.")
+    if "bundle_sections_identifiable" in rule_ids and any(
+        not content.get("category_labels") or not content.get("included_page_labels")
+        for content in by_role.get("bundle_index", ())
+    ):
+        raise ValueError("bundle_sections_identifiable needs category and included-page labels.")
+
+
 def _validate_brand_identity(
     specification: ProductSpecification, policy: BrandPolicy
 ) -> None:
@@ -286,6 +353,24 @@ def _require_family_formats(
     missing = sorted(requested.difference(supported))
     if missing:
         raise ValueError("Product family does not support format(s): {}.".format(", ".join(missing)))
+
+
+def _validate_navigation_contract(
+    specification: ProductSpecification,
+    expectation: NavigationExpectation,
+) -> None:
+    if expectation is not NavigationExpectation.REQUIRED:
+        return
+    if not {"internal_navigation", "hyperlinked_pdf"}.intersection(
+        specification.capabilities
+    ):
+        raise ValueError(
+            "Navigable product families require a canonical navigation capability."
+        )
+    if not specification.navigation:
+        raise ValueError(
+            "Navigable product families require at least one canonical navigation link."
+        )
 
 
 def _validate_reference_patterns(
@@ -323,33 +408,30 @@ def _selected_profiles(
     return registry.profiles
 
 
-def _verified_assets(registry: AssetRegistry, asset_root: Path) -> Tuple[str, ...]:
-    approved = []
-    for record in registry.records:
-        try:
-            registry.require_approved(
-                record.asset_id,
-                UsageScope.PRODUCT_EMBEDDED,
-                file_path=asset_root / record.relative_path,
-            )
-        except AssetGateError:
-            continue
-        approved.append(record.asset_id)
-    return tuple(sorted(approved))
-
-
 def _asset_bindings(
     profile: DesignProfile, registry: AssetRegistry, asset_root: Path
 ) -> Tuple[ResolvedAssetBinding, ...]:
+    if len(profile.referenced_asset_ids) > MAX_SELECTED_ASSETS:
+        raise AssetGateError(
+            "Design profile exceeds the {} selected-asset limit.".format(
+                MAX_SELECTED_ASSETS
+            )
+        )
     bindings = []
+    aggregate_bytes = 0
     for asset_id in profile.referenced_asset_ids:
-        record = registry.require_approved(
+        record, content = registry.require_approved_bytes(
             asset_id,
             UsageScope.PRODUCT_EMBEDDED,
-            file_path=asset_root / registry.get(asset_id).relative_path
-            if registry.get(asset_id) is not None
-            else None,
+            asset_root=asset_root,
         )
+        aggregate_bytes += len(content)
+        if aggregate_bytes > MAX_SELECTED_ASSET_BYTES:
+            raise AssetGateError(
+                "Design profile exceeds the {}-byte selected-asset limit.".format(
+                    MAX_SELECTED_ASSET_BYTES
+                )
+            )
         evidence = record.license_evidence
         if evidence is None:
             raise AssetGateError("Asset '{}' has no license evidence.".format(asset_id))
@@ -360,6 +442,8 @@ def _asset_bindings(
                 license_evidence_sha256=evidence.evidence_sha256,
                 relative_path=record.relative_path,
                 usage_scope=UsageScope.PRODUCT_EMBEDDED.value,
+                attribution_required=evidence.attribution_required,
+                attribution_text=evidence.attribution_text,
             )
         )
     return tuple(bindings)
@@ -394,6 +478,7 @@ def _build_profile_candidates(
             design_profile_id=design_profile.design_profile_id,
             available_asset_ids=available_asset_ids,
             available_reference_patterns=reference_patterns,
+            compatible_template_families=design_profile.compatible_template_families,
             autonomous=autonomous,
         )
         request = context.compatibility_request()
@@ -486,11 +571,24 @@ def _candidate(
         if any(item.semantic_fingerprint != semantic_page.semantic_fingerprint for item in adapted):
             raise ValueError("Format adaptation changed canonical semantic content.")
         manifest = ranked.manifest
+        bound_asset_ids = {item.asset_id for item in asset_bindings}
+        missing_bound_assets = sorted(
+            set(manifest.required_asset_ids).difference(bound_asset_ids)
+        )
+        if missing_bound_assets:
+            raise ValueError(
+                "Template '{}' requires asset(s) outside design profile '{}': {}.".format(
+                    manifest.template_id,
+                    design_profile.design_profile_id,
+                    ", ".join(missing_bound_assets),
+                )
+            )
         resolved_pages.append(
             ResolvedPageDesign(
                 page_id=resolved_page_id,
                 page_role=role,
                 title=page.title,
+                content=content,
                 template_id=manifest.template_id,
                 composition_variant=manifest.composition_variant,
                 semantic_fingerprint=semantic_page.semantic_fingerprint,
@@ -502,9 +600,42 @@ def _candidate(
                 ),
                 density_range=manifest.density_range,
                 navigation_required=navigation_required,
+                qa_policy_id=manifest.qa_policy_id,
+                known_failure_conditions=manifest.known_failure_conditions,
+                required_asset_ids=manifest.required_asset_ids,
                 regions=tuple(
-                    ResolvedRegion(item.region_id, item.semantic_role, item.bounds)
+                    ResolvedRegion(
+                        item.region_id,
+                        item.semantic_role,
+                        item.bounds,
+                        item.required_content_fields + item.optional_content_fields,
+                    )
                     for item in manifest.layout_regions
+                ),
+                adaptations=tuple(
+                    ResolvedAdaptation(
+                        adapter_id=item.adapter_id,
+                        semantic_fingerprint=item.semantic_fingerprint,
+                        width=item.dimensions.width,
+                        height=item.dimensions.height,
+                        unit=item.dimensions.unit,
+                        margins=(
+                            item.margins.top,
+                            item.margins.right,
+                            item.margins.bottom,
+                            item.margins.left,
+                        ),
+                        grid_scale=item.grid_scale,
+                        writing_area_scale=item.writing_area_scale,
+                        text_scale=item.text_scale,
+                        header_footer_treatment=item.header_footer_treatment,
+                        tab_placement=item.tab_placement,
+                        navigation_visible=item.navigation_visible,
+                        print_safe_colors=item.print_safe_colors,
+                        annotation_spacing=item.annotation_spacing,
+                        decorations=item.decorations,
+                    )
+                    for item in adapted
                 ),
             )
         )
@@ -531,20 +662,6 @@ def _candidate(
         pages=tuple(resolved_pages),
         asset_bindings=asset_bindings,
         score_basis_points=sum(item.score_basis_points for item in resolved_pages),
-    )
-
-
-def _default_sample_evaluator(candidate: CandidateDesignPlan) -> SampleEvaluation:
-    return SampleEvaluation(
-        results=(
-            QAResult(
-                policy_id="phase3.compatibility",
-                passed=True,
-                severity=Severity.HARD,
-                score=1.0,
-                message="All product, template, format, and asset gates passed.",
-            ),
-        )
     )
 
 

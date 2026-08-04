@@ -30,12 +30,21 @@ class ResolvedRegion:
     region_id: str
     semantic_role: str
     bounds: Tuple[float, float, float, float]
+    content_fields: Tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self,
+            "content_fields",
+            _tuple(self.content_fields, "content_fields", allow_empty=True),
+        )
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "region_id": self.region_id,
             "semantic_role": self.semantic_role,
             "bounds": list(self.bounds),
+            "content_fields": list(self.content_fields),
         }
 
 
@@ -54,10 +63,73 @@ class ResolvedScoreComponent:
 
 
 @dataclass(frozen=True)
+class ResolvedAdaptation:
+    adapter_id: str
+    semantic_fingerprint: str
+    width: float
+    height: float
+    unit: str
+    margins: Tuple[float, float, float, float]
+    grid_scale: float
+    writing_area_scale: float
+    text_scale: float
+    header_footer_treatment: str
+    tab_placement: str
+    navigation_visible: bool
+    print_safe_colors: bool
+    annotation_spacing: float
+    decorations: Tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if self.width <= 0 or self.height <= 0 or self.unit not in {"pt", "px"}:
+            raise ValueError("Resolved adaptation dimensions are invalid.")
+        margins = tuple(float(item) for item in self.margins)
+        if len(margins) != 4 or any(item < 0 for item in margins):
+            raise ValueError("Resolved adaptation margins must be four non-negative values.")
+        object.__setattr__(self, "margins", margins)
+        object.__setattr__(
+            self,
+            "decorations",
+            _tuple(self.decorations, "decorations", allow_empty=True),
+        )
+
+    @property
+    def dimensions(self) -> Tuple[float, float, str]:
+        return (self.width, self.height, self.unit)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "adapter_id": self.adapter_id,
+            "semantic_fingerprint": self.semantic_fingerprint,
+            "dimensions": {
+                "width": self.width,
+                "height": self.height,
+                "unit": self.unit,
+            },
+            "margins": {
+                "top": self.margins[0],
+                "right": self.margins[1],
+                "bottom": self.margins[2],
+                "left": self.margins[3],
+            },
+            "grid_scale": self.grid_scale,
+            "writing_area_scale": self.writing_area_scale,
+            "text_scale": self.text_scale,
+            "header_footer_treatment": self.header_footer_treatment,
+            "tab_placement": self.tab_placement,
+            "navigation_visible": self.navigation_visible,
+            "print_safe_colors": self.print_safe_colors,
+            "annotation_spacing": self.annotation_spacing,
+            "decorations": list(self.decorations),
+        }
+
+
+@dataclass(frozen=True)
 class ResolvedPageDesign:
     page_id: str
     page_role: str
     title: str
+    content: Mapping[str, Any]
     template_id: str
     composition_variant: str
     semantic_fingerprint: str
@@ -66,10 +138,29 @@ class ResolvedPageDesign:
     score_components: Tuple[ResolvedScoreComponent, ...]
     density_range: Tuple[float, float]
     navigation_required: bool
+    qa_policy_id: str
+    known_failure_conditions: Tuple[str, ...]
+    required_asset_ids: Tuple[str, ...]
     regions: Tuple[ResolvedRegion, ...]
+    adaptations: Tuple[ResolvedAdaptation, ...]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "adapter_ids", _tuple(self.adapter_ids, "adapter_ids"))
+        object.__setattr__(self, "content", freeze_json(self.content, "resolved page content"))
+        object.__setattr__(
+            self,
+            "known_failure_conditions",
+            _tuple(
+                self.known_failure_conditions,
+                "known_failure_conditions",
+                allow_empty=True,
+            ),
+        )
+        object.__setattr__(
+            self,
+            "required_asset_ids",
+            _tuple(self.required_asset_ids, "required_asset_ids", allow_empty=True),
+        )
         object.__setattr__(self, "regions", tuple(self.regions))
         if not self.regions:
             raise ValueError("Resolved pages require at least one layout region.")
@@ -81,12 +172,26 @@ class ResolvedPageDesign:
         if sum(item.points for item in components) != self.score_basis_points:
             raise ValueError("Resolved page score components do not equal its score.")
         object.__setattr__(self, "score_components", components)
+        adaptations = tuple(self.adaptations)
+        if not adaptations or any(
+            not isinstance(item, ResolvedAdaptation) for item in adaptations
+        ):
+            raise TypeError("Resolved pages require format adaptations.")
+        if tuple(item.adapter_id for item in adaptations) != self.adapter_ids:
+            raise ValueError("Resolved adaptations must match adapter_ids in order.")
+        if any(
+            item.semantic_fingerprint != self.semantic_fingerprint
+            for item in adaptations
+        ):
+            raise ValueError("Resolved adaptation changed semantic content.")
+        object.__setattr__(self, "adaptations", adaptations)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "page_id": self.page_id,
             "page_role": self.page_role,
             "title": self.title,
+            "content": thaw_json(self.content),
             "template_id": self.template_id,
             "composition_variant": self.composition_variant,
             "semantic_fingerprint": self.semantic_fingerprint,
@@ -95,7 +200,11 @@ class ResolvedPageDesign:
             "score_components": [item.to_dict() for item in self.score_components],
             "density_range": list(self.density_range),
             "navigation_required": self.navigation_required,
+            "qa_policy_id": self.qa_policy_id,
+            "known_failure_conditions": list(self.known_failure_conditions),
+            "required_asset_ids": list(self.required_asset_ids),
             "regions": [item.to_dict() for item in self.regions],
+            "adaptations": [item.to_dict() for item in self.adaptations],
         }
 
 
@@ -106,6 +215,8 @@ class ResolvedAssetBinding:
     license_evidence_sha256: str
     relative_path: str
     usage_scope: str
+    attribution_required: bool
+    attribution_text: str
 
     def to_dict(self) -> Dict[str, str]:
         return {
@@ -114,6 +225,8 @@ class ResolvedAssetBinding:
             "license_evidence_sha256": self.license_evidence_sha256,
             "relative_path": self.relative_path,
             "usage_scope": self.usage_scope,
+            "attribution_required": self.attribution_required,
+            "attribution_text": self.attribution_text,
         }
 
 

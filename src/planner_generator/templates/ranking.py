@@ -44,6 +44,7 @@ class RankingContext:
     design_profile_id: str
     available_asset_ids: Tuple[str, ...] = ()
     available_reference_patterns: Tuple[str, ...] = ()
+    compatible_template_families: Tuple[str, ...] = ()
     historical_qa_scores: Mapping[str, float] = MappingProxyType({})
     commercial_presentation_scores: Mapping[str, float] = MappingProxyType({})
     failure_risk_scores: Mapping[str, float] = MappingProxyType({})
@@ -67,6 +68,7 @@ class RankingContext:
             ("required_format_ids", False),
             ("available_asset_ids", True),
             ("available_reference_patterns", True),
+            ("compatible_template_families", True),
             ("failed_visual_qa_template_ids", True),
         ):
             object.__setattr__(
@@ -98,6 +100,7 @@ class RankingContext:
             design_profile_id=self.design_profile_id,
             available_asset_ids=self.available_asset_ids,
             available_reference_patterns=self.available_reference_patterns,
+            compatible_template_families=self.compatible_template_families,
             autonomous=self.autonomous,
         )
 

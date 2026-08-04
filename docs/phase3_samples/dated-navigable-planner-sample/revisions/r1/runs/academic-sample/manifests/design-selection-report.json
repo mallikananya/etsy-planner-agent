@@ -2,15 +2,16 @@
   "attempts": [
     {
       "artifact_refs": [
-        "cover-page-01-cover-us_letter_print.v1.svg:e945bf2d0d4be2335e0106e9fd3b7343b32c3df574c946a548c2d6d7f2f2f169",
-        "defining_interior-page-02-index-us_letter_print.v1.svg:63bf8edd50e1abaae17b6c04499ca25fcda7cdda8a7df17b46325f94915a044d",
-        "dense-page-07-assignment-tracker-us_letter_print.v1.svg:c60c3385ecf868d792200612828304c8ca9a9bc3d0170d5497c82f0630b7e96f",
-        "print_adaptation-page-02-index-us_letter_print.v1.svg:4d8238b9c02b36f0dcf05e9abe6c384c4d9dc2c543360b7dcab089f34a7d1a86",
-        "sample-manifest.json:1bbed7a1aa2cdc1453e975a3e4457c516d8f9d2fbc884c7a4128701fc5f90fc2",
-        "simple-page-02-index-us_letter_print.v1.svg:afaad502f251046a95126f8df55ee2a4feb6d85597c9a56bec5d7943e5838101",
-        "tablet_navigation-page-02-index-tablet_4_3.v1.svg:d3385d8decf5f1f3864260bad51bcb0af66c9dae42efdd0cded5363917d7ae15"
+        "cover-page-01-cover-us_letter_print.v1.svg:9f4231da13a53ceea268ef2c846a774ebe4d120e83e7ef7569e9cdaa92850209",
+        "defining_interior-page-02-index-us_letter_print.v1.svg:39be2e973c9677a1a3add2d71f59cb6f535ba3eea89d9b65e912fee0cc912bdb",
+        "dense-page-07-assignment-tracker-us_letter_print.v1.svg:f07ccdfa89fc7be0194ed5d81dca120859eaf6a499ddf5396c614c7950e4b916",
+        "low_ink-page-02-index-low_ink.v1.svg:0548fc779e648c9a9cbe287913751782b299b8bc9ab894c23840668e770624d0",
+        "print_adaptation-page-02-index-a4_print.v1.svg:f7c00eb4df1b0ce68919c0bc2538223b6c7be13a237282fd8b91be3a5c42668d",
+        "sample-manifest.json:5c00799210d3e723c5f643ea081bf0d8d5920d1021bdc1abca0fc2719957aacf",
+        "simple-page-02-index-us_letter_print.v1.svg:f9a71cb021a933c12032e76fc3a13e795ac669346a139b4bf27d027d13724dd4",
+        "tablet_navigation-page-02-index-tablet_4_3.v1.svg:42df00b1e4a52954eae50a99c301f49cbbcdd918edea7b8178e8ff0074bb352a"
       ],
-      "candidate_id": "candidate-01f72bfe860457fc",
+      "candidate_id": "candidate-19bb7e6e46e5c91f",
       "decision": "PASS",
       "reasons": []
     }
@@ -22,7 +23,7 @@
     "Page 'page-04-weekly-schedule' rejected template 'weekly_horizontal_overview.experimental.v1': Autonomous selection requires production template maturity."
   ],
   "schema_version": "1.0",
-  "selected_candidate_id": "candidate-01f72bfe860457fc",
-  "selected_plan_sha256": "3bd84e58b2d183daaf6e57cd379f204b7ea61403f41f2bdf272c9945638641a0",
-  "specification_sha256": "9b65d7558a2045300bbf5e95ec9786a29fb105c689d0fd0cc04e4f1ca510da4c"
+  "selected_candidate_id": "candidate-19bb7e6e46e5c91f",
+  "selected_plan_sha256": "f5986b49d28deb8d4539c8153d170ebf68db34a51128ee8b74ec8269d25e34db",
+  "specification_sha256": "69b2f7d0b0e5f4ef7b8c2b1ebe48c5cf87beb193219ea64324d8fc804a8c1724"
 }

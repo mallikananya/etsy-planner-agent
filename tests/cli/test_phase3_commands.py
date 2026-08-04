@@ -64,3 +64,37 @@ def test_render_design_samples_writes_only_lightweight_phase3_outputs(
     assert not tuple(output.rglob("*.pdf"))
     assert not tuple(output.rglob("*.zip"))
     assert not tuple(output.rglob("etsy*"))
+
+
+def test_render_design_samples_rejects_symlinked_manifest_directory(
+    tmp_path: Path,
+) -> None:
+    specification = build_specification(*FAMILY_CASES[0])
+    spec_path = tmp_path / "phase3-spec.json"
+    spec_path.write_text(json.dumps(specification.to_dict()), encoding="utf-8")
+    output = tmp_path / "output"
+    run_root = (
+        output
+        / specification.identity.product_id
+        / "revisions"
+        / specification.revision
+        / "runs"
+        / "phase3-sample"
+    )
+    run_root.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (run_root / "manifests").symlink_to(outside, target_is_directory=True)
+
+    with pytest.raises(ValueError, match="symlink"):
+        main(
+            [
+                "render-design-samples",
+                "--spec",
+                str(spec_path),
+                "--output",
+                str(output),
+            ]
+        )
+
+    assert list(outside.iterdir()) == []

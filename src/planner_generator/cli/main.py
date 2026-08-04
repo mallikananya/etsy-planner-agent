@@ -164,8 +164,10 @@ def main(argv: list[str] | None = None) -> None:
             specification.revision,
             args.run_id,
         )
-        run_root = paths.prepare_run_root()
-        sample_root = run_root / "design-samples"
+        paths.prepare_run_root()
+        sample_root = paths.prepare_destination(
+            "design-samples/.candidate-root"
+        ).parent
         resolution = resolve_product_design(
             specification,
             family_registry=platform[0],
@@ -181,17 +183,18 @@ def main(argv: list[str] | None = None) -> None:
                 candidate, sample_root, asset_root=platform[6]
             ),
         )
-        manifest_root = run_root / "manifests"
-        manifest_root.mkdir(exist_ok=True)
         plan_path = _atomic_json(
-            manifest_root / "resolved-design-plan.json", resolution.plan.to_dict()
+            paths.prepare_destination("manifests/resolved-design-plan.json"),
+            resolution.plan.to_dict(),
         )
         compatibility_path = _atomic_json(
-            manifest_root / "design-compatibility-report.json",
+            paths.prepare_destination(
+                "manifests/design-compatibility-report.json"
+            ),
             resolution.compatibility_report.to_dict(),
         )
         report_path = _atomic_json(
-            manifest_root / "design-selection-report.json",
+            paths.prepare_destination("manifests/design-selection-report.json"),
             resolution.report.to_dict(),
         )
         contact_sheet = (
@@ -340,8 +343,9 @@ def _validate_design_platform(platform) -> tuple[int, int, int, int, int]:
     ):
         raise ValueError("Design profiles do not share the loaded parent brand policy.")
     validate_asset_registry(assets)
-    approved_asset_ids = []
+    approved_asset_ids_by_profile = {}
     for profile in designs.profiles:
+        approved_asset_ids = []
         for asset_id in profile.referenced_asset_ids:
             record = assets.get(asset_id)
             if record is None:
@@ -350,13 +354,18 @@ def _validate_design_platform(platform) -> tuple[int, int, int, int, int]:
                         profile.design_profile_id, asset_id
                     )
                 )
-            assets.require_approved(
+            assets.require_approved_bytes(
                 asset_id,
                 UsageScope.PRODUCT_EMBEDDED,
-                file_path=asset_root / record.relative_path,
+                asset_root=asset_root,
             )
             approved_asset_ids.append(asset_id)
-    available_assets = tuple(sorted(set(approved_asset_ids)))
+        approved_asset_ids_by_profile[profile.design_profile_id] = tuple(
+            sorted(set(approved_asset_ids))
+        )
+    for family in families.families:
+        for format_id in family.supported_format_ids:
+            adapters.require_for_format(format_id)
     for content in contents.profiles:
         for family_id in content.compatible_product_families:
             family = families.require(family_id)
@@ -379,29 +388,37 @@ def _validate_design_platform(platform) -> tuple[int, int, int, int, int]:
                 raise ValueError(
                     "No design profile supports niche '{}'.".format(content.niche_id)
                 )
-            for role in requirements.required_page_roles:
-                if not any(
-                    evaluate_compatibility(
-                        manifest,
-                        CompatibilityRequest(
-                            product_family_id=family.family_id,
-                            niche_id=content.niche_id,
-                            page_role=role,
-                            required_format_ids=family.supported_format_ids,
-                            design_profile_id=profile.design_profile_id,
-                            available_asset_ids=available_assets,
-                            available_reference_patterns=requirements.reference_patterns,
-                            autonomous=True,
-                        ),
-                    ).compatible
-                    for profile in matching_profiles
-                    for manifest in templates.for_page_role(role)
-                ):
-                    raise ValueError(
-                        "No production template covers required role '{}' for '{}'.".format(
-                            role, content.niche_id
+            for profile in matching_profiles:
+                for role in requirements.required_page_roles:
+                    if not any(
+                        evaluate_compatibility(
+                            manifest,
+                            CompatibilityRequest(
+                                product_family_id=family.family_id,
+                                niche_id=content.niche_id,
+                                page_role=role,
+                                required_format_ids=family.supported_format_ids,
+                                design_profile_id=profile.design_profile_id,
+                                available_asset_ids=approved_asset_ids_by_profile[
+                                    profile.design_profile_id
+                                ],
+                                available_reference_patterns=requirements.reference_patterns,
+                                compatible_template_families=(
+                                    profile.compatible_template_families
+                                ),
+                                autonomous=True,
+                            ),
+                        ).compatible
+                        for manifest in templates.for_page_role(role)
+                    ):
+                        raise ValueError(
+                            "No production template covers required role '{}' for '{}' "
+                            "with profile '{}'.".format(
+                                role,
+                                content.niche_id,
+                                profile.design_profile_id,
+                            )
                         )
-                    )
     return (
         len(families.families),
         len(contents.profiles),

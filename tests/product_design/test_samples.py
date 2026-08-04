@@ -45,6 +45,51 @@ def test_lightweight_sample_renderer_writes_hash_bound_representative_artifacts(
     contact_sheet = manifest_path.parent / "minimal-contact-sheet.svg"
     assert contact_sheet.is_file()
     assert "data:image/svg+xml;base64" in contact_sheet.read_text(encoding="utf-8")
+    assert {item["sample_role"] for item in manifest["artifacts"]}.issuperset(
+        {"print_adaptation", "low_ink", "tablet_navigation"}
+    )
+
+    page = result.plan.pages[0]
+    adaptations = {item.adapter_id: item for item in page.adaptations}
+    assert adaptations["us_letter_print.v1"].dimensions != adaptations["a4_print.v1"].dimensions
+    assert adaptations["tablet_4_3.v1"].navigation_visible is True
+    assert adaptations["low_ink.v1"].decorations == ()
+
+    low_ink = next(
+        item for item in manifest["artifacts"] if item["sample_role"] == "low_ink"
+    )
+    low_ink_svg = (manifest_path.parent / low_ink["relative_path"]).read_text(
+        encoding="utf-8"
+    )
+    assert "data:image/png;base64" not in low_ink_svg
+    assert "Content" in low_ink_svg
+
+
+def test_known_failure_condition_blocks_candidate_and_uses_real_fallback(
+    tmp_path: Path,
+) -> None:
+    specification = build_specification(
+        *FAMILY_CASES[0],
+        content_overrides={
+            "weekly_schedule": {
+                "top_priorities": ["priority-{}".format(index) for index in range(6)]
+            }
+        },
+    )
+
+    result = resolve_product_design(
+        specification,
+        sample_evaluator=lambda candidate: render_candidate_samples(
+            candidate, tmp_path, asset_root=ASSET_ROOT
+        ),
+        **_registries(),
+    )
+
+    assert result.report.attempts[0].decision == "BLOCK"
+    assert result.report.attempts[-1].decision == "PASS"
+    weekly = next(page for page in result.plan.pages if page.page_role == "weekly_schedule")
+    assert weekly.template_id == "weekly_academic_schedule.v1"
+    assert "more_than_five_top_priorities" in result.report.attempts[0].reasons[0]
 
 
 def test_three_design_profiles_render_visibly_distinct_samples(tmp_path: Path) -> None:

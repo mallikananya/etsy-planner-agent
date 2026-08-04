@@ -1,5 +1,5 @@
 {
-  "candidate_id": "candidate-01f72bfe860457fc",
+  "candidate_id": "candidate-19bb7e6e46e5c91f",
   "design_profile_id": "academic_editorial.v1",
   "family_id": "dated_navigable_planner",
   "hard_gates_passed": true,
@@ -14,7 +14,7 @@
       ],
       "page_id": "page-01-cover",
       "page_role": "cover",
-      "semantic_fingerprint": "a46ab891ebbb346f40f2c78e461847de827ccc4b7134faeb4ae672eb53f5690a",
+      "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
       "template_id": "academic_cover_split_hero.v1"
     },
     {
@@ -26,7 +26,7 @@
       ],
       "page_id": "page-02-index",
       "page_role": "index",
-      "semantic_fingerprint": "4aeefbcc4749cd1c0d9ed6bee2d2f104dfa4799511f7ce7da320294f911d4bb2",
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
       "template_id": "academic_index_navigation_map.v1"
     },
     {
@@ -38,7 +38,7 @@
       ],
       "page_id": "page-03-monthly-calendar",
       "page_role": "monthly_calendar",
-      "semantic_fingerprint": "3ab8925a97c5aa02bcd7003fb9ad0cf768995b992e95f3620d27c763801df66f",
+      "semantic_fingerprint": "65d5e9f5a7f3d213f6f82855c420400ab5c250c59d19fd52b751c50a4becc821",
       "template_id": "monthly_academic_deadline_calendar.v1"
     },
     {
@@ -50,7 +50,7 @@
       ],
       "page_id": "page-04-weekly-schedule",
       "page_role": "weekly_schedule",
-      "semantic_fingerprint": "eeaf90da260dcf44361deb6be6a201fadd209730f9b12effc1cc8ed7f7afc382",
+      "semantic_fingerprint": "f98900a5f8b24525d8a65c70b0c9110d788d87ce56e9c820ae53372e17e95be7",
       "template_id": "weekly_academic_schedule.v1"
     },
     {
@@ -62,7 +62,7 @@
       ],
       "page_id": "page-05-academic-year-overview",
       "page_role": "academic_year_overview",
-      "semantic_fingerprint": "c111168cce319e127769bc92277a92c10b62ea5dd5fdaf0555733a6db9824fef",
+      "semantic_fingerprint": "bf0a90799df67bbc6bb94040647ae55d423220ec7ebc28979111861cc19d0251",
       "template_id": "academic_year_term_map.v1"
     },
     {
@@ -74,7 +74,7 @@
       ],
       "page_id": "page-06-semester-overview",
       "page_role": "semester_overview",
-      "semantic_fingerprint": "b4228502f81fe2118f49db9244b90719be4fce44359ce619cd7882bc7a661979",
+      "semantic_fingerprint": "30fa8569d517d0745d4b22b9fa9b1fb5240a567a07446000ba59a48ff6a8bdf4",
       "template_id": "semester_milestone_lane.v1"
     },
     {
@@ -86,7 +86,7 @@
       ],
       "page_id": "page-07-assignment-tracker",
       "page_role": "assignment_tracker",
-      "semantic_fingerprint": "bdcffe4d9125209db901f70916e5ac453791370f8972a855563f8db38bbecfe5",
+      "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
       "template_id": "assignment_status_matrix.v1"
     }
   ],
@@ -97,5 +97,5 @@
     "Page 'page-04-weekly-schedule' rejected template 'weekly_horizontal_overview.experimental.v1': Autonomous selection requires production template maturity."
   ],
   "schema_version": "1.0",
-  "specification_sha256": "9b65d7558a2045300bbf5e95ec9786a29fb105c689d0fd0cc04e4f1ca510da4c"
+  "specification_sha256": "69b2f7d0b0e5f4ef7b8c2b1ebe48c5cf87beb193219ea64324d8fc804a8c1724"
 }

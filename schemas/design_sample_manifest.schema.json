@@ -12,7 +12,7 @@
     "artifacts": {
       "type": "array",
       "minItems": 5,
-      "maxItems": 6,
+      "maxItems": 7,
       "items": {"$ref": "#/$defs/artifact"}
     },
     "contact_sheet": {"$ref": "#/$defs/file"}
@@ -55,7 +55,7 @@
       ],
       "properties": {
         "sample_role": {
-          "enum": ["cover", "defining_interior", "dense", "simple", "tablet_navigation", "print_adaptation"]
+          "enum": ["cover", "defining_interior", "dense", "simple", "tablet_navigation", "print_adaptation", "low_ink"]
         },
         "page_id": {"$ref": "#/$defs/identifier"},
         "template_id": {"$ref": "#/$defs/identifier"},

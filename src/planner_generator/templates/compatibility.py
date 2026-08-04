@@ -8,6 +8,31 @@ from typing import Sequence, Tuple
 from .models import TemplateManifest, TemplateMaturity, _identifier_tuple
 
 
+_TEMPLATE_FAMILY_BY_PAGE_ROLE = {
+    "cover": "covers",
+    "index": "indexes",
+    "academic_year_overview": "yearly",
+    "semester_overview": "yearly",
+    "monthly_calendar": "monthly",
+    "weekly_schedule": "weekly",
+    "assignment_tracker": "trackers",
+    "bundle_index": "dashboards",
+    "home_dashboard": "dashboards",
+    "tracker": "trackers",
+    "cleaning_tracker": "trackers",
+    "maintenance_log": "trackers",
+    "checklist": "checklists",
+    "household_checklist": "checklists",
+    "workbook_index": "dashboards",
+    "guided_exercise": "worksheets",
+    "brand_foundations_exercise": "worksheets",
+    "audience_profile": "worksheets",
+    "brand_voice_exercise": "worksheets",
+    "visual_direction_checklist": "checklists",
+    "action_plan": "schedules",
+}
+
+
 @dataclass(frozen=True)
 class CompatibilityRequest:
     product_family_id: str
@@ -17,6 +42,7 @@ class CompatibilityRequest:
     design_profile_id: str
     available_asset_ids: Tuple[str, ...] = ()
     available_reference_patterns: Tuple[str, ...] = ()
+    compatible_template_families: Tuple[str, ...] = ()
     autonomous: bool = False
 
     def __post_init__(self) -> None:
@@ -35,6 +61,7 @@ class CompatibilityRequest:
             ("required_format_ids", False),
             ("available_asset_ids", True),
             ("available_reference_patterns", True),
+            ("compatible_template_families", True),
         ):
             object.__setattr__(
                 self,
@@ -73,6 +100,23 @@ def evaluate_compatibility(
         reasons,
         matched,
     )
+    template_family = _TEMPLATE_FAMILY_BY_PAGE_ROLE.get(manifest.page_role)
+    if not request.compatible_template_families:
+        matched.append("template_family")
+    elif template_family is None:
+        reasons.append(
+            "Template page role '{}' has no registered template family.".format(
+                manifest.page_role
+            )
+        )
+    elif template_family not in request.compatible_template_families:
+        reasons.append(
+            "Design profile does not permit template family '{}'.".format(
+                template_family
+            )
+        )
+    else:
+        matched.append("template_family")
     _match_value(
         request.niche_id,
         manifest.supported_niches,

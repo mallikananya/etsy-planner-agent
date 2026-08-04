@@ -105,10 +105,16 @@
     "region": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["region_id", "semantic_role", "bounds"],
+      "required": ["region_id", "semantic_role", "bounds", "content_fields"],
       "properties": {
         "region_id": {"$ref": "#/$defs/identifier"},
         "semantic_role": {"$ref": "#/$defs/identifier"},
+        "content_fields": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
         "bounds": {
           "type": "array",
           "minItems": 4,
@@ -124,6 +130,7 @@
         "page_id",
         "page_role",
         "title",
+        "content",
         "template_id",
         "composition_variant",
         "semantic_fingerprint",
@@ -132,12 +139,17 @@
         "score_components",
         "density_range",
         "navigation_required",
-        "regions"
+        "qa_policy_id",
+        "known_failure_conditions",
+        "required_asset_ids",
+        "regions",
+        "adaptations"
       ],
       "properties": {
         "page_id": {"$ref": "#/$defs/identifier"},
         "page_role": {"$ref": "#/$defs/identifier"},
         "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "content": {"type": "object", "minProperties": 1, "maxProperties": 100},
         "template_id": {"$ref": "#/$defs/identifier"},
         "composition_variant": {"$ref": "#/$defs/identifier"},
         "semantic_fingerprint": {"$ref": "#/$defs/sha256"},
@@ -165,11 +177,88 @@
           "items": {"type": "number", "minimum": 0, "maximum": 1}
         },
         "navigation_required": {"type": "boolean"},
+        "qa_policy_id": {"$ref": "#/$defs/identifier"},
+        "known_failure_conditions": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "required_asset_ids": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
         "regions": {
           "type": "array",
           "minItems": 1,
           "maxItems": 32,
           "items": {"$ref": "#/$defs/region"}
+        },
+        "adaptations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/adaptation"}
+        }
+      }
+    },
+    "adaptation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "semantic_fingerprint",
+        "dimensions",
+        "margins",
+        "grid_scale",
+        "writing_area_scale",
+        "text_scale",
+        "header_footer_treatment",
+        "tab_placement",
+        "navigation_visible",
+        "print_safe_colors",
+        "annotation_spacing",
+        "decorations"
+      ],
+      "properties": {
+        "adapter_id": {"$ref": "#/$defs/identifier"},
+        "semantic_fingerprint": {"$ref": "#/$defs/sha256"},
+        "dimensions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height", "unit"],
+          "properties": {
+            "width": {"type": "number", "exclusiveMinimum": 0},
+            "height": {"type": "number", "exclusiveMinimum": 0},
+            "unit": {"enum": ["pt", "px"]}
+          }
+        },
+        "margins": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["top", "right", "bottom", "left"],
+          "properties": {
+            "top": {"type": "number", "minimum": 0},
+            "right": {"type": "number", "minimum": 0},
+            "bottom": {"type": "number", "minimum": 0},
+            "left": {"type": "number", "minimum": 0}
+          }
+        },
+        "grid_scale": {"type": "number", "exclusiveMinimum": 0},
+        "writing_area_scale": {"type": "number", "exclusiveMinimum": 0},
+        "text_scale": {"type": "number", "exclusiveMinimum": 0},
+        "header_footer_treatment": {"$ref": "#/$defs/identifier"},
+        "tab_placement": {"$ref": "#/$defs/identifier"},
+        "navigation_visible": {"type": "boolean"},
+        "print_safe_colors": {"type": "boolean"},
+        "annotation_spacing": {"type": "number", "exclusiveMinimum": 0},
+        "decorations": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
         }
       }
     },
@@ -181,7 +270,9 @@
         "content_sha256",
         "license_evidence_sha256",
         "relative_path",
-        "usage_scope"
+        "usage_scope",
+        "attribution_required",
+        "attribution_text"
       ],
       "properties": {
         "asset_id": {"$ref": "#/$defs/identifier"},
@@ -193,7 +284,9 @@
           "maxLength": 500,
           "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
         },
-        "usage_scope": {"const": "product_embedded"}
+        "usage_scope": {"const": "product_embedded"},
+        "attribution_required": {"type": "boolean"},
+        "attribution_text": {"type": "string", "maxLength": 2000}
       }
     }
   }
