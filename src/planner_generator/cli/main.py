@@ -13,6 +13,8 @@ from planner_generator.assets.registry import (
     load_asset_registry,
     validate_asset_registry,
 )
+from planner_generator.campaign.loader import load_verified_product_manifest
+from planner_generator.campaign.pipeline import build_listing_package
 from planner_generator.content_profiles.registry import load_content_profile_registry
 from planner_generator.content_profiles.resolution import resolve_content_profile
 from planner_generator.creative_system.design_profiles import load_design_profile_registry
@@ -53,7 +55,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="planner-generator",
-        description="Validate canonical truth and build Phase 2/3 intelligence and design samples.",
+        description="Validate canonical truth and build bounded intelligence, design, and marketing fixtures.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -120,6 +122,23 @@ def build_parser() -> argparse.ArgumentParser:
     sample_render.add_argument("--output", required=True)
     sample_render.add_argument("--run-id", default="phase3-sample")
     _add_design_platform_arguments(sample_render)
+
+    marketing_validate = subparsers.add_parser(
+        "validate-marketing-input",
+        help="Validate an exact PASS-bound Phase 5 verified-product manifest.",
+    )
+    marketing_validate.add_argument("--manifest", required=True)
+
+    marketing_build = subparsers.add_parser(
+        "build-listing-package",
+        help="Build a local verified listing package without publishing or generating a customer product.",
+    )
+    marketing_build.add_argument("--manifest", required=True)
+    marketing_build.add_argument("--output", required=True)
+    marketing_build.add_argument("--run-id", default="phase5-smoke")
+    marketing_build.add_argument("--asset-registry")
+    marketing_build.add_argument("--asset-root")
+    marketing_build.add_argument("--retry-budget", type=int, default=2)
     return parser
 
 
@@ -147,6 +166,34 @@ def main(argv: list[str] | None = None) -> None:
                 counts[0], counts[1], counts[2], counts[3], counts[4]
             )
         )
+        return
+
+    if args.command == "validate-marketing-input":
+        manifest = load_verified_product_manifest(Path(args.manifest))
+        print(
+            "Marketing input valid: {} revision {} with {} exact page artifact(s) and {} verified claim(s).".format(
+                manifest.product_id,
+                manifest.revision,
+                len(manifest.pages),
+                len(manifest.claims),
+            )
+        )
+        return
+
+    if args.command == "build-listing-package":
+        result = build_listing_package(
+            manifest_path=Path(args.manifest),
+            output_root=Path(args.output),
+            run_id=args.run_id,
+            asset_registry_path=Path(args.asset_registry) if args.asset_registry else None,
+            asset_root=Path(args.asset_root) if args.asset_root else None,
+            retry_budget=args.retry_budget,
+        )
+        print("Verified Phase 5 listing package built locally; no product or Etsy draft was generated.")
+        print("Listing package manifest: {}".format(result.package_manifest_path))
+        print("Mockup contact sheet: {}".format(result.mockup_contact_sheet_path))
+        print("Carousel contact sheet: {}".format(result.carousel_contact_sheet_path))
+        print("Showroom: {}".format(result.showroom_path))
         return
 
     if args.command == "build-reference-intelligence":

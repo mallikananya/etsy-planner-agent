@@ -1,8 +1,8 @@
 # Etsy Planner Agent
 
-This repository has completed the **Product-Family and Creative-Template Platform** implementation phase. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, and Phase 3 deterministic family, niche, design-profile, template, format-adapter, and candidate-selection contracts.
+This repository now includes the **Marketing Studio and Automated Visual QA foundation**. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, Phase 3 deterministic design resolution, and a Phase 5 fixture-safe listing-package pipeline.
 
-Phase 3 still does **not** generate a full commercial product, listing campaign, customer bundle, or Etsy draft. It resolves a complete design plan and renders only bounded representative SVG samples. Earlier commercial commands remain disabled until the template platform is accepted for downstream generation.
+Phase 4's verified customer-product compiler is not present yet. Phase 5 therefore consumes a strict, explicit `verified_product_fixture` contract for smoke verification. It does **not** generate a customer product, customer ZIP, Etsy payload, draft, or live listing. The same consumer contract can accept a production `verified_product` only when Phase 4 supplies exact PASS-bound artifacts.
 
 ## Setup
 
@@ -87,6 +87,21 @@ planner-generator render-design-samples \
 
 The sample run writes a hash-bound resolved plan, explainable selection report, seven SVG samples (including distinct A4, tablet, and low-ink adaptations), their exact-byte manifest, and a minimal SVG contact sheet under the product/revision/run path. Template failure conditions and bounded-density checks can reject a candidate and trigger deterministic fallback. It writes no PDFs, ZIPs, campaign images, listing copy, marketplace payloads, or Etsy drafts.
 
+Validate the lightweight Phase 5 input and build a local listing package:
+
+```bash
+planner-generator validate-marketing-input \
+  --manifest tests/fixtures/marketing_studio/verified-product-manifest.json
+
+output_dir="$(mktemp -d)"
+planner-generator build-listing-package \
+  --manifest tests/fixtures/marketing_studio/verified-product-manifest.json \
+  --output "$output_dir" \
+  --run-id phase5-smoke
+```
+
+The build creates demonstrations, traceable mockups, an ordered carousel, exactly 13 tags, listing copy, pricing/category recommendations, claim/copy/visual/license/Etsy QA reports, contact sheets, gallery and mobile simulations, and a local showroom. Every slide claim is bound to the exact canonical page shown in its proof. The final listing-package manifest is written last and only after a deterministic PASS. No network or publication code is reachable from this entrypoint.
+
 ## Canonical architecture
 
 - `product_specification/` owns accepted identity, inventory, formats, capabilities, and revision.
@@ -101,6 +116,12 @@ The sample run writes a hash-bound resolved plan, explainable selection report, 
 - `templates/` owns declarative page compositions, compatibility, maturity, and versioned integer-basis-point ranking.
 - `format_adapters/` owns semantic-preserving Letter, A4, tablet 4:3, and low-ink adaptations.
 - `product_design/` is the sole cross-domain Phase 3 resolver, fallback selector, report writer, and bounded sample-rendering surface.
+- `demonstrations/` adds sample-content overlays only to sections already present in an exact verified page.
+- `mockups/` composes local deterministic scenes from exact verified pages or declared demonstrations.
+- `campaign/` is the sole public Phase 5 entrypoint and owns verified input loading, storyboards, carousel rendering, reports, and package publication.
+- `copy/` derives identity-preserving copy, 13 tags, compatibility text, and policy-based pricing only from verified product truth.
+- `visual_quality/` evaluates claim/proof provenance, message bounds, thumbnail safety, text-ledger agreement, and composition duplication.
+- `revision/` owns bounded deterministic retry, escalation, and block behavior.
 - `workflow/` resolves one product context used by rendering and artifact publication.
 
 Reference media is evidence only and can never be promoted to a product asset. External assets require verified source and license evidence, zero paid cost, compatible commercial/redistribution rights, technical approval, and an explicit usage scope. AI and code-generated assets use hash-bound provenance and may only supply visual layers; required text remains deterministic. AI output without captured provider-license evidence is rejected, and AI output with that evidence still requires originality and protected-brand review.

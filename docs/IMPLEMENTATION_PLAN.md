@@ -59,23 +59,38 @@ Status: implemented and verified on `codex/product-family-template-platform`.
 
 Phase 3 verification uses `validate-design-platform` and `render-design-samples` with `phase3_academic_sample.json`. It produces no full product.
 
-## Phase 4: Commercial packaging and campaigns
+## Phase 4: Verified customer-product compilation
 
-Planned only after the template platform is accepted:
+Status: not implemented in this branch.
 
-- package customer deliverables from canonical assets;
-- generate listing visuals exclusively from canonical rasters;
-- allow SEO and market systems to describe, never redefine, accepted identity;
-- require claim evidence and human approval before marketplace actions.
+- compile complete customer products from accepted Phase 3 design plans;
+- package canonical customer deliverables and exact page rasters;
+- emit a PASS-bound production `VerifiedProductManifest` using the Phase 5 consumer schema;
+- retain product/revision/run, template, format, page, claim, artifact, and license bindings.
 
-## Phase 5: Etsy integration
+## Phase 5: Marketing Studio and automated visual QA
 
-Planned only after packaging and campaign review:
+Status: fixture-safe implementation complete; production verification awaits Phase 4 artifacts.
 
-- prepare draft payloads from approved manifests;
-- validate prices, files, images, claims, and credentials;
-- require an explicit approval gate for network writes;
-- keep final listing publication manual.
+- added immutable verified-product, page, claim, buyer, demonstration, mockup, slide, listing, QA, and revision contracts;
+- added exact-byte, symlink-confined input loading and safe local SVG validation;
+- added section-safe demonstration rendering and canonical-page mockup composition;
+- added relevant deterministic campaign planning with exact claim-to-visible-proof binding;
+- added identity-preserving copy, exactly 13 tags, compatibility language, category/attributes, and policy-based pricing;
+- added hard license approval for optional `marketing_only` assets with attribution propagation;
+- added deterministic visual/copy/claim/Etsy QA and bounded PASS/REVISE/ESCALATE/BLOCK revision behavior;
+- added carousel, mockup/contact sheets, gallery/mobile simulations, and a consolidated local showroom;
+- added a final-manifest-last rule so render or QA failures cannot produce a verified package;
+- kept all product generation, customer ZIPs, Etsy payloads, drafts, and live publication out of scope.
+
+## Phase 6: Etsy integration and publication
+
+Planned only after Phase 4 production artifacts and Phase 5 review are accepted:
+
+- prepare draft payloads from approved listing-package manifests;
+- validate live taxonomy, prices, files, images, claims, and credentials;
+- require an explicit approval gate for every network write;
+- keep final listing publication manual unless a later policy explicitly changes it.
 
 ## Engineering rules
 

@@ -1,6 +1,6 @@
 # Canonical Foundation and Intelligence Workflow
 
-Foundation, intelligence, and bounded design-sample workflows are public through Phase 3. Legacy commercial generation, campaign preview, bundle export, and Etsy draft commands remain intentionally disabled.
+Foundation, intelligence, bounded design-sample, and fixture-safe marketing workflows are public. Legacy commercial generation, surrogate preview, bundle export, and Etsy publication commands remain intentionally disabled.
 
 ## 1. Validate the product specification
 
@@ -128,3 +128,45 @@ The legacy `planner_specs`, `theme_engine`, `brand_system`, stacked page layout,
 ## Prohibited Phase 3 outputs
 
 Do not create a customer bundle, ZIP package, listing campaign, marketplace payload, Etsy draft, or full commercial planner during this phase.
+
+## Phase 5 marketing input
+
+Phase 5 begins only at a closed `VerifiedProductManifest` boundary:
+
+```bash
+planner-generator validate-marketing-input \
+  --manifest tests/fixtures/marketing_studio/verified-product-manifest.json
+```
+
+Validation reads every page from the manifest directory with symlink confinement and a byte limit, verifies the exact SHA-256, rejects unsafe SVG elements or external resources, checks the visible-text ledger, and verifies every claim against product revision, specification hash, capability, artifact hash, and page number. A non-PASS upstream decision stops here.
+
+The checked-in input is deliberately `verified_product_fixture`, not a commercial product. Phase 4 must eventually produce the same contract with actual customer artifacts before a production listing package can be claimed.
+
+## Build and inspect the local listing package
+
+```bash
+planner-generator build-listing-package \
+  --manifest tests/fixtures/marketing_studio/verified-product-manifest.json \
+  --output <temporary-directory> \
+  --run-id phase5-smoke
+```
+
+```text
+verified manifest + exact page bytes + claim ledger
+  -> section-safe filled demonstrations
+  -> canonical-page mockups
+  -> product-specific SlideBrief sequence
+  -> identity-preserving listing copy and exactly 13 tags
+  -> claim, copy, visual, asset-license, and Etsy QA
+  -> bounded presentation revision
+  -> carousel and local review surfaces
+  -> listing-package manifest written last after PASS
+```
+
+Inspect `marketing/review/mockup-contact-sheet.svg`, `carousel-contact-sheet.svg`, `etsy-gallery-simulation.svg`, `mobile-thumbnail-simulation.svg`, and `showroom.html`. The five machine-readable reports live under `marketing/reports/`. Confirm `publication_performed` is `false` in the final manifest.
+
+When `marketing_asset_ids` are declared, both `--asset-registry` and `--asset-root` are required. Each exact file must be approved for `marketing_only`; attribution notices flow into the asset-license report. Reference media and product-only assets are never accepted as campaign decoration.
+
+## Prohibited Phase 5 outputs
+
+Do not create a customer PDF, customer ZIP, Etsy request payload, draft, or live listing. Phase 5 prepares a local package for review only.

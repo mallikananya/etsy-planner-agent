@@ -52,6 +52,24 @@ Each resolved plan binds the exact product specification and identity hashes, re
 
 Phase 3 outputs are deliberately lightweight: representative SVG samples, an exact-byte sample manifest, a contact sheet, the resolved design plan, and the selection report. No full commercial bundle is produced.
 
+## Phase 5: Marketing Studio and Automated Visual QA
+
+Phase 5 is implemented as a strict downstream consumer of a `VerifiedProductManifest`. Because the Phase 4 verified customer-product compiler is not yet in this repository, the checked-in smoke manifest is explicitly marked `verified_product_fixture`. It contains two lightweight SVG pages and cannot be mistaken for a commercial customer product.
+
+The marketing pipeline:
+
+- rejects any upstream decision other than `PASS`;
+- verifies every source file, SHA-256, relative path, SVG resource, claim, capability, revision, and page binding before rendering;
+- creates demonstrations only by overlaying sample content onto declared page sections;
+- composes mockups only from exact verified pages or declared demonstrations;
+- requires each slide's visible mockup to contain the exact artifact referenced by its claim evidence;
+- preserves the canonical product name while generating natural copy, exactly 13 unique tags, compatibility language, and a local policy-based price recommendation;
+- admits external campaign assets only through exact-byte `marketing_only` license approval and propagates attribution;
+- runs deterministic provenance, claim, message, thumbnail, text-ledger, composition, copy, and Etsy checks;
+- retries presentation-local failures within a fixed budget, blocks unsafe evidence/license failures, and escalates persistent uncertainty;
+- writes the final listing-package manifest only after the selected attempt passes;
+- performs no Etsy API call, payload creation, draft creation, or publication.
+
 ## Required behavior
 
 1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
@@ -69,6 +87,10 @@ Phase 3 outputs are deliberately lightweight: representative SVG samples, an exa
 13. Format adapters preserve the same semantic-page fingerprint; low-ink removes decoration only.
 14. Reference-pattern IDs must resolve through a structured index bound to the exact corpus digest.
 15. Candidate selection and fallback are deterministic and fully reported.
+16. Phase 5 mockups and slides must retain the exact canonical page hash through every derivation.
+17. Visible proof must be the artifact named by the selected claim evidence, not merely another valid page.
+18. Final listing copy cannot change product identity or include internal development language.
+19. The final marketing manifest is never published after render failure, `BLOCK`, or `ESCALATE`.
 
 ## Current boundaries
 
@@ -87,14 +109,16 @@ In scope:
 - declarative page-template manifests, compatibility, maturity, deterministic ranking, and visual-QA fallback;
 - exact Phase 2 asset authorization and reference-pattern binding before candidate construction;
 - lightweight representative sample rendering and machine-validated selection reports.
+- fixture-safe demonstrations, mockups, campaign planning, listing copy, visual QA, bounded revision, and local showroom generation;
+- versioned verified-product, slide-brief, visual-report, and listing-package schemas.
 
 Out of scope:
 
 - a full commercial product or customer bundle;
 - surrogate or campaign preview generation;
-- customer ZIPs and listing campaigns;
+- Phase 4 customer ZIPs and full commercial products;
 - SEO-driven product mutation;
-- Etsy draft creation, upload, or publication;
+- Etsy payload creation, draft creation, upload, or publication;
 - a web application or SaaS platform.
 
 ## Later product direction
