@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.example/schemas/asset-candidate-1.0.json",
+  "title": "Atelier Aurelia Asset Candidate",
+  "description": "A closed pre-render asset license record, distinct from artifact manifests.",
+  "$ref": "#/$defs/assetRecord",
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"},
+    "scope": {
+      "enum": [
+        "customer_file_redistributed",
+        "product_embedded",
+        "marketing_only",
+        "source_only"
+      ]
+    },
+    "licenseEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_url",
+        "evidence_sha256",
+        "retrieved_on",
+        "source_verified",
+        "commercial_use",
+        "modification_allowed",
+        "redistribution_allowed",
+        "attribution_required",
+        "attribution_text",
+        "attribution_can_be_satisfied",
+        "etsy_compatible"
+      ],
+      "properties": {
+        "evidence_url": {"type": "string"},
+        "evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "retrieved_on": {"type": "string", "format": "date"},
+        "source_verified": {"type": "boolean"},
+        "commercial_use": {"type": ["boolean", "null"]},
+        "modification_allowed": {"type": ["boolean", "null"]},
+        "redistribution_allowed": {"type": ["boolean", "null"]},
+        "attribution_required": {"type": "boolean"},
+        "attribution_text": {"type": "string"},
+        "attribution_can_be_satisfied": {"type": "boolean"},
+        "etsy_compatible": {"type": ["boolean", "null"]}
+      }
+    },
+    "aiProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "model",
+        "prompt_sha256",
+        "generated_on",
+        "output_sha256",
+        "allowed_usage",
+        "originality_reviewed",
+        "protected_branding_reviewed"
+      ],
+      "properties": {
+        "provider": {"type": "string", "minLength": 1},
+        "model": {"type": "string", "minLength": 1},
+        "prompt_sha256": {"$ref": "#/$defs/sha256"},
+        "generated_on": {"type": "string", "format": "date"},
+        "output_sha256": {"$ref": "#/$defs/sha256"},
+        "allowed_usage": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/scope"}
+        },
+        "originality_reviewed": {"type": "boolean"},
+        "protected_branding_reviewed": {"type": "boolean"}
+      }
+    },
+    "codeProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator_id", "generator_version", "generated_on", "output_sha256"],
+      "properties": {
+        "generator_id": {"$ref": "#/$defs/identifier"},
+        "generator_version": {"type": "string", "minLength": 1},
+        "generated_on": {"type": "string", "format": "date"},
+        "output_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "assetRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "asset_id",
+        "source_type",
+        "source_url",
+        "creator",
+        "license_id",
+        "license_evidence",
+        "retrieved_on",
+        "content_sha256",
+        "media_type",
+        "size_bytes",
+        "relative_path",
+        "permitted_scopes",
+        "products_using",
+        "visual_purpose",
+        "cost_cents",
+        "contains_protected_branding",
+        "copied_reference_content",
+        "technical_quality_passed",
+        "decision",
+        "decision_reasons",
+        "ai_provenance",
+        "code_provenance"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "asset_id": {"$ref": "#/$defs/identifier"},
+        "source_type": {
+          "enum": [
+            "code_generated",
+            "ai_generated",
+            "public_domain",
+            "open_source",
+            "free_commercial_use",
+            "user_provided",
+            "reference_media"
+          ]
+        },
+        "source_url": {"type": "string"},
+        "creator": {"type": "string"},
+        "license_id": {"type": "string"},
+        "license_evidence": {
+          "oneOf": [{"$ref": "#/$defs/licenseEvidence"}, {"type": "null"}]
+        },
+        "retrieved_on": {"type": "string", "format": "date"},
+        "content_sha256": {"$ref": "#/$defs/sha256"},
+        "media_type": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$"
+        },
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "not": {"pattern": "(?:^/|(?:^|/)\\.\\.(?:/|$)|\\\\)"}
+        },
+        "permitted_scopes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/scope"}
+        },
+        "products_using": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "visual_purpose": {
+          "enum": [
+            "cover_motif",
+            "illustration",
+            "icon",
+            "sticker",
+            "texture",
+            "ornament",
+            "lifestyle_background",
+            "required_text"
+          ]
+        },
+        "cost_cents": {"type": "integer", "minimum": 0},
+        "contains_protected_branding": {"type": "boolean"},
+        "copied_reference_content": {"type": "boolean"},
+        "technical_quality_passed": {"type": ["boolean", "null"]},
+        "decision": {"enum": ["APPROVED", "REJECTED", "QUARANTINED", "NEEDS_REVIEW"]},
+        "decision_reasons": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "ai_provenance": {
+          "oneOf": [{"$ref": "#/$defs/aiProvenance"}, {"type": "null"}]
+        },
+        "code_provenance": {
+          "oneOf": [{"$ref": "#/$defs/codeProvenance"}, {"type": "null"}]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "manifest_kind": "verified_product_fixture",
+  "verification_decision": "PASS",
+  "product_id": "academic-focus-orchestration",
+  "product_name": "Academic Focus Planner",
+  "brand_name": "Atelier Aurelia",
+  "revision": "r1",
+  "run_id": "phase6-academic-input",
+  "spec_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "artifact_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "quality_report_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "capabilities": ["two_page_fixture", "multi_format", "internal_navigation"],
+  "formats": ["us_letter_print.v1", "tablet_4_3.v1"],
+  "pages": [
+    {
+      "artifact_id": "page-academic-weekly",
+      "page_id": "academic-weekly",
+      "page_number": 1,
+      "page_role": "weekly_schedule",
+      "template_id": "weekly_academic_schedule.v1",
+      "format_id": "us_letter_print.v1",
+      "media_type": "image/svg+xml",
+      "relative_path": "page-01-weekly.svg",
+      "sha256": "f5265a932b6f8b12708922db2efd5bebfd501128955276ce17072b871537c7dd",
+      "width": 800,
+      "height": 1000,
+      "section_ids": ["schedule", "priorities", "notes"],
+      "visible_text": ["Academic Focus Planner", "Weekly Schedule", "Schedule", "Priorities", "Notes"]
+    },
+    {
+      "artifact_id": "page-academic-assignments",
+      "page_id": "academic-assignments",
+      "page_number": 2,
+      "page_role": "assignment_tracker",
+      "template_id": "assignment_tracker_editorial.v1",
+      "format_id": "tablet_4_3.v1",
+      "media_type": "image/svg+xml",
+      "relative_path": "page-02-assignments.svg",
+      "sha256": "0f094ccd949c18df7de987869b202adf6e5ca4059bcaed29e244c46f17ff03bc",
+      "width": 800,
+      "height": 1000,
+      "section_ids": ["assignments"],
+      "visible_text": ["Academic Focus Planner", "Assignment Tracker", "Assignments"]
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim-two-pages",
+      "text": "Includes two planner pages",
+      "supported_capability": "two_page_fixture",
+      "evidence": {
+        "schema_version": "1.0",
+        "claim_id": "claim-two-pages",
+        "supported_capability": "two_page_fixture",
+        "product_revision": "r1",
+        "spec_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "artifact_id": "page-academic-weekly",
+        "artifact_sha256": "f5265a932b6f8b12708922db2efd5bebfd501128955276ce17072b871537c7dd",
+        "evidence_kind": "page_inventory",
+        "page_numbers": [1, 2]
+      }
+    },
+    {
+      "claim_id": "claim-multiformat",
+      "text": "Includes print and tablet formats",
+      "supported_capability": "multi_format",
+      "evidence": {
+        "schema_version": "1.0",
+        "claim_id": "claim-multiformat",
+        "supported_capability": "multi_format",
+        "product_revision": "r1",
+        "spec_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "artifact_id": "page-academic-assignments",
+        "artifact_sha256": "0f094ccd949c18df7de987869b202adf6e5ca4059bcaed29e244c46f17ff03bc",
+        "evidence_kind": "format_manifest",
+        "page_numbers": [2]
+      }
+    },
+    {
+      "claim_id": "claim-navigation",
+      "text": "Includes linked tablet navigation",
+      "supported_capability": "internal_navigation",
+      "evidence": {
+        "schema_version": "1.0",
+        "claim_id": "claim-navigation",
+        "supported_capability": "internal_navigation",
+        "product_revision": "r1",
+        "spec_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "artifact_id": "page-academic-assignments",
+        "artifact_sha256": "0f094ccd949c18df7de987869b202adf6e5ca4059bcaed29e244c46f17ff03bc",
+        "evidence_kind": "pdf_link_annotation",
+        "page_numbers": [2]
+      }
+    }
+  ],
+  "marketing_asset_ids": [],
+  "buyer": {
+    "audience": "students balancing classes and deadlines",
+    "primary_outcome": "see weekly work and assignments clearly",
+    "niche_terms": ["student planner", "assignment tracker", "weekly schedule"]
+  },
+  "demonstrations": [
+    {
+      "demonstration_id": "academic-filled-example",
+      "source_page_id": "academic-weekly",
+      "sample_content": {
+        "schedule": ["09:00 Biology", "13:00 Study block"],
+        "priorities": ["Submit essay"]
+      }
+    }
+  ]
+}

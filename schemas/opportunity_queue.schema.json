@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/opportunity_queue.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "candidates"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/candidate"}
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "identifiers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+    "basisPoints": {"type": "integer", "minimum": 0, "maximum": 10000},
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "candidate_id", "product_id", "collection_id", "niche", "target_buyer",
+        "product_family", "functional_job", "emotional_promise", "market_evidence",
+        "reference_pattern_ids", "production_template_ids", "supported_format_ids", "asset_ids",
+        "expected_complexity", "commercial_confidence_basis_points",
+        "similarity_to_existing_basis_points", "estimated_generation_cost_micros",
+        "dimension_scores", "verified_manifest_path", "asset_ready", "references_consistent",
+        "functionality_supported", "legal_uncertainty"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "candidate_id": {"$ref": "#/$defs/identifier"},
+        "product_id": {"$ref": "#/$defs/identifier"},
+        "collection_id": {"$ref": "#/$defs/identifier"},
+        "niche": {"$ref": "#/$defs/identifier"},
+        "target_buyer": {"type": "string", "minLength": 1, "maxLength": 500},
+        "product_family": {"$ref": "#/$defs/identifier"},
+        "functional_job": {"type": "string", "minLength": 1, "maxLength": 500},
+        "emotional_promise": {"type": "string", "minLength": 1, "maxLength": 500},
+        "market_evidence": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 500}},
+        "reference_pattern_ids": {"$ref": "#/$defs/identifiers"},
+        "production_template_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "supported_format_ids": {"$ref": "#/$defs/identifiers"},
+        "asset_ids": {"$ref": "#/$defs/identifiers"},
+        "expected_complexity": {"type": "integer", "minimum": 1, "maximum": 5},
+        "commercial_confidence_basis_points": {"$ref": "#/$defs/basisPoints"},
+        "similarity_to_existing_basis_points": {"$ref": "#/$defs/basisPoints"},
+        "estimated_generation_cost_micros": {"type": "integer", "minimum": 0},
+        "dimension_scores": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "buyer_specificity", "market_relevance", "product_usefulness", "template_readiness",
+            "format_support", "asset_readiness", "reference_support", "collection_fit",
+            "differentiation", "commercial_potential", "generation_risk"
+          ],
+          "properties": {
+            "buyer_specificity": {"$ref": "#/$defs/basisPoints"},
+            "market_relevance": {"$ref": "#/$defs/basisPoints"},
+            "product_usefulness": {"$ref": "#/$defs/basisPoints"},
+            "template_readiness": {"$ref": "#/$defs/basisPoints"},
+            "format_support": {"$ref": "#/$defs/basisPoints"},
+            "asset_readiness": {"$ref": "#/$defs/basisPoints"},
+            "reference_support": {"$ref": "#/$defs/basisPoints"},
+            "collection_fit": {"$ref": "#/$defs/basisPoints"},
+            "differentiation": {"$ref": "#/$defs/basisPoints"},
+            "commercial_potential": {"$ref": "#/$defs/basisPoints"},
+            "generation_risk": {"$ref": "#/$defs/basisPoints"}
+          }
+        },
+        "verified_manifest_path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "asset_ready": {"type": "boolean"},
+        "references_consistent": {"type": "boolean"},
+        "functionality_supported": {"type": "boolean"},
+        "legal_uncertainty": {"type": "boolean"}
+      }
+    }
+  }
+}

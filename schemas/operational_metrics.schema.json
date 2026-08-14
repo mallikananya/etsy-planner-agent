@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/operational_metrics.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "jobs_evaluated", "jobs_selected", "jobs_in_progress", "jobs_completed",
+    "jobs_automatically_revised", "jobs_escalated", "jobs_blocked", "jobs_quarantined",
+    "opportunities_rejected", "average_attempts_millis", "average_processing_time_millis",
+    "estimated_generation_cost_micros", "template_selection_frequency",
+    "failure_rate_by_template_basis_points", "qa_scores_by_product_family_basis_points",
+    "asset_reuse", "state_counts"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "jobs_evaluated": {"$ref": "#/$defs/count"},
+    "jobs_selected": {"$ref": "#/$defs/count"},
+    "jobs_in_progress": {"$ref": "#/$defs/count"},
+    "jobs_completed": {"$ref": "#/$defs/count"},
+    "jobs_automatically_revised": {"$ref": "#/$defs/count"},
+    "jobs_escalated": {"$ref": "#/$defs/count"},
+    "jobs_blocked": {"$ref": "#/$defs/count"},
+    "jobs_quarantined": {"$ref": "#/$defs/count"},
+    "opportunities_rejected": {"$ref": "#/$defs/count"},
+    "average_attempts_millis": {"$ref": "#/$defs/count"},
+    "average_processing_time_millis": {"$ref": "#/$defs/count"},
+    "estimated_generation_cost_micros": {"$ref": "#/$defs/count"},
+    "template_selection_frequency": {"$ref": "#/$defs/countMap"},
+    "failure_rate_by_template_basis_points": {"$ref": "#/$defs/basisPointMap"},
+    "qa_scores_by_product_family_basis_points": {"$ref": "#/$defs/basisPointMap"},
+    "asset_reuse": {"$ref": "#/$defs/countMap"},
+    "state_counts": {"$ref": "#/$defs/countMap"}
+  },
+  "$defs": {
+    "count": {"type": "integer", "minimum": 0},
+    "countMap": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "basisPointMap": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 10000}}
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "template_id": "brand_foundations_synthesis_canvas.v1",
+  "template_type": "page_family",
+  "page_role": "brand_foundations_exercise",
+  "semantic_purpose": "Elicit and synthesize purpose, values, positioning, and differentiation without prescribing claims.",
+  "composition_variant": "foundation_synthesis",
+  "maturity": "production",
+  "supported_product_families": [
+    "guided_workbook"
+  ],
+  "supported_niches": [
+    "small_business_branding"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "brand_purpose",
+    "brand_values",
+    "positioning",
+    "differentiation"
+  ],
+  "optional_content_fields": [
+    "proof_points"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "principle_cards",
+      "semantic_role": "foundation_principle_cards",
+      "required_content_fields": [
+        "brand_purpose",
+        "brand_values"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.06,
+        0.13,
+        0.88,
+        0.34
+      ]
+    },
+    {
+      "region_id": "synthesis_canvas",
+      "semantic_role": "positioning_synthesis_canvas",
+      "required_content_fields": [
+        "positioning",
+        "differentiation"
+      ],
+      "optional_content_fields": [
+        "proof_points"
+      ],
+      "bounds": [
+        0.06,
+        0.52,
+        0.88,
+        0.4
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.48,
+    0.7
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_six_brand_values",
+    "positioning_longer_than_400_characters"
+  ],
+  "qa_policy_id": "brand_foundations_exercise.v1",
+  "validated_reference_patterns": [
+    "guided_progression_visibility"
+  ],
+  "compatible_design_profiles": [
+    "modern_business.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

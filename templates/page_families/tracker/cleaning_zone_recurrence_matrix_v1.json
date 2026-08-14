@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "template_id": "cleaning_zone_recurrence_matrix.v1",
+  "template_type": "page_family",
+  "page_role": "cleaning_tracker",
+  "semantic_purpose": "Coordinate cleaning tasks by home zone and repeat cadence.",
+  "composition_variant": "zone_recurrence_matrix",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "zone_labels",
+    "cleaning_tasks",
+    "completion_dates"
+  ],
+  "optional_content_fields": [
+    "cadence",
+    "supplies"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "zone_matrix",
+      "semantic_role": "cleaning_zone_matrix",
+      "required_content_fields": [
+        "zone_labels",
+        "cleaning_tasks",
+        "completion_dates"
+      ],
+      "optional_content_fields": [
+        "supplies"
+      ],
+      "bounds": [
+        0.05,
+        0.13,
+        0.7,
+        0.79
+      ]
+    },
+    {
+      "region_id": "recurrence_rail",
+      "semantic_role": "cleaning_recurrence_column",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "cadence"
+      ],
+      "bounds": [
+        0.78,
+        0.13,
+        0.17,
+        0.79
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.58,
+    0.8
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_eight_zones",
+    "more_than_thirty_cleaning_tasks"
+  ],
+  "qa_policy_id": "cleaning_tracker.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

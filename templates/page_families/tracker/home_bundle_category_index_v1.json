@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "template_id": "home_bundle_category_index.v1",
+  "template_type": "page_family",
+  "page_role": "bundle_index",
+  "semantic_purpose": "Map household categories to included trackers, checklists, and logs.",
+  "composition_variant": "category_tile_index",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "category_labels",
+    "included_page_labels",
+    "page_targets"
+  ],
+  "optional_content_fields": [
+    "file_legend"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "category_tiles",
+      "semantic_role": "category_navigation_tiles",
+      "required_content_fields": [
+        "category_labels",
+        "included_page_labels",
+        "page_targets"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.06,
+        0.14,
+        0.88,
+        0.7
+      ]
+    },
+    {
+      "region_id": "file_legend",
+      "semantic_role": "bundle_file_legend",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "file_legend"
+      ],
+      "bounds": [
+        0.06,
+        0.87,
+        0.88,
+        0.07
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.44,
+    0.68
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "page_targets"
+  ],
+  "known_failure_conditions": [
+    "more_than_twelve_included_pages",
+    "category_label_longer_than_26_characters"
+  ],
+  "qa_policy_id": "bundle_index.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "navigation_demonstration",
+    "page_cascade",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

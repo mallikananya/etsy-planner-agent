@@ -1,0 +1,29 @@
+{
+  "attempts": [
+    {
+      "artifact_refs": [
+        "cover-page-01-cover-us_letter_print.v1.svg:9f4231da13a53ceea268ef2c846a774ebe4d120e83e7ef7569e9cdaa92850209",
+        "defining_interior-page-02-index-us_letter_print.v1.svg:39be2e973c9677a1a3add2d71f59cb6f535ba3eea89d9b65e912fee0cc912bdb",
+        "dense-page-07-assignment-tracker-us_letter_print.v1.svg:f07ccdfa89fc7be0194ed5d81dca120859eaf6a499ddf5396c614c7950e4b916",
+        "low_ink-page-02-index-low_ink.v1.svg:0548fc779e648c9a9cbe287913751782b299b8bc9ab894c23840668e770624d0",
+        "print_adaptation-page-02-index-a4_print.v1.svg:f7c00eb4df1b0ce68919c0bc2538223b6c7be13a237282fd8b91be3a5c42668d",
+        "sample-manifest.json:5c00799210d3e723c5f643ea081bf0d8d5920d1021bdc1abca0fc2719957aacf",
+        "simple-page-02-index-us_letter_print.v1.svg:f9a71cb021a933c12032e76fc3a13e795ac669346a139b4bf27d027d13724dd4",
+        "tablet_navigation-page-02-index-tablet_4_3.v1.svg:42df00b1e4a52954eae50a99c301f49cbbcdd918edea7b8178e8ff0074bb352a"
+      ],
+      "candidate_id": "candidate-19bb7e6e46e5c91f",
+      "decision": "PASS",
+      "reasons": []
+    }
+  ],
+  "identity_sha256": "885d35480e707594a12eb33e73d439f470acab47ba6cb869d4441afa8771aa4b",
+  "rejected_facts": [
+    "Page 'page-01-cover' rejected template 'business_workbook_outcome_cover.v1': Template does not support design profile 'academic_editorial.v1'. | Template does not support niche 'student_planning'. | Template does not support product family 'dated_navigable_planner'. | Template lacks available reference pattern(s): guided_progression_visibility.",
+    "Page 'page-01-cover' rejected template 'home_system_badge_cover.v1': Template does not support design profile 'academic_editorial.v1'. | Template does not support niche 'student_planning'. | Template does not support product family 'dated_navigable_planner'. | Template lacks available reference pattern(s): quick_scan_status_visibility.",
+    "Page 'page-04-weekly-schedule' rejected template 'weekly_horizontal_overview.experimental.v1': Autonomous selection requires production template maturity."
+  ],
+  "schema_version": "1.0",
+  "selected_candidate_id": "candidate-19bb7e6e46e5c91f",
+  "selected_plan_sha256": "f5986b49d28deb8d4539c8153d170ebf68db34a51128ee8b74ec8269d25e34db",
+  "specification_sha256": "69b2f7d0b0e5f4ef7b8c2b1ebe48c5cf87beb193219ea64324d8fc804a8c1724"
+}

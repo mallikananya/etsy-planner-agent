@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "template_id": "business_workbook_progress_index.v1",
+  "template_type": "page_family",
+  "page_role": "workbook_index",
+  "semantic_purpose": "Present exercise sequence, intended outcomes, and completion progress.",
+  "composition_variant": "progress_index",
+  "maturity": "production",
+  "supported_product_families": [
+    "guided_workbook"
+  ],
+  "supported_niches": [
+    "small_business_branding"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "stage_labels",
+    "exercise_labels",
+    "exercise_targets"
+  ],
+  "optional_content_fields": [
+    "completion_status"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "stage_map",
+      "semantic_role": "workbook_progression_map",
+      "required_content_fields": [
+        "stage_labels",
+        "exercise_labels",
+        "exercise_targets"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.07,
+        0.16,
+        0.86,
+        0.68
+      ]
+    },
+    {
+      "region_id": "completion_key",
+      "semantic_role": "progress_legend",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "completion_status"
+      ],
+      "bounds": [
+        0.07,
+        0.87,
+        0.86,
+        0.07
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.44,
+    0.66
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "exercise_targets"
+  ],
+  "known_failure_conditions": [
+    "more_than_twelve_exercises",
+    "exercise_label_longer_than_32_characters"
+  ],
+  "qa_policy_id": "workbook_index.v1",
+  "validated_reference_patterns": [
+    "guided_progression_visibility"
+  ],
+  "compatible_design_profiles": [
+    "modern_business.v1"
+  ],
+  "compatible_mockups": [
+    "navigation_demonstration",
+    "page_cascade",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/design-sample-manifest.schema.json",
+  "title": "DesignSampleManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "candidate_id", "plan_sha256", "artifacts", "contact_sheet"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "candidate_id": {"$ref": "#/$defs/identifier"},
+    "plan_sha256": {"$ref": "#/$defs/sha256"},
+    "artifacts": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 7,
+      "items": {"$ref": "#/$defs/artifact"}
+    },
+    "contact_sheet": {"$ref": "#/$defs/file"}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relative_path", "sha256", "size_bytes"],
+      "properties": {
+        "relative_path": {"$ref": "#/$defs/relative_path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 1, "maximum": 10000000}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_role",
+        "page_id",
+        "template_id",
+        "adapter_id",
+        "semantic_fingerprint",
+        "relative_path",
+        "sha256",
+        "size_bytes",
+        "media_type"
+      ],
+      "properties": {
+        "sample_role": {
+          "enum": ["cover", "defining_interior", "dense", "simple", "tablet_navigation", "print_adaptation", "low_ink"]
+        },
+        "page_id": {"$ref": "#/$defs/identifier"},
+        "template_id": {"$ref": "#/$defs/identifier"},
+        "adapter_id": {"$ref": "#/$defs/identifier"},
+        "semantic_fingerprint": {"$ref": "#/$defs/sha256"},
+        "relative_path": {"$ref": "#/$defs/relative_path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 1, "maximum": 10000000},
+        "media_type": {"const": "image/svg+xml"}
+      }
+    }
+  }
+}

@@ -84,7 +84,7 @@ class BundlePageRef:
 
 @dataclass(frozen=True)
 class BundleSpec:
-    """A sellable planner bundle composed from reusable page specs."""
+    """Legacy bundle input retained only for canonical migration."""
 
     id: str
     name: str

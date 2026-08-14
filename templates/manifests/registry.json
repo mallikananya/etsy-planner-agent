@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "manifests": [
+    "page_families/planner/academic_cover_split_hero_v1.json",
+    "page_families/planner/academic_index_navigation_map_v1.json",
+    "page_families/planner/academic_year_term_map_v1.json",
+    "page_families/planner/assignment_status_matrix_v1.json",
+    "page_families/planner/monthly_academic_deadline_calendar_v1.json",
+    "page_families/planner/semester_milestone_lane_v1.json",
+    "page_families/planner/weekly_academic_schedule_v1.json",
+    "page_families/planner/weekly_horizontal_overview_experimental_v1.json",
+    "page_families/planner/weekly_priorities_first_v1.json",
+    "page_families/tracker/cleaning_zone_recurrence_matrix_v1.json",
+    "page_families/tracker/home_bundle_category_index_v1.json",
+    "page_families/tracker/home_cadence_grouped_checklist_v1.json",
+    "page_families/tracker/home_command_status_dashboard_v1.json",
+    "page_families/tracker/home_metric_status_tracker_v1.json",
+    "page_families/tracker/home_streak_grid_deprecated_v1.json",
+    "page_families/tracker/home_system_badge_cover_v1.json",
+    "page_families/tracker/household_room_checklist_v1.json",
+    "page_families/tracker/maintenance_chronological_log_v1.json",
+    "page_families/workbook/audience_profile_quadrant_canvas_v1.json",
+    "page_families/workbook/brand_foundations_synthesis_canvas_v1.json",
+    "page_families/workbook/brand_voice_spectrum_lab_v1.json",
+    "page_families/workbook/business_action_phased_roadmap_v1.json",
+    "page_families/workbook/business_workbook_outcome_cover_v1.json",
+    "page_families/workbook/business_workbook_progress_index_v1.json",
+    "page_families/workbook/guided_prompt_full_width_validated_v1.json",
+    "page_families/workbook/guided_prompt_response_canvas_v1.json",
+    "page_families/workbook/visual_direction_decision_board_v1.json"
+  ]
+}

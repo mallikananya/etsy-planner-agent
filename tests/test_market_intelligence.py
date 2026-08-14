@@ -1,9 +1,7 @@
 from pathlib import Path
 import json
 
-from planner_generator.bundle_builder.variations import build_variation_set
-from planner_generator.exports.bundle_exporter import export_bundle
-from planner_generator.market_intelligence.concepts import build_product_concept
+from planner_generator.market_intelligence.concepts import build_product_concept, suggest_product_names
 from planner_generator.market_intelligence.differentiation import build_differentiation_brief
 from planner_generator.market_intelligence.discovery import extract_etsy_related_phrases
 from planner_generator.market_intelligence.listing_upgrades import build_listing_upgrade_path
@@ -12,7 +10,6 @@ from planner_generator.market_intelligence.page_selection import product_concept
 from planner_generator.market_intelligence.signals import build_market_brief, load_market_signals
 from planner_generator.market_intelligence.variations import build_bundle_variations
 from planner_generator.planner_specs.loader import load_bundle_spec, load_page_spec
-from planner_generator.theme_engine.loader import load_theme
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,7 +43,8 @@ def test_market_brief_selects_best_live_signal_without_fixed_categories():
     assert brief.source_signals[0]["phrase"] == "burnout recovery planner"
 
     concept = build_product_concept(brief, bundle, [])
-    assert concept.product_name == "Burnout Recovery Planner"
+    assert concept.product_name == bundle.name
+    assert suggest_product_names(brief)[0].suggested_name == "Burnout Recovery Planner"
     assert "protect energy" in concept.promise
     assert "energy tracking" in concept.page_strategy
 
@@ -60,7 +58,19 @@ def test_market_brief_selects_best_live_signal_without_fixed_categories():
     assert any("Burnout recovery journal" in item for item in upgrade_path.next_product_expansions)
 
 
-def test_market_signals_file_drives_listing_metadata_and_listing_upgrade_path(tmp_path):
+def test_market_opportunity_name_cannot_replace_accepted_bundle_identity():
+    bundle = load_bundle_spec(ROOT / "specs/bundles/wellness_starter.json")
+    first = build_market_brief(bundle, signals=[MarketSignal(phrase="burnout recovery planner", score=4)])
+    second = build_market_brief(bundle, signals=[MarketSignal(phrase="corporate reset planner", score=5)])
+
+    first_concept = build_product_concept(first, bundle, [])
+    second_concept = build_product_concept(second, bundle, [])
+
+    assert first_concept.product_name == second_concept.product_name == bundle.name
+    assert suggest_product_names(first) != suggest_product_names(second)
+
+
+def test_market_signals_file_produces_advisory_naming_without_changing_identity(tmp_path):
     signal_path = tmp_path / "signals.json"
     signal_path.write_text(
         json.dumps(
@@ -84,36 +94,15 @@ def test_market_signals_file_drives_listing_metadata_and_listing_upgrade_path(tm
         ),
         encoding="utf-8",
     )
-    theme = load_theme(ROOT / "themes/minimal_neutral.json")
     signals = load_market_signals(signal_path)
+    bundle = load_bundle_spec(ROOT / "specs/bundles/wellness_starter.json")
+    brief = build_market_brief(bundle, signals=signals)
+    concept = build_product_concept(brief, bundle, [])
 
-    result = export_bundle(ROOT / "specs/bundles/wellness_starter.json", theme, tmp_path / "export", market_signals=signals)
-
-    metadata = json.loads((result.output_dir / "listing/metadata.json").read_text(encoding="utf-8"))
-    manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
-    assert metadata["market_niche"] == "Corporate Girl Reset"
-    assert metadata["product_name"] == "Corporate Girl Reset Planner"
-    assert "corporate girl" in metadata["tags"]
-    assert "corporate girl reset" in metadata["title"].lower()
-    assert "product_concept" in manifest
-    assert "differentiation_brief" in manifest
-    assert "differentiation_brief" in metadata
-    assert "listing_upgrade_path" in manifest
-    assert "listing_upgrade_path" in metadata
-    assert "pricing_strategy" in manifest
-    assert "pricing_strategy" in metadata
-    assert metadata["recommended_price"]
-    assert manifest["pricing_strategy"]["etsy_autofill"]["price"] == metadata["recommended_price"]
-    assert "customer_objection_coverage" in metadata
-    assert len(manifest["listing_upgrade_path"]["staged_upgrades"]) == 4
-    assert "Important Notes" in metadata["description"]
-    assert "not an editable Canva" in metadata["description"]
-    assert "work week" in metadata["description"].lower()
-    assert metadata["description_copy_engine"]["brand_voice"] == "polished_work_reset"
-    assert manifest["market_brief"]["visual_keywords"][:3] == ["desk setup", "laptop", "coffee"]
-    assert "weekly_reset" in manifest["product_concept"]["selected_page_ids"]
-    assert (result.output_dir / "exports/png/listing-images/01_thumbnail.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-    assert manifest["listing_image_files"][0] == "exports/png/listing-images/01_thumbnail.png"
+    assert brief.name == "Corporate Girl Reset"
+    assert concept.product_name == bundle.name
+    assert suggest_product_names(brief)[0].suggested_name == "Corporate Girl Reset Planner"
+    assert brief.visual_keywords[:3] == ["desk setup", "laptop", "coffee"]
 
 
 def test_dynamic_page_selection_adapts_pages_to_market_concept():
@@ -205,26 +194,3 @@ def test_bundle_variation_builder_ranks_theme_and_niche_combinations():
     assert variations[0].listing_upgrade_path.immediate_actions
     assert variations[0].pricing_strategy.recommended_price
     assert {variation.theme_id for variation in variations} <= {"soft_feminine", "muted_luxury"}
-
-
-def test_build_variation_set_exports_ranked_variation_manifests(tmp_path):
-    signals = [
-        MarketSignal(phrase="burnout recovery planner", score=4, search_volume=1800, growth=1.2, competition=20),
-        MarketSignal(phrase="corporate girl reset", score=3, search_volume=1700, growth=1.1, competition=30),
-    ]
-
-    result = build_variation_set(
-        ROOT / "specs/bundles/wellness_starter.json",
-        ROOT / "themes",
-        tmp_path / "variations",
-        signals,
-        max_variations=2,
-    )
-
-    manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
-    assert manifest["variation_count"] == 2
-    assert len(result.items) == 2
-    assert result.items[0].result.manifest_path.exists()
-    assert manifest["items"][0]["variation"]["differentiation"]["position"]
-    assert manifest["items"][0]["variation"]["listing_upgrade_path"]["primary_listing_goal"]
-    assert manifest["items"][0]["variation"]["pricing_strategy"]["recommended_price"]

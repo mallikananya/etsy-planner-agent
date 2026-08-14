@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0",
+  "template_id": "weekly_priorities_first.v1",
+  "template_type": "page_family",
+  "page_role": "weekly_schedule",
+  "semantic_purpose": "Plan an academic week from outcomes and priority choices before assigning daily work.",
+  "composition_variant": "priorities_first",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "week_label",
+    "top_priorities",
+    "days",
+    "daily_outcomes"
+  ],
+  "optional_content_fields": [
+    "notes",
+    "carry_forward"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "week_header",
+      "semantic_role": "week_identity_band",
+      "required_content_fields": [
+        "week_label"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.05,
+        0.06,
+        0.9,
+        0.08
+      ]
+    },
+    {
+      "region_id": "priority_band",
+      "semantic_role": "priority_outcome_cards",
+      "required_content_fields": [
+        "top_priorities"
+      ],
+      "optional_content_fields": [
+        "carry_forward"
+      ],
+      "bounds": [
+        0.05,
+        0.17,
+        0.9,
+        0.2
+      ]
+    },
+    {
+      "region_id": "daily_rows",
+      "semantic_role": "horizontal_daily_outcome_rows",
+      "required_content_fields": [
+        "days",
+        "daily_outcomes"
+      ],
+      "optional_content_fields": [
+        "notes"
+      ],
+      "bounds": [
+        0.05,
+        0.41,
+        0.9,
+        0.52
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.46,
+    0.68
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "week_label",
+    "days"
+  ],
+  "known_failure_conditions": [
+    "more_than_five_top_priorities",
+    "more_than_four_daily_outcomes"
+  ],
+  "qa_policy_id": "weekly_schedule.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "tablet_hero",
+    "navigation_demonstration",
+    "page_cascade"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

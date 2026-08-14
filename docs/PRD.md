@@ -1,208 +1,170 @@
 # Etsy Planner Agent PRD
 
-## Product Vision
+## Product vision
 
-Etsy Planner Agent is a production-quality local-first system for generating, packaging, optimizing, and preparing Etsy-ready digital planner products with minimal manual intervention.
+Etsy Planner Agent will be a deterministic, local-first system for creating premium printable planner products. Before commercial generation resumes, the repository must establish one inspectable source of product truth and prevent market, SEO, campaign, or legacy code from silently redefining the product.
 
-This is not an AI image spam generator. The system prioritizes deterministic rendering, scalable product generation, maintainable architecture, and premium printable output.
+## Phase 1: Canonical Truth and Pipeline Foundation
 
-## Pipeline
+Phase 1 accepts one immutable, versioned `ProductSpecification`. The resolved product context supplies:
 
-```text
-Product Idea
-  -> Bundle Spec Generation
-  -> Planner Page Generation
-  -> Theme Application
-  -> PDF + PNG Export
-  -> Bundle Packaging
-  -> Preview Asset Generation
-  -> SEO Metadata Generation
-  -> Etsy Draft Listing Creation
-  -> Human Approval
-  -> Publish
-```
+- accepted product and brand identity;
+- exact page inventory and declared page count;
+- output formats and paper sizes;
+- revision and run identity;
+- deterministic artifact paths;
+- supported capabilities and claims;
+- theme, navigation, and asset-license decisions.
 
-## Primary User
+The phase has one public product compiler and one `CanonicalRenderCoordinator`. It renders only the two-page foundation fixture needed to prove PDF, preview, provenance, navigation, and manifest contracts.
 
-The primary user is a solo Etsy digital product seller creating printable planner bundles for scalable passive income. The user may be non-technical but can operate developer tools with guidance.
+## Phase 2: Reference and Asset Intelligence
 
-## Development Principles
+Phase 2 adds two connected evidence systems without expanding into product generation:
 
-- Prioritize deterministic rendering over AI-generated visuals.
-- Prioritize modular architecture, reusable components, and clean boundaries.
-- Keep the system local-first initially.
-- Avoid premature cloud infrastructure, Canva dependencies, monolithic scripts, and hardcoded layouts.
-- Use GitHub as the source of truth.
-- Commit and push completed work frequently.
-- Assume local machines may be wiped or replaced.
-- Never rely on local-only storage for source code or product definitions.
+- a reference corpus for Etsy listings, Etsy shops, Pinterest, public product pages, visual references, and evidence-only public documents;
+- an asset registry for original code output, original AI output, public-domain, open-source, verified free-commercial-use, and user-provided assets.
 
-## Scope
+Reference ingestion records requested/final URLs, date, access result, HTTP/media evidence, hashes, source modality, product architecture, page families, navigation, formats, breadth, product proof, campaign hierarchy, typography, density, coherence, hero/carousel/mockup logic, commercial proof, confidence, safe principles, and prohibited derivations. Product and campaign observations are immutable separate objects. Retrieved source media is hashed and discarded; it never becomes product artwork.
 
-### In Scope
+Asset evaluation is reject-by-default. Every approved record binds creator/source, license evidence, commercial/modification/redistribution facts, attribution obligations, Etsy compatibility, retrieval date, content hash, local ID/path, usage scopes, product usage, technical review, and provenance. AI assets additionally bind provider, model, prompt hash, generation date, output hash, and allowed use; they cannot provide required text. Missing provider-license evidence rejects an AI output, while complete evidence advances it only to originality and protected-brand review.
 
-- Planner generation.
-- Declarative page and bundle specs.
-- Layout rendering.
-- Theme application.
-- PDF export.
-- PNG preview export.
-- Merged bundle exports.
-- Individual page exports.
-- ZIP packaging.
-- Listing asset generation.
-- SEO metadata generation.
-- Etsy draft listing preparation.
-- Batch generation workflows.
+## Phase 3: Product-Family and Creative-Template Platform
 
-### Out of Scope Initially
+Phase 3 replaces the universal worksheet assumption with six independent, composable concerns:
 
-- Web app.
-- SaaS platform.
-- Mobile app.
-- Multi-user support.
-- Canva integration.
-- AI-generated artwork workflows.
-- Real-time collaboration.
-- Marketplace expansion beyond Etsy.
+1. structural product-family behavior;
+2. niche-specific buyer and content requirements;
+3. Atelier Aurelia parent quality policy and collection art direction;
+4. declarative page-family compositions;
+5. semantic-preserving format adaptation;
+6. downstream mockup/campaign compatibility metadata.
 
-## Design Principles
+The implemented representative pairs are:
 
-Generated products should feel premium, modern, cohesive, printable, and Etsy-optimized.
+- `dated_navigable_planner` + `student_planning` + `academic_editorial.v1`;
+- `guided_workbook` + `small_business_branding` + `modern_business.v1`;
+- `tracker_and_log` + `home_management` + `warm_home_management.v1`.
 
-Use elegant typography, subtle hierarchy, generous whitespace, thin dividers, tasteful accent blocks, and soft printable palettes.
+Twenty-four production templates cover every required role across all four Phase 3 formats. Experimental, validated, and deprecated examples prove maturity gates; only production templates are eligible for autonomous selection. The versioned ranking policy uses integer basis points and stable candidate-ID tie breaks. Hard compatibility, reference, asset, content, format, and maturity gates run before ranking.
 
-Avoid clutter, gimmicky aesthetics, AI-looking outputs, heavy borders, shadows, textures, oversaturated colors, and inconsistent layouts.
+Each resolved plan binds the exact product specification and identity hashes, registry hashes, reference-corpus digest, design profile, templates, adapters, semantic page fingerprints, asset/license hashes, scoring policy, and candidate score. Candidate-local visual failures fall back to the next compatible composition. Missing roles, identity drift, unlicensed or changed assets, stale reference evidence, and renderer infrastructure errors stop the run.
 
-## Theme System
+Phase 3 outputs are deliberately lightweight: representative SVG samples, an exact-byte sample manifest, a contact sheet, the resolved design plan, and the selection report. No full commercial bundle is produced.
 
-Themes should be reusable across layouts and control:
+## Phase 5: Marketing Studio and Automated Visual QA
 
-- Accent colors.
-- Typography pairings.
-- Divider styling.
-- Section header styling.
-- Subtle background accents.
-- Spacing variations.
-- Visual hierarchy.
+Phase 5 is implemented as a strict downstream consumer of a `VerifiedProductManifest`. Because the Phase 4 verified customer-product compiler is not yet in this repository, the checked-in smoke manifest is explicitly marked `verified_product_fixture`. It contains two lightweight SVG pages and cannot be mistaken for a commercial customer product.
 
-Supported style directions include minimalist neutral, soft feminine, cozy productivity, colorful academic, wellness aesthetic, muted luxury, earthy tones, pastel productivity, modern editorial, and elegant monochrome.
+The marketing pipeline:
 
-## Functional Requirements
+- rejects any upstream decision other than `PASS`;
+- verifies every source file, SHA-256, relative path, SVG resource, claim, capability, revision, and page binding before rendering;
+- creates demonstrations only by overlaying sample content onto declared page sections;
+- composes mockups only from exact verified pages or declared demonstrations;
+- requires each slide's visible mockup to contain the exact artifact referenced by its claim evidence;
+- preserves the canonical product name while generating natural copy, exactly 13 unique tags, compatibility language, and a local policy-based price recommendation;
+- admits external campaign assets only through exact-byte `marketing_only` license approval and propagates attribution;
+- runs deterministic provenance, claim, message, thumbnail, text-ledger, composition, copy, and Etsy checks;
+- retries presentation-local failures within a fixed budget, blocks unsafe evidence/license failures, and escalates persistent uncertainty;
+- writes the final listing-package manifest only after the selected attempt passes;
+- performs no Etsy API call, payload creation, draft creation, or publication.
 
-The system should support:
+## Phase 6: Autonomous Orchestration and Final Review
 
-- Full planner bundles, including 10-100+ page products.
-- Reusable layouts, themes, and section components.
-- Weekly planners, daily planners, monthly planners, habit trackers, meal planners, budget planners, gratitude pages, notes pages, brain dump pages, goal planners, wellness planners, and productivity pages.
-- Declarative page specs with titles, subtitles, metadata fields, section groups, writing lines, numbered lines, checkbox lists, trackers, notes areas, and reusable components.
-- A layout engine separated from content and rendering.
-- Multiple paper sizes.
-- Deterministic rendering with consistent typography and print quality.
-- A4 PDF, US Letter PDF, PNG previews, merged bundle PDFs, individual page PDFs, and ZIP packages.
-- Predictable output folders and bundle manifests.
-- Listing titles, descriptions, Etsy tags, SEO metadata, preview images, collage previews, and cover pages.
-- Etsy draft listings with human approval before publishing.
+Phase 6 coordinates multiple independent product opportunities through one bounded local scheduler. Opportunity inputs and scheduler limits are data-driven. Scores use integer basis points with a complete component report; hard eligibility failures cannot be offset by a high weighted score.
 
-## Non-Functional Requirements
+Every selected opportunity owns an explicit product/revision/run coordinate and immutable attempt directories. Stage runners return exact artifact IDs, relative paths, hashes, QA decisions, and scores. The scheduler never searches for a newest folder, a first manifest, a global mockup, or another product's output. Failed attempts remain available while only dependent active artifacts are invalidated.
 
-- Maintain modular boundaries.
-- Avoid duplicated logic.
-- Preserve deterministic outputs.
-- Keep initial operation local.
-- Support future scale across many bundles and themes.
-- Keep setup reproducible from GitHub.
+Known presentation and generation failures can revise within configured per-stage and per-product budgets. External failures record deterministic backoff and can remain in `RETRY_WAITING` for safe resume. Legal ambiguity, false required claims, corrupt customer files, secret exposure, and other hard failures cannot be retried into success.
 
-## Architecture Boundaries
+Only a production runner with all required release and QA artifacts may reach `READY_FOR_FINAL_REVIEW`. Approval reopens every required artifact from the explicit run root and verifies its active binding, stage, and SHA-256. Operator feedback creates a new immutable revision that must be run through its exact history path. The current repository has no Phase 4 verified customer-product producer, so the checked-in Phase 6 runner accepts only `verified_product_fixture` inputs and creates `fixture_escalation` review cards. Those cards may be rejected or sent to a new immutable revision, but never approved as Etsy-ready.
 
-```text
-Content Specs
-  -> Theme System
-  -> Layout Engine
-  -> Rendering Engine
-  -> Export Pipeline
-  -> Packaging
-  -> Marketplace Integration
-```
+## Phase 7: Etsy Release, Final Approval, and Legacy Removal
 
-Recommended modules:
+Phase 7 accepts only one explicit immutable `ReleaseCandidate`. It verifies every uploadable byte before creating or changing a draft, constructs listing facts only from the release, uses current data-driven taxonomy and attribute capabilities, and records every remote operation in an append-only journal. Successful operations are resumed rather than repeated; uncertain write outcomes block for reconciliation.
 
-```text
-planner_specs/
-theme_engine/
-layout_engine/
-rendering/
-exports/
-bundle_builder/
-listing_assets/
-seo/
-etsy_integration/
-packaging/
-cli/
-utils/
-```
+Remote verification compares draft state, title, description, tags, category, attributes, price, quantity, digital type, image order, and customer file names. Only `MATCH` can be approved. Approval is tied to the exact release, receipt, listing, and remote-state hashes. Live publication is a separate explicit command; it revalidates local files and re-fetches the remote draft, so any post-approval change invalidates approval.
 
-Avoid page-specific rendering scripts, duplicated logic, tightly coupled modules, and giant monolithic files.
+The automated Phase 7 flow is mocked. The repository does not contain a Phase 4 production artifact producer, and no real Etsy draft is created without a separately authorized operational command.
 
-## Output Structure
+## Required behavior
 
-Target structure:
+1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
+2. Supplied page counts must equal the canonical page inventory.
+3. Listing claims require supported capabilities and SHA-256-bound evidence.
+4. Preview records must identify the exact source PDF hash and one-based page number.
+5. PDF, raster, contact-sheet, and manifest failures stop the run.
+6. Artifacts are isolated by product, revision, and run.
+7. Hard-failure policies cannot be offset by weighted scores.
+8. `PASS`, `REVISE`, `ESCALATE`, and `BLOCK` decisions are deterministic.
+9. Reference sources are added as data, without Python changes.
+10. Missing or ambiguous asset licenses block validation.
+11. Structural families cannot contain niche aesthetics, and design profiles cannot change identity or semantic content.
+12. Every required role must have a production template for every requested format before autonomous selection.
+13. Format adapters preserve the same semantic-page fingerprint; low-ink removes decoration only.
+14. Reference-pattern IDs must resolve through a structured index bound to the exact corpus digest.
+15. Candidate selection and fallback are deterministic and fully reported.
+16. Phase 5 mockups and slides must retain the exact canonical page hash through every derivation.
+17. Visible proof must be the artifact named by the selected claim evidence, not merely another valid page.
+18. Final listing copy cannot change product identity or include internal development language.
+19. The final marketing manifest is never published after render failure, `BLOCK`, or `ESCALATE`.
+20. Opportunity hard gates take precedence over weighted commercial scores.
+21. Every job transition and active artifact is bound to explicit product, revision, run, attempt, and content hashes.
+22. Revision invalidates only the responsible stage and its dependents; failed attempt files remain immutable.
+23. Retry budgets and named subsystem concurrency limits come from versioned configuration.
+24. Fixture, incomplete, or stale review packages cannot be approved.
+25. No Phase 6 command creates an Etsy request, draft, or live listing.
+26. Phase 7 draft creation consumes no arbitrary payload or discovered output folder.
+27. Partial uploads resume from exact successful operations without recreating the listing.
+28. Authentication, invalid payload, modified artifact, and uncertain-write failures cannot be retried into success.
+29. Remote draft changes invalidate final approval.
+30. Live publication requires separate explicit confirmation and cannot be reached by a scheduled batch.
 
-```text
-output/
-  bundle_name/
-    customer_files/
-      a4/
-      letter/
-      zip/
-    previews/
-      pngs/
-      collages/
-    listing/
-      title.txt
-      description.txt
-      tags.json
-      metadata.json
-    manifest.json
-```
+## Current boundaries
 
-## CLI Requirements
+In scope:
 
-The system should expose simple CLI commands:
+- canonical schemas and Python contracts;
+- temporary legacy bundle/theme adaptation;
+- deterministic rendering, hashing, and manifests;
+- exact canonical previews and a minimal contact sheet;
+- quality, evidence, revision-decision, reference, and asset-license contracts;
+- foundation and intelligence-only CLI commands and tests;
+- pinned, bounded public-HTTPS reference retrieval;
+- offline snapshot ingestion for deterministic tests;
+- generated corpus documents and a pre-render asset approval gate.
+- three structural families, three niche profiles, three differentiated design profiles, and four format adapters;
+- declarative page-template manifests, compatibility, maturity, deterministic ranking, and visual-QA fallback;
+- exact Phase 2 asset authorization and reference-pattern binding before candidate construction;
+- lightweight representative sample rendering and machine-validated selection reports.
+- fixture-safe demonstrations, mockups, campaign planning, listing copy, visual QA, bounded revision, and local showroom generation;
+- versioned verified-product, slide-brief, visual-report, and listing-package schemas.
+- explainable opportunity queues, bounded multi-job scheduling, immutable histories, selective retries, compact review packages, and local operational metrics;
+- fixture-safe multi-job verification that ends in explicit Phase 4 escalations.
+- immutable release validation, mocked Etsy draft submission, resumable operation journals, remote comparison, and approval-gated explicit publication code;
+- migrated OAuth/shop/taxonomy/constraint foundations with credentials kept out of manifests and receipts;
+- legacy generation, global-discovery, fixed-campaign, and arbitrary-payload publishing removal.
 
-```text
-build-page
-build-bundle
-build-all
-generate-listing-assets
-prepare-etsy-draft
-```
+Out of scope:
 
-Example:
+- a full commercial product or customer bundle;
+- surrogate or campaign preview generation;
+- Phase 4 customer ZIPs and full commercial products;
+- SEO-driven product mutation;
+- production release-candidate completion until Phase 4 supplies verified customer files and receipts;
+- a real Etsy draft or publication during automated verification;
+- a web application or SaaS platform.
 
-```bash
-python -m planner_generator.cli build-bundle --bundle wellness_bundle --sizes a4 letter --formats pdf png
-```
+## Later product direction
 
-## GitHub-First Requirements
+Later phases may restore customer bundles, listing assets, SEO, and marketplace workflows only as downstream consumers of accepted canonical artifacts. Human approval remains mandatory before marketplace publication.
 
-- GitHub is the source of truth.
-- The project must be restorable by cloning the repository.
-- The repository should include README setup instructions, dependency management, `.gitignore`, and environment variable support.
-- `.env` must remain local/private and must not be committed.
-- `.env.example` should document required keys such as `ETSY_API_KEY`, `ETSY_API_SECRET`, and `OPENAI_API_KEY`.
+## Non-functional requirements
 
-## Success Criteria
-
-The system is successful when it can:
-
-1. Generate a cohesive 48-page planner bundle.
-2. Export all required customer deliverables automatically.
-3. Produce Etsy-ready listing assets.
-4. Generate SEO metadata.
-5. Create draft Etsy listings.
-6. Maintain visual consistency.
-7. Support multiple themes.
-8. Minimize repetitive manual work.
-9. Restore fully from GitHub alone.
-
+- deterministic, local-first output;
+- strict validation at system boundaries;
+- no hardcoded secrets or ambiguous licenses;
+- modular dependencies with no compiler/renderer imports from market or campaign packages;
+- at least 80% coverage for new and changed modules;
+- source, schemas, lightweight fixtures, and documentation restorable from GitHub.

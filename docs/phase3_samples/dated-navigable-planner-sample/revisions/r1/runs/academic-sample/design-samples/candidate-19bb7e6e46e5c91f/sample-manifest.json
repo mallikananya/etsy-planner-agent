@@ -1,0 +1,89 @@
+{
+  "artifacts": [
+    {
+      "adapter_id": "us_letter_print.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-01-cover",
+      "relative_path": "cover-page-01-cover-us_letter_print.v1.svg",
+      "sample_role": "cover",
+      "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
+      "sha256": "9f4231da13a53ceea268ef2c846a774ebe4d120e83e7ef7569e9cdaa92850209",
+      "size_bytes": 2597,
+      "template_id": "academic_cover_split_hero.v1"
+    },
+    {
+      "adapter_id": "us_letter_print.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-02-index",
+      "relative_path": "defining_interior-page-02-index-us_letter_print.v1.svg",
+      "sample_role": "defining_interior",
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+      "sha256": "39be2e973c9677a1a3add2d71f59cb6f535ba3eea89d9b65e912fee0cc912bdb",
+      "size_bytes": 2641,
+      "template_id": "academic_index_navigation_map.v1"
+    },
+    {
+      "adapter_id": "us_letter_print.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-07-assignment-tracker",
+      "relative_path": "dense-page-07-assignment-tracker-us_letter_print.v1.svg",
+      "sample_role": "dense",
+      "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
+      "sha256": "f07ccdfa89fc7be0194ed5d81dca120859eaf6a499ddf5396c614c7950e4b916",
+      "size_bytes": 2883,
+      "template_id": "assignment_status_matrix.v1"
+    },
+    {
+      "adapter_id": "us_letter_print.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-02-index",
+      "relative_path": "simple-page-02-index-us_letter_print.v1.svg",
+      "sample_role": "simple",
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+      "sha256": "f9a71cb021a933c12032e76fc3a13e795ac669346a139b4bf27d027d13724dd4",
+      "size_bytes": 2630,
+      "template_id": "academic_index_navigation_map.v1"
+    },
+    {
+      "adapter_id": "a4_print.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-02-index",
+      "relative_path": "print_adaptation-page-02-index-a4_print.v1.svg",
+      "sample_role": "print_adaptation",
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+      "sha256": "f7c00eb4df1b0ce68919c0bc2538223b6c7be13a237282fd8b91be3a5c42668d",
+      "size_bytes": 2635,
+      "template_id": "academic_index_navigation_map.v1"
+    },
+    {
+      "adapter_id": "tablet_4_3.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-02-index",
+      "relative_path": "tablet_navigation-page-02-index-tablet_4_3.v1.svg",
+      "sample_role": "tablet_navigation",
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+      "sha256": "42df00b1e4a52954eae50a99c301f49cbbcdd918edea7b8178e8ff0074bb352a",
+      "size_bytes": 2640,
+      "template_id": "academic_index_navigation_map.v1"
+    },
+    {
+      "adapter_id": "low_ink.v1",
+      "media_type": "image/svg+xml",
+      "page_id": "page-02-index",
+      "relative_path": "low_ink-page-02-index-low_ink.v1.svg",
+      "sample_role": "low_ink",
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+      "sha256": "0548fc779e648c9a9cbe287913751782b299b8bc9ab894c23840668e770624d0",
+      "size_bytes": 2019,
+      "template_id": "academic_index_navigation_map.v1"
+    }
+  ],
+  "candidate_id": "candidate-19bb7e6e46e5c91f",
+  "contact_sheet": {
+    "relative_path": "minimal-contact-sheet.svg",
+    "sha256": "716095e5b1876cb82a13e3d63669970cf42a760b5254aba78bb6f08b32152d29",
+    "size_bytes": 27664
+  },
+  "plan_sha256": "f5986b49d28deb8d4539c8153d170ebf68db34a51128ee8b74ec8269d25e34db",
+  "schema_version": "1.0"
+}

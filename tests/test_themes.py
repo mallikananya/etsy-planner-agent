@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from planner_generator.exports.bundle_exporter import export_bundle
+from planner_generator.rendering.design_system import design_system_from_theme
 from planner_generator.theme_engine.loader import load_theme
 from planner_generator.theme_engine.validation import REQUIRED_COLOR_KEYS
 
@@ -21,10 +21,10 @@ def test_theme_loads_with_required_design_tokens(theme_path):
 
 
 @pytest.mark.parametrize("theme_path", THEME_PATHS, ids=lambda path: path.stem)
-def test_sample_bundle_exports_with_each_theme(theme_path, tmp_path):
+def test_each_theme_resolves_canonical_render_tokens(theme_path):
     theme = load_theme(theme_path)
-    result = export_bundle(ROOT / "specs/bundles/wellness_starter.json", theme, tmp_path)
+    system = design_system_from_theme(theme, brand_name="Accepted Brand")
 
-    assert result.manifest_path.exists()
-    assert (result.output_dir / "exports/pdf/us-letter/wellness_starter_us-letter_complete.pdf").exists()
-    assert (result.output_dir / "exports/png/listing-images/01_thumbnail.png").exists()
+    assert system.brand_name == "Accepted Brand"
+    assert system.palette.paper == theme.colors["background"]
+    assert system.palette.ink == theme.colors["heading"]

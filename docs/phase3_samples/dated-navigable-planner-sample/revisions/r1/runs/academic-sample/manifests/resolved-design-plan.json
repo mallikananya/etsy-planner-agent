@@ -1,0 +1,1622 @@
+{
+  "adapter_ids": [
+    "us_letter_print.v1",
+    "a4_print.v1",
+    "tablet_4_3.v1",
+    "low_ink.v1"
+  ],
+  "asset_bindings": [
+    {
+      "asset_id": "asset.motif.academic-lines.v1",
+      "attribution_required": false,
+      "attribution_text": "",
+      "content_sha256": "c3a2624ee47f71e9cbba3bf88be8d9cb8b3ec2960b14ebc485cee9ed8fb74474",
+      "license_evidence_sha256": "fcdf3c5c69a0098e049a6ecc7528e5b84fb96826ca9b3a96bb849a86b3e1276d",
+      "relative_path": "generated/asset.motif.academic-lines.v1.png",
+      "usage_scope": "product_embedded"
+    }
+  ],
+  "candidate_id": "candidate-19bb7e6e46e5c91f",
+  "design_profile_id": "academic_editorial.v1",
+  "design_profile_sha256": "4555995e1c13299a1c1d58fd6690d400ea3b94d6080e3048144c5748c6471c0e",
+  "family_id": "dated_navigable_planner",
+  "identity": {
+    "brand_name": "Atelier Aurelia",
+    "product_id": "dated-navigable-planner-sample",
+    "product_name": "Student Planning Sample"
+  },
+  "identity_sha256": "885d35480e707594a12eb33e73d439f470acab47ba6cb869d4441afa8771aa4b",
+  "niche_id": "student_planning",
+  "pages": [
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "split_hero",
+      "content": {
+        "edition_label": "Academic sample edition",
+        "emotional_promise": "A focused view of the term ahead",
+        "product_title": "Student Planning Sample",
+        "subtitle": "Phase 3 composition proof"
+      },
+      "density_range": [
+        0.22,
+        0.42
+      ],
+      "known_failure_conditions": [
+        "product_title_longer_than_42_characters"
+      ],
+      "navigation_required": true,
+      "page_id": "page-01-cover",
+      "page_role": "cover",
+      "qa_policy_id": "cover.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.08,
+            0.12,
+            0.62,
+            0.48
+          ],
+          "content_fields": [
+            "product_title",
+            "edition_label",
+            "subtitle"
+          ],
+          "region_id": "title_field",
+          "semantic_role": "editorial_title_block"
+        },
+        {
+          "bounds": [
+            0.08,
+            0.68,
+            0.84,
+            0.16
+          ],
+          "content_fields": [
+            "emotional_promise"
+          ],
+          "region_id": "promise_band",
+          "semantic_role": "outcome_strip"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "756abd3527e24cbe82bfbc39c9125f0e5100d6d86802e38edc008094cac1b9dc",
+      "template_id": "academic_cover_split_hero.v1",
+      "title": "Cover"
+    },
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "navigation_map",
+      "content": {
+        "section_labels": [
+          "Year",
+          "Semester",
+          "Month",
+          "Week",
+          "Assignments"
+        ],
+        "section_targets": [
+          "year",
+          "semester",
+          "month",
+          "week",
+          "assignments"
+        ],
+        "usage_note": "Use the index to move between planning horizons"
+      },
+      "density_range": [
+        0.42,
+        0.66
+      ],
+      "known_failure_conditions": [
+        "more_than_twelve_sections",
+        "section_label_longer_than_28_characters"
+      ],
+      "navigation_required": true,
+      "page_id": "page-02-index",
+      "page_role": "index",
+      "qa_policy_id": "index.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.07,
+            0.17,
+            0.86,
+            0.66
+          ],
+          "content_fields": [
+            "section_labels",
+            "section_targets"
+          ],
+          "region_id": "section_map",
+          "semantic_role": "navigation_tile_matrix"
+        },
+        {
+          "bounds": [
+            0.07,
+            0.86,
+            0.86,
+            0.07
+          ],
+          "content_fields": [
+            "usage_note"
+          ],
+          "region_id": "usage_note",
+          "semantic_role": "instruction_footer"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "9aa3253377dce314a20f07c4ec2fc35823e927086fda56e665896364967f8931",
+      "template_id": "academic_index_navigation_map.v1",
+      "title": "Index"
+    },
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "65d5e9f5a7f3d213f6f82855c420400ab5c250c59d19fd52b751c50a4becc821",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "65d5e9f5a7f3d213f6f82855c420400ab5c250c59d19fd52b751c50a4becc821",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "65d5e9f5a7f3d213f6f82855c420400ab5c250c59d19fd52b751c50a4becc821",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "65d5e9f5a7f3d213f6f82855c420400ab5c250c59d19fd52b751c50a4becc821",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "deadline_calendar",
+      "content": {
+        "calendar_dates": "One representative month",
+        "deadlines": "Deadline markers",
+        "month_label": "September",
+        "monthly_priorities": "Three priorities",
+        "notes": "Monthly notes",
+        "weekday_labels": "Monday through Sunday",
+        "year": 2026
+      },
+      "density_range": [
+        0.58,
+        0.78
+      ],
+      "known_failure_conditions": [
+        "more_than_six_calendar_rows",
+        "more_than_ten_deadlines"
+      ],
+      "navigation_required": true,
+      "page_id": "page-03-monthly-calendar",
+      "page_role": "monthly_calendar",
+      "qa_policy_id": "monthly_calendar.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.05,
+            0.17,
+            0.7,
+            0.76
+          ],
+          "content_fields": [
+            "weekday_labels",
+            "calendar_dates",
+            "notes"
+          ],
+          "region_id": "calendar",
+          "semantic_role": "seven_column_calendar_grid"
+        },
+        {
+          "bounds": [
+            0.77,
+            0.11,
+            0.18,
+            0.82
+          ],
+          "content_fields": [
+            "month_label",
+            "deadlines",
+            "monthly_priorities"
+          ],
+          "region_id": "deadline_rail",
+          "semantic_role": "deadline_sidebar"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "65d5e9f5a7f3d213f6f82855c420400ab5c250c59d19fd52b751c50a4becc821",
+      "template_id": "monthly_academic_deadline_calendar.v1",
+      "title": "Monthly Calendar"
+    },
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "f98900a5f8b24525d8a65c70b0c9110d788d87ce56e9c820ae53372e17e95be7",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "f98900a5f8b24525d8a65c70b0c9110d788d87ce56e9c820ae53372e17e95be7",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "f98900a5f8b24525d8a65c70b0c9110d788d87ce56e9c820ae53372e17e95be7",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "f98900a5f8b24525d8a65c70b0c9110d788d87ce56e9c820ae53372e17e95be7",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "academic_schedule",
+      "content": {
+        "carry_forward": "Items to revisit",
+        "daily_outcomes": "One outcome per day",
+        "days": "Monday through Sunday",
+        "notes": "Weekly notes",
+        "priorities": "Top priorities",
+        "schedule_blocks": "Representative class blocks",
+        "top_priorities": "Three priorities",
+        "week_label": "Week 1",
+        "week_start": "monday"
+      },
+      "density_range": [
+        0.55,
+        0.78
+      ],
+      "known_failure_conditions": [
+        "more_than_eight_schedule_blocks",
+        "section_label_longer_than_24_characters"
+      ],
+      "navigation_required": true,
+      "page_id": "page-04-weekly-schedule",
+      "page_role": "weekly_schedule",
+      "qa_policy_id": "weekly_schedule.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.05,
+            0.06,
+            0.9,
+            0.08
+          ],
+          "content_fields": [
+            "week_label"
+          ],
+          "region_id": "week_header",
+          "semantic_role": "week_identity_band"
+        },
+        {
+          "bounds": [
+            0.05,
+            0.17,
+            0.69,
+            0.76
+          ],
+          "content_fields": [
+            "days",
+            "schedule_blocks"
+          ],
+          "region_id": "schedule_grid",
+          "semantic_role": "time_block_grid"
+        },
+        {
+          "bounds": [
+            0.77,
+            0.17,
+            0.18,
+            0.76
+          ],
+          "content_fields": [
+            "priorities",
+            "notes"
+          ],
+          "region_id": "priority_rail",
+          "semantic_role": "priority_sidebar"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "f98900a5f8b24525d8a65c70b0c9110d788d87ce56e9c820ae53372e17e95be7",
+      "template_id": "weekly_academic_schedule.v1",
+      "title": "Weekly Schedule"
+    },
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "bf0a90799df67bbc6bb94040647ae55d423220ec7ebc28979111861cc19d0251",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "bf0a90799df67bbc6bb94040647ae55d423220ec7ebc28979111861cc19d0251",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "bf0a90799df67bbc6bb94040647ae55d423220ec7ebc28979111861cc19d0251",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "bf0a90799df67bbc6bb94040647ae55d423220ec7ebc28979111861cc19d0251",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "term_map",
+      "content": {
+        "academic_year_label": "2026–2027",
+        "anchor_dates": "Term anchors",
+        "month_labels": "Academic months",
+        "term_labels": "Fall and spring",
+        "year_priorities": "Academic priorities"
+      },
+      "density_range": [
+        0.44,
+        0.66
+      ],
+      "known_failure_conditions": [
+        "more_than_four_terms",
+        "more_than_twenty_anchor_dates"
+      ],
+      "navigation_required": true,
+      "page_id": "page-05-academic-year-overview",
+      "page_role": "academic_year_overview",
+      "qa_policy_id": "academic_year_overview.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.06,
+            0.14,
+            0.88,
+            0.34
+          ],
+          "content_fields": [
+            "academic_year_label",
+            "term_labels",
+            "anchor_dates"
+          ],
+          "region_id": "term_timeline",
+          "semantic_role": "term_timeline_bands"
+        },
+        {
+          "bounds": [
+            0.06,
+            0.53,
+            0.88,
+            0.38
+          ],
+          "content_fields": [
+            "month_labels",
+            "year_priorities"
+          ],
+          "region_id": "month_matrix",
+          "semantic_role": "twelve_month_matrix"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "bf0a90799df67bbc6bb94040647ae55d423220ec7ebc28979111861cc19d0251",
+      "template_id": "academic_year_term_map.v1",
+      "title": "Academic Year Overview"
+    },
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "30fa8569d517d0745d4b22b9fa9b1fb5240a567a07446000ba59a48ff6a8bdf4",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "30fa8569d517d0745d4b22b9fa9b1fb5240a567a07446000ba59a48ff6a8bdf4",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "30fa8569d517d0745d4b22b9fa9b1fb5240a567a07446000ba59a48ff6a8bdf4",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "30fa8569d517d0745d4b22b9fa9b1fb5240a567a07446000ba59a48ff6a8bdf4",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "milestone_lane",
+      "content": {
+        "course_labels": "Representative courses",
+        "important_dates": "Exams and breaks",
+        "milestones": "Semester milestones",
+        "semester_goals": "Three goals",
+        "semester_label": "Fall Semester"
+      },
+      "density_range": [
+        0.52,
+        0.74
+      ],
+      "known_failure_conditions": [
+        "more_than_eight_courses",
+        "more_than_twenty_four_milestones"
+      ],
+      "navigation_required": true,
+      "page_id": "page-06-semester-overview",
+      "page_role": "semester_overview",
+      "qa_policy_id": "semester_overview.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.05,
+            0.14,
+            0.35,
+            0.78
+          ],
+          "content_fields": [
+            "semester_label",
+            "course_labels",
+            "semester_goals"
+          ],
+          "region_id": "course_panel",
+          "semantic_role": "course_load_columns"
+        },
+        {
+          "bounds": [
+            0.43,
+            0.14,
+            0.52,
+            0.78
+          ],
+          "content_fields": [
+            "milestones",
+            "important_dates"
+          ],
+          "region_id": "milestone_lane",
+          "semantic_role": "chronological_milestone_lanes"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "30fa8569d517d0745d4b22b9fa9b1fb5240a567a07446000ba59a48ff6a8bdf4",
+      "template_id": "semester_milestone_lane.v1",
+      "title": "Semester Overview"
+    },
+    {
+      "adaptations": [
+        {
+          "adapter_id": "us_letter_print.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        },
+        {
+          "adapter_id": "a4_print.v1",
+          "annotation_spacing": 1.02,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 841.89,
+            "unit": "pt",
+            "width": 595.276
+          },
+          "grid_scale": 0.98,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 34.0,
+            "left": 34.0,
+            "right": 34.0,
+            "top": 34.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
+          "tab_placement": "outer_edge",
+          "text_scale": 0.99,
+          "writing_area_scale": 1.04
+        },
+        {
+          "adapter_id": "tablet_4_3.v1",
+          "annotation_spacing": 1.18,
+          "decorations": [
+            "asset.motif.academic-lines.v1"
+          ],
+          "dimensions": {
+            "height": 2048.0,
+            "unit": "px",
+            "width": 1536.0
+          },
+          "grid_scale": 1.08,
+          "header_footer_treatment": "navigation_aware",
+          "margins": {
+            "bottom": 96.0,
+            "left": 112.0,
+            "right": 112.0,
+            "top": 96.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": false,
+          "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.1,
+          "writing_area_scale": 1.12
+        },
+        {
+          "adapter_id": "low_ink.v1",
+          "annotation_spacing": 1.0,
+          "decorations": [],
+          "dimensions": {
+            "height": 792.0,
+            "unit": "pt",
+            "width": 612.0
+          },
+          "grid_scale": 1.0,
+          "header_footer_treatment": "compact",
+          "margins": {
+            "bottom": 36.0,
+            "left": 36.0,
+            "right": 36.0,
+            "top": 36.0
+          },
+          "navigation_visible": true,
+          "print_safe_colors": true,
+          "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
+          "tab_placement": "outer_edge",
+          "text_scale": 1.0,
+          "writing_area_scale": 1.0
+        }
+      ],
+      "adapter_ids": [
+        "us_letter_print.v1",
+        "a4_print.v1",
+        "tablet_4_3.v1",
+        "low_ink.v1"
+      ],
+      "composition_variant": "status_matrix",
+      "content": {
+        "assignment_rows": "Representative assignments",
+        "course": "Course",
+        "deadline": "Deadline",
+        "grade": "Grade",
+        "next_action": "Next action",
+        "status": "Status",
+        "weight": "Weight"
+      },
+      "density_range": [
+        0.62,
+        0.82
+      ],
+      "known_failure_conditions": [
+        "more_than_twenty_assignment_rows",
+        "course_label_longer_than_20_characters"
+      ],
+      "navigation_required": true,
+      "page_id": "page-07-assignment-tracker",
+      "page_role": "assignment_tracker",
+      "qa_policy_id": "assignment_tracker.v1",
+      "regions": [
+        {
+          "bounds": [
+            0.05,
+            0.12,
+            0.9,
+            0.14
+          ],
+          "content_fields": [
+            "status"
+          ],
+          "region_id": "summary_strip",
+          "semantic_role": "status_summary_cards"
+        },
+        {
+          "bounds": [
+            0.05,
+            0.3,
+            0.9,
+            0.62
+          ],
+          "content_fields": [
+            "assignment_rows",
+            "course",
+            "deadline",
+            "weight",
+            "grade",
+            "next_action"
+          ],
+          "region_id": "assignment_table",
+          "semantic_role": "assignment_tracking_matrix"
+        }
+      ],
+      "required_asset_ids": [],
+      "score_basis_points": 8800,
+      "score_components": [
+        {
+          "name": "structural_family",
+          "points": 2400,
+          "rationale": "structural family is supported"
+        },
+        {
+          "name": "niche_relevance",
+          "points": 1600,
+          "rationale": "niche is explicitly supported"
+        },
+        {
+          "name": "format_coverage",
+          "points": 1200,
+          "rationale": "all required formats are supported"
+        },
+        {
+          "name": "design_profile",
+          "points": 1000,
+          "rationale": "design profile is compatible"
+        },
+        {
+          "name": "asset_availability",
+          "points": 800,
+          "rationale": "100% of required approved assets are available"
+        },
+        {
+          "name": "reference_alignment",
+          "points": 800,
+          "rationale": "100% of validated reference patterns are available"
+        },
+        {
+          "name": "historical_qa",
+          "points": 500,
+          "rationale": "historical QA score is 0.500"
+        },
+        {
+          "name": "commercial_presentation",
+          "points": 400,
+          "rationale": "commercial presentation score is 0.500"
+        },
+        {
+          "name": "maturity",
+          "points": 400,
+          "rationale": "template maturity is production"
+        },
+        {
+          "name": "failure_risk",
+          "points": -300,
+          "rationale": "predicted failure risk is 0.200"
+        }
+      ],
+      "semantic_fingerprint": "46117cc10d6f661fd86e54b1a8c48369458b2dcba5d1dfbce4e57053c59b238e",
+      "template_id": "assignment_status_matrix.v1",
+      "title": "Assignment Tracker"
+    }
+  ],
+  "palette": [
+    "#20304A",
+    "#F6F3EA",
+    "#C65945",
+    "#FFFFFF",
+    "#111827"
+  ],
+  "registry_sha256s": {
+    "asset_registry": "55b984f331bde07b7b7c57c3792d59634b93d97db772d910bc1df3e3f90662d2",
+    "brand_policy": "05059b84f0679319149c28ad2554cf5fe611ffc75484a76f29a311937e50f4ca",
+    "content_profiles": "4181710732360a15102c87cf4bba7509e524dd7a3da6cdb014a4fcb257e874f8",
+    "design_profiles": "c7ea816647e2fdcbabbf438422d8b51345a01638a44781e37a6b229b0e000bda",
+    "format_adapters": "3ec72ad9d3e8fb9e7c6b5dd3e25a03440266225b2d319a6076afb736e5621386",
+    "product_families": "cf99afbf623968e78d2c847634f74854b47f21edc125e15b45aa3c1f5e46b927",
+    "reference_pattern_index": "3549bc88474dea0b201bae9d65935d876e4957a817bb23dfad4d8df487670e25",
+    "reference_registry": "6eb686245362ae979317afa0dfc20fd7ebfb989118f941a7878d91985b14c27e",
+    "templates": "b457a5dc43261cca4bc6ea5327321709c0354466c9d3b38de54d1ea12b2bbb10"
+  },
+  "schema_version": "1.0",
+  "score_basis_points": 61600,
+  "scoring_policy_id": "template-ranking.v1",
+  "specification_sha256": "69b2f7d0b0e5f4ef7b8c2b1ebe48c5cf87beb193219ea64324d8fc804a8c1724"
+}

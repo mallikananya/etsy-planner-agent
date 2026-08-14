@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "template_id": "maintenance_chronological_log.v1",
+  "template_type": "page_family",
+  "page_role": "maintenance_log",
+  "semantic_purpose": "Record completed maintenance and make the next due action visible.",
+  "composition_variant": "chronological_log",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "maintenance_entries",
+    "completed_dates",
+    "service_details"
+  ],
+  "optional_content_fields": [
+    "costs",
+    "next_due_dates",
+    "provider"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "maintenance_log",
+      "semantic_role": "chronological_service_log",
+      "required_content_fields": [
+        "maintenance_entries",
+        "completed_dates",
+        "service_details"
+      ],
+      "optional_content_fields": [
+        "costs",
+        "provider"
+      ],
+      "bounds": [
+        0.05,
+        0.14,
+        0.68,
+        0.78
+      ]
+    },
+    {
+      "region_id": "next_due",
+      "semantic_role": "next_due_summary_panel",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "next_due_dates"
+      ],
+      "bounds": [
+        0.76,
+        0.14,
+        0.19,
+        0.78
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.58,
+    0.8
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_twenty_log_entries",
+    "service_detail_longer_than_140_characters"
+  ],
+  "qa_policy_id": "maintenance_log.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/verified_product_manifest.schema.json",
+  "title": "Verified Product Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "manifest_kind", "verification_decision", "product_id",
+    "product_name", "brand_name", "revision", "run_id", "spec_sha256",
+    "artifact_manifest_sha256", "quality_report_sha256", "capabilities",
+    "formats", "pages", "claims", "marketing_asset_ids", "buyer", "demonstrations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "manifest_kind": {"enum": ["verified_product", "verified_product_fixture"]},
+    "verification_decision": {"const": "PASS"},
+    "product_id": {"$ref": "#/$defs/identifier"},
+    "product_name": {"$ref": "#/$defs/nonEmpty"},
+    "brand_name": {"$ref": "#/$defs/nonEmpty"},
+    "revision": {"$ref": "#/$defs/identifier"},
+    "run_id": {"$ref": "#/$defs/identifier"},
+    "spec_sha256": {"$ref": "#/$defs/sha256"},
+    "artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "quality_report_sha256": {"$ref": "#/$defs/sha256"},
+    "capabilities": {"$ref": "#/$defs/uniqueStrings"},
+    "formats": {"$ref": "#/$defs/uniqueStrings"},
+    "marketing_asset_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    },
+    "buyer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audience", "primary_outcome", "niche_terms"],
+      "properties": {
+        "audience": {"$ref": "#/$defs/nonEmpty"},
+        "primary_outcome": {"$ref": "#/$defs/nonEmpty"},
+        "niche_terms": {"$ref": "#/$defs/uniqueStrings"}
+      }
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 400,
+      "items": {"$ref": "#/$defs/page"}
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/claim"}
+    },
+    "demonstrations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/demonstration"}
+    }
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "nonEmpty": {"type": "string", "minLength": 1},
+    "uniqueStrings": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/nonEmpty"}
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id", "page_id", "page_number", "page_role", "template_id",
+        "format_id", "media_type", "relative_path", "sha256", "width", "height",
+        "section_ids", "visible_text"
+      ],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/identifier"},
+        "page_id": {"$ref": "#/$defs/identifier"},
+        "page_number": {"type": "integer", "minimum": 1},
+        "page_role": {"$ref": "#/$defs/identifier"},
+        "template_id": {"$ref": "#/$defs/identifier"},
+        "format_id": {"$ref": "#/$defs/identifier"},
+        "media_type": {"enum": ["image/svg+xml", "image/png"]},
+        "relative_path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "section_ids": {"$ref": "#/$defs/uniqueStrings"},
+        "visible_text": {"$ref": "#/$defs/uniqueStrings"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "claim_id", "supported_capability", "product_revision",
+        "spec_sha256", "artifact_id", "artifact_sha256", "evidence_kind", "page_numbers"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "claim_id": {"$ref": "#/$defs/identifier"},
+        "supported_capability": {"$ref": "#/$defs/identifier"},
+        "product_revision": {"$ref": "#/$defs/identifier"},
+        "spec_sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_id": {"$ref": "#/$defs/identifier"},
+        "artifact_sha256": {"$ref": "#/$defs/sha256"},
+        "evidence_kind": {"$ref": "#/$defs/nonEmpty"},
+        "page_numbers": {
+          "type": "array", "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1}
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "text", "supported_capability", "evidence"],
+      "properties": {
+        "claim_id": {"$ref": "#/$defs/identifier"},
+        "text": {"$ref": "#/$defs/nonEmpty"},
+        "supported_capability": {"$ref": "#/$defs/identifier"},
+        "evidence": {"$ref": "#/$defs/evidence"}
+      }
+    },
+    "demonstration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["demonstration_id", "source_page_id", "sample_content"],
+      "properties": {
+        "demonstration_id": {"$ref": "#/$defs/identifier"},
+        "source_page_id": {"$ref": "#/$defs/identifier"},
+        "sample_content": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "array", "minItems": 1,
+            "items": {"$ref": "#/$defs/nonEmpty"}
+          }
+        }
+      }
+    }
+  }
+}

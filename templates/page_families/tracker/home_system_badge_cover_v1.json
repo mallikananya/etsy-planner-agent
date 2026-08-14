@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "template_id": "home_system_badge_cover.v1",
+  "template_type": "page_family",
+  "page_role": "cover",
+  "semantic_purpose": "Introduce the home-management system with calm hierarchy and clear included categories.",
+  "composition_variant": "system_badge_cover",
+  "maturity": "production",
+  "supported_product_families": [
+    "tracker_and_log"
+  ],
+  "supported_niches": [
+    "home_management"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "product_title",
+    "system_promise",
+    "category_labels"
+  ],
+  "optional_content_fields": [
+    "subtitle"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "title_block",
+      "semantic_role": "warm_home_title_block",
+      "required_content_fields": [
+        "product_title",
+        "system_promise"
+      ],
+      "optional_content_fields": [
+        "subtitle"
+      ],
+      "bounds": [
+        0.08,
+        0.13,
+        0.84,
+        0.45
+      ]
+    },
+    {
+      "region_id": "category_badges",
+      "semantic_role": "system_category_badges",
+      "required_content_fields": [
+        "category_labels"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.08,
+        0.66,
+        0.84,
+        0.17
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.24,
+    0.44
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "start"
+  ],
+  "known_failure_conditions": [
+    "more_than_six_category_labels",
+    "product_title_longer_than_46_characters"
+  ],
+  "qa_policy_id": "cover.v1",
+  "validated_reference_patterns": [
+    "quick_scan_status_visibility"
+  ],
+  "compatible_design_profiles": [
+    "warm_home_management.v1"
+  ],
+  "compatible_mockups": [
+    "tablet_hero",
+    "digital_print_comparison",
+    "page_cascade"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

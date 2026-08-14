@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0",
+  "template_id": "semester_milestone_lane.v1",
+  "template_type": "page_family",
+  "page_role": "semester_overview",
+  "semantic_purpose": "Balance course load, milestones, and important dates across one semester.",
+  "composition_variant": "milestone_lane",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "semester_label",
+    "course_labels",
+    "milestones",
+    "important_dates"
+  ],
+  "optional_content_fields": [
+    "semester_goals"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "course_panel",
+      "semantic_role": "course_load_columns",
+      "required_content_fields": [
+        "semester_label",
+        "course_labels"
+      ],
+      "optional_content_fields": [
+        "semester_goals"
+      ],
+      "bounds": [
+        0.05,
+        0.14,
+        0.35,
+        0.78
+      ]
+    },
+    {
+      "region_id": "milestone_lane",
+      "semantic_role": "chronological_milestone_lanes",
+      "required_content_fields": [
+        "milestones",
+        "important_dates"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.43,
+        0.14,
+        0.52,
+        0.78
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.52,
+    0.74
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "semester_label"
+  ],
+  "known_failure_conditions": [
+    "more_than_eight_courses",
+    "more_than_twenty_four_milestones"
+  ],
+  "qa_policy_id": "semester_overview.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "template_id": "visual_direction_decision_board.v1",
+  "template_type": "page_family",
+  "page_role": "visual_direction_checklist",
+  "semantic_purpose": "Turn visual-direction choices into a coherent, reviewable decision checklist.",
+  "composition_variant": "decision_board",
+  "maturity": "production",
+  "supported_product_families": [
+    "guided_workbook"
+  ],
+  "supported_niches": [
+    "small_business_branding"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "visual_principles",
+    "palette_criteria",
+    "typography_criteria",
+    "image_criteria"
+  ],
+  "optional_content_fields": [
+    "decisions",
+    "open_questions"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "criteria_list",
+      "semantic_role": "grouped_visual_checklist",
+      "required_content_fields": [
+        "visual_principles",
+        "palette_criteria",
+        "typography_criteria",
+        "image_criteria"
+      ],
+      "optional_content_fields": [
+        "open_questions"
+      ],
+      "bounds": [
+        0.05,
+        0.13,
+        0.52,
+        0.8
+      ]
+    },
+    {
+      "region_id": "decision_board",
+      "semantic_role": "visual_decision_summary",
+      "required_content_fields": [],
+      "optional_content_fields": [
+        "decisions"
+      ],
+      "bounds": [
+        0.61,
+        0.13,
+        0.34,
+        0.8
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.5,
+    0.72
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_twenty_criteria",
+    "criterion_longer_than_120_characters"
+  ],
+  "qa_policy_id": "visual_direction_checklist.v1",
+  "validated_reference_patterns": [
+    "guided_progression_visibility"
+  ],
+  "compatible_design_profiles": [
+    "modern_business.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "revision": "r1",
+  "purpose": "foundation_fixture",
+  "identity": {
+    "product_id": "minimal-multiformat",
+    "product_name": "Minimal Multiformat Planner",
+    "brand_name": "Fixture Studio"
+  },
+  "declared_page_count": 2,
+  "formats": [
+    {
+      "format_id": "a4",
+      "media_type": "application/pdf",
+      "page_size_id": "a4"
+    },
+    {
+      "format_id": "us-letter",
+      "media_type": "application/pdf",
+      "page_size_id": "letter"
+    }
+  ],
+  "inventory": [
+    {
+      "page": {
+        "page_id": "overview",
+        "page_type": "overview",
+        "title": "Overview",
+        "subtitle": "Plan the week at a glance.",
+        "sections": [
+          {
+            "section_id": "priorities",
+            "section_type": "checkbox_list",
+            "title": "Priorities",
+            "fields": {"count": 3}
+          }
+        ],
+        "metadata": {"fixture_role": "source"}
+      },
+      "repeat": 1
+    },
+    {
+      "page": {
+        "page_id": "notes",
+        "page_type": "notes",
+        "title": "Notes",
+        "subtitle": null,
+        "sections": [
+          {
+            "section_id": "writing-area",
+            "section_type": "writing_lines",
+            "title": "Notes",
+            "fields": {"line_count": 12}
+          }
+        ],
+        "metadata": {"fixture_role": "target"}
+      },
+      "repeat": 1
+    }
+  ],
+  "theme": {
+    "theme_id": "fixture-neutral",
+    "colors": {"background": "#ffffff", "text": "#222222"},
+    "spacing": {"page_margin": 48}
+  },
+  "capabilities": ["pdf_export", "internal_navigation"],
+  "navigation": [
+    {
+      "source_page_id": "overview",
+      "target_page_id": "notes",
+      "bounds": [0.72, 0.9, 0.2, 0.06],
+      "label": "Open notes"
+    }
+  ],
+  "requested_claim_ids": ["printable", "hyperlinked_pdf"],
+  "assets": []
+}

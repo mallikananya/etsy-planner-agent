@@ -1,18 +1,8 @@
 # Etsy Planner Agent
 
-Etsy Planner Agent is a local-first generation pipeline for deterministic, printable Etsy planner products. The first phase focuses on clean architecture, reusable specs, reusable themes, and export foundations.
+This repository now includes the **approval-gated Etsy release foundation**. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, Phase 3 deterministic design resolution, Phase 5 fixture-safe marketing, Phase 6 bounded multi-job scheduling, and Phase 7 immutable release validation plus resumable Etsy draft operations.
 
-See [docs/PRD.md](docs/PRD.md) for the product requirements and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the phased build plan.
-
-## Current Scope
-
-- Declarative bundle and page specs
-- Reusable theme definitions
-- Layout primitives separated from rendering
-- Deterministic PDF and PNG preview export using built-in Python only
-- Predictable output folders and manifests
-- Market-aware niche selection from live trend signal files
-- Listing assets, SEO metadata, Etsy draft payloads, and preflight checks
+Phase 4's verified customer-product compiler is not present yet. Phase 6 therefore still ends fixture jobs at a genuine release escalation. Phase 7 is verified with a synthetic, explicitly addressed release fixture and a closed mock Etsy client. No real Etsy draft or live listing is created by repository verification.
 
 ## Setup
 
@@ -21,307 +11,182 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip setuptools wheel
 python -m pip install -e ".[dev]"
-cp .env.example .env
 ```
 
-Secrets belong in `.env` only. Never commit `.env`.
+Secrets belong in `.env` only. Never commit `.env` or generated customer assets.
 
-## Generate The Sample Bundle
+## Public commands
+
+Validate the canonical fixture:
 
 ```bash
-python -m planner_generator.cli.main build-bundle \
-  --bundle specs/bundles/wellness_starter.json \
-  --theme themes/minimal_neutral.json \
-  --output output
+planner-generator validate-product-spec \
+  --spec tests/fixtures/product_specs/minimal_multiformat.json
 ```
 
-Another compact bundle exercises the expanded reusable component library:
+Render the two-page, two-format smoke fixture to a temporary location:
 
 ```bash
-python -m planner_generator.cli.main build-bundle \
-  --bundle specs/bundles/component_showcase.json \
-  --theme themes/muted_luxury.json \
-  --output output
+output_dir="$(mktemp -d)"
+planner-generator render-foundation-fixture \
+  --spec tests/fixtures/product_specs/minimal_multiformat.json \
+  --output "$output_dir"
 ```
 
-Available starter themes:
+The render creates isolated paths of the form:
 
 ```text
-themes/minimal_neutral.json
-themes/soft_feminine.json
-themes/muted_luxury.json
-themes/academic_pastel.json
-themes/cozy_productivity.json
-themes/elegant_monochrome.json
-themes/earthy_olive.json
-themes/lavender_charcoal.json
-themes/navy_mist.json
+<output>/<product-id>/revisions/<revision>/runs/<run-id>/
+  canonical/pdf/<format>/product.pdf
+  canonical/previews/<format>/page-0001.png
+  review/minimal-contact-sheet.png
+  manifests/artifact-manifest.json
+  manifests/quality-report.json
+  workflow/state.json
 ```
 
-The sample writes complete joined customer PDFs, individual page PDFs, a ZIP package, PNG previews, a manifest, and starter listing metadata under:
+Previews are exact rasters of canonical PDF pages. Their manifest records bind the source PDF hash and one-based page number. Ambiguous asset licensing, contradictory page counts, unsupported claims, and render failures are hard failures.
 
-```text
-output/wellness_starter/
-```
-
-The ZIP exists because Etsy digital products often need a tidy customer download package. Buyers should still receive the complete joined PDF as the primary file; the individual PDFs are included for flexible printing and page replacement.
-
-The bundle manifest includes explicit Etsy upload planning fields:
-
-- `primary_customer_files`
-- `preview_files`
-- `zip_file`
-- `market_brief`
-- `product_concept`
-- `differentiation_brief`
-- `listing_upgrade_path`
-- `pricing_strategy`
-- `customer_objection_coverage`
-- `etsy_upload`
-- `file_details`
-
-Listing metadata also includes buyer-objection coverage for digital delivery, file type, paper sizes, printing, iPad use, editability, included pages, download access, and support guidance. These answers are inserted into the Etsy description so buyers can understand exactly what they are purchasing.
-
-Pricing strategy is generated with every bundle and variation. It includes:
-
-- Recommended offer tier: mini, full bundle, or premium bundle
-- Recommended Etsy price
-- Launch-sale price
-- Anchor price for future sale positioning
-- Mini/full/premium price options
-- Rationale tied to page count, market score, buyer persona, and positioning
-- Etsy autofill fields for `price`, `quantity`, `who_made`, `when_made`, and listing `type`
-
-You can review pricing in these generated files:
-
-```text
-output/<bundle_id>/listing/metadata.json
-output/<bundle_id>/manifest.json
-output/<bundle_id>/listing/etsy_draft_payload.json
-output/variations/variation_manifest.json
-```
-
-When `prepare-etsy-draft` creates the payload, it writes the generated recommended price into `price`. When `submit-etsy-draft --mode live` creates the Etsy draft listing, that generated `price` is sent to Etsy automatically. If you set `ETSY_PRICE` in `.env`, that value intentionally overrides the generated price.
-
-The reusable page library includes niche-specific components the market selector can pull into generated bundles:
-
-```text
-adhd_task_dump
-assignment_tracker
-brain_dump
-budget_snapshot
-cleaning_reset
-content_planner
-deadline_tracker
-goal_planner
-gratitude_journal
-monthly_overview
-nervous_system_reset
-payday_planner
-sunday_reset
-workout_wellness_tracker
-```
-
-## Build From Current Etsy Trend Signals
-
-For a hands-off run before the Etsy API key is approved, let the bot fetch public Etsy related-search signals, rank them, generate the product concept, dynamically select/reframe planner pages, and write Etsy-ready assets:
+Validate the data-driven reference source file without retrieving anything:
 
 ```bash
-python -m planner_generator.cli.main build-bundle \
-  --bundle specs/bundles/wellness_starter.json \
-  --theme themes/minimal_neutral.json \
-  --discover-market-trends \
-  --output output
+planner-generator validate-reference-corpus \
+  --sources specs/references/sources.yaml
 ```
 
-You can also save the discovered signals for review:
+Build reference intelligence either from confined offline snapshots or through the pinned public-HTTPS retriever:
 
 ```bash
-python -m planner_generator.cli.main discover-market-trends \
-  --output output/current_etsy_signals.json
+planner-generator build-reference-intelligence \
+  --sources tests/reference_corpus/fixtures/phase2_sources.yaml \
+  --snapshot-map tests/reference_corpus/fixtures/snapshot_map.json \
+  --snapshot-root tests/reference_corpus/fixtures \
+  --retrieved-on 2026-08-03 \
+  --output "$(mktemp -d)"
+
+planner-generator validate-asset-registry \
+  --registry specs/assets/registry.json
 ```
 
-Preview the chosen niche and product concept:
+The first command writes a hash-bound `reference-registry.json` and generates all four corpus documents. Reference HTML and image bytes are discarded after analysis; only bounded retrieval metadata and SHA-256 image evidence remain. Live retrieval uses direct, DNS-pinned HTTPS with SSRF, redirect, media-type, response-size, and image-count limits.
+
+Validate the complete Phase 3 registry graph, including exact asset bytes and reference-pattern evidence:
 
 ```bash
-python -m planner_generator.cli.main analyze-market-signals \
-  --bundle specs/bundles/wellness_starter.json \
-  --discover-market-trends
+planner-generator validate-design-platform
 ```
 
-Build several ranked bundle variations from the same live trend discovery. Each variation gets its own niche, theme recommendation, product concept, differentiation brief, export folder, and manifest:
+Resolve the checked-in academic sample and render only its representative candidate pages:
 
 ```bash
-python -m planner_generator.cli.main build-bundle-variations \
-  --bundle specs/bundles/wellness_starter.json \
-  --themes themes \
-  --discover-market-trends \
-  --max-variations 4 \
-  --output output/variations
+output_dir="$(mktemp -d)"
+planner-generator render-design-samples \
+  --spec tests/fixtures/product_specs/phase3_academic_sample.json \
+  --output "$output_dir"
 ```
 
-The variation manifest is written to:
+The sample run writes a hash-bound resolved plan, explainable selection report, seven SVG samples (including distinct A4, tablet, and low-ink adaptations), their exact-byte manifest, and a minimal SVG contact sheet under the product/revision/run path. Template failure conditions and bounded-density checks can reject a candidate and trigger deterministic fallback. It writes no PDFs, ZIPs, campaign images, listing copy, marketplace payloads, or Etsy drafts.
 
-```text
-output/variations/variation_manifest.json
-```
-
-## Build From Imported Market Signals
-
-While the Etsy API key is pending, feed the generator a JSON file from current Etsy research, ads data, keyword tools, or manual trend notes. The code ranks those signals at build time and uses the selected niche brief for the listing title, description, tags, manifest, listing visuals, and listing upgrade path.
-
-```json
-{
-  "signals": [
-    {
-      "phrase": "corporate girl reset",
-      "source": "etsy_search",
-      "score": 4,
-      "search_volume": 2200,
-      "growth": 1.1,
-      "competition": 30,
-      "conversion_intent": 1.5,
-      "keywords": ["corporate girl", "work reset", "career planner"],
-      "buyer_phrases": ["corporate girl reset planner", "work week reset printable"],
-      "visual_keywords": ["desk setup", "laptop", "coffee"],
-      "page_focus": ["weekly priorities", "habit reset", "brain dump"]
-    }
-  ]
-}
-```
-
-Preview the selected niche and product concept:
+Validate the lightweight Phase 5 input and build a local listing package:
 
 ```bash
-python -m planner_generator.cli.main analyze-market-signals \
-  --bundle specs/bundles/wellness_starter.json \
-  --market-signals current_etsy_signals.json
+planner-generator validate-marketing-input \
+  --manifest tests/fixtures/marketing_studio/verified-product-manifest.json
+
+output_dir="$(mktemp -d)"
+planner-generator build-listing-package \
+  --manifest tests/fixtures/marketing_studio/verified-product-manifest.json \
+  --output "$output_dir" \
+  --run-id phase5-smoke
 ```
 
-Build the bundle and Etsy-ready assets from those current signals:
+The build creates demonstrations, traceable mockups, an ordered carousel, exactly 13 tags, listing copy, pricing/category recommendations, claim/copy/visual/license/Etsy QA reports, contact sheets, gallery and mobile simulations, and a local showroom. Every slide claim is bound to the exact canonical page shown in its proof. The final listing-package manifest is written last and only after a deterministic PASS. No network or publication code is reachable from this entrypoint.
+
+Validate and run the representative Phase 6 opportunity batch:
 
 ```bash
-python -m planner_generator.cli.main build-bundle \
-  --bundle specs/bundles/wellness_starter.json \
-  --theme themes/minimal_neutral.json \
-  --market-signals current_etsy_signals.json \
-  --output output
+planner-generator validate-orchestration-config \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json
+
+output_dir="$(mktemp -d)"
+planner-generator run-orchestration-batch \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json \
+  --output "$output_dir" \
+  --batch-id phase6-smoke
 ```
 
-Build ranked variations from an imported signal file:
+The configured queue evaluates three opportunities, rejects the unsafe unlicensed/reference-conflicted candidate before generation, and runs two isolated fixture jobs concurrently. Each selected job records immutable transitions, exact artifact hashes, explicit retry state, a compact review package, and operational metrics. Both smoke jobs end in `NEEDS_OPERATOR_REVIEW` with `missing_phase4_verified_product`; this is the correct release-gate outcome until Phase 4 exists.
+
+Operator feedback creates a new immutable revision history. Run that exact history without directory discovery:
 
 ```bash
-python -m planner_generator.cli.main build-bundle-variations \
-  --bundle specs/bundles/wellness_starter.json \
-  --themes themes \
-  --market-signals current_etsy_signals.json \
-  --max-variations 4 \
-  --output output/variations
+planner-generator run-orchestration-revision \
+  --policy specs/orchestration/daily_policy.json \
+  --opportunities tests/fixtures/orchestration/opportunities.json \
+  --history <revision-job-history.json> \
+  --parent-history <revision-requested-parent-history.json> \
+  --output <same-output-root>
 ```
 
-## Run Tests
+Validate or simulate an exact Phase 7 release candidate:
+
+```bash
+planner-generator validate-release-candidate \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --output <preflight-report.json>
+
+planner-generator simulate-etsy-release \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --output "$(mktemp -d)"
+```
+
+Simulation writes an append-only operation journal, a hash-bound draft receipt, and a compact internal draft-review page. It performs no network request and cannot publish. Real operations are isolated under `planner-generator etsy`: `create-draft` requires `--confirm-create-draft`, while `publish` separately requires `--confirm-live`, the exact draft receipt, a current approval record, the exact artifact root, and a current data-driven Etsy capability snapshot. See [the Phase 7 release guide](docs/PHASE7_RELEASE.md).
+
+## Canonical architecture
+
+- `product_specification/` owns accepted identity, inventory, formats, capabilities, and revision.
+- `artifacts/` owns deterministic run paths, SHA-256 records, and manifests.
+- `product_compiler/` exposes the sole public `compile_product` entrypoint.
+- `quality/` owns deterministic policy outcomes and hash-bound claim evidence.
+- `reference_corpus/` retrieves and analyzes data-driven links while separating product observations from campaign observations.
+- `assets/` owns acquisition, generated provenance, license evidence, usage scopes, immutable registry records, and pre-render policy gates.
+- `product_families/` owns behavior, required roles, navigation expectations, format support, and variant rules without niche aesthetics.
+- `content_profiles/` owns buyer jobs, vocabulary, required roles, objections, prohibited claims, and evidence-pattern IDs.
+- `creative_system/` owns the Atelier Aurelia parent policy plus collection-level typography, palettes, grids, and approved motif references.
+- `templates/` owns declarative page compositions, compatibility, maturity, and versioned integer-basis-point ranking.
+- `format_adapters/` owns semantic-preserving Letter, A4, tablet 4:3, and low-ink adaptations.
+- `product_design/` is the sole cross-domain Phase 3 resolver, fallback selector, report writer, and bounded sample-rendering surface.
+- `demonstrations/` adds sample-content overlays only to sections already present in an exact verified page.
+- `mockups/` composes local deterministic scenes from exact verified pages or declared demonstrations.
+- `campaign/` is the sole public Phase 5 entrypoint and owns verified input loading, storyboards, carousel rendering, reports, and package publication.
+- `copy/` derives identity-preserving copy, 13 tags, compatibility text, and policy-based pricing only from verified product truth.
+- `visual_quality/` evaluates claim/proof provenance, message bounds, thumbnail safety, text-ledger agreement, and composition duplication.
+- `revision/` owns bounded deterministic retry, escalation, and block behavior.
+- `opportunities/` owns explainable integer scoring, hard admission gates, and deterministic daily selection.
+- `orchestration/` owns isolated job paths, immutable lifecycle transitions, dependency-aware retry, bounded concurrency, resume, and the fixture-safe stage runner.
+- `final_review/` owns Phase 6 compact release-review packages and hash-locked approve, reject, and request-revision decisions. Approval reopens every required artifact through its exact run root and verifies the recorded SHA-256.
+- `observability/` derives bounded operational metrics from immutable job projections without storing private copy or credentials.
+- `release/` owns the closed `ReleaseCandidate`, exact-byte preflight, approval decisions, and receipt contracts.
+- `publishing/etsy/` owns current capability snapshots, runtime-only credentials, append-only operation journals, resumable draft submission, remote comparison, and explicit publication.
+- `review/` owns the compact internal Etsy draft review and exports the canonical approve/reject/request-revision contracts.
+- `workflow/` resolves one product context used by rendering and artifact publication.
+
+Reference media is evidence only and can never be promoted to a product asset. External assets require verified source and license evidence, zero paid cost, compatible commercial/redistribution rights, technical approval, and an explicit usage scope. AI and code-generated assets use hash-bound provenance and may only supply visual layers; required text remains deterministic. AI output without captured provider-license evidence is rejected, and AI output with that evidence still requires originality and protected-brand review.
+
+Market and SEO modules may suggest opportunities, but they cannot change accepted product identity. Compiler and renderer modules do not import market, SEO, listing, campaign, or Etsy packages.
+
+The old bundle generator, hard-coded product generator, fixed listing carousel/copy pipelines, arbitrary-payload Etsy submission, global showroom discovery, and mutable completion-flag workflow have been removed. `planner_specs` and `theme_engine` remain temporary inputs only for the Phase 1 adapter and low-level renderer; Phase 3 and the marketplace release path cannot import them.
+
+## Test and verify
 
 ```bash
 python -m pytest
+python -m pytest --cov --cov-report=term-missing
+ruff check src tests
 ```
 
-## Batch Build
-
-```bash
-python -m planner_generator.cli.main build-all \
-  --bundles specs/bundles \
-  --themes themes \
-  --output output/batch
-```
-
-This renders every bundle/theme combination and writes `batch_manifest.json` in the batch output folder.
-
-## Prepare An Etsy Draft Payload
-
-```bash
-python -m planner_generator.cli.main prepare-etsy-draft \
-  --manifest output/wellness_starter/manifest.json
-```
-
-This writes a local draft payload. It does not call Etsy, upload files, or publish anything.
-
-## Dry-Run Etsy Submission
-
-```bash
-python -m planner_generator.cli.main submit-etsy-draft \
-  --payload output/wellness_starter/listing/etsy_draft_payload.json \
-  --mode dry-run
-```
-
-Live mode is intentionally a separate explicit step and requires Etsy environment variables. It creates a draft listing only, uploads the planned listing images and digital files, and writes an Etsy review handoff into `etsy_submission_report.json`.
-
-The handoff tells you to review the listing directly in Etsy Shop Manager under Listings > Drafts. The bot autofills the draft, but final approval happens in Etsy and publishing is never automatic.
-
-## Etsy Preflight
-
-Before live draft submission, validate credentials, payload shape, upload counts, and local files:
-
-```bash
-python -m planner_generator.cli.main etsy-preflight \
-  --payload output/wellness_starter/listing/etsy_draft_payload.json
-```
-
-## Connect Etsy OAuth
-
-Start the Etsy OAuth PKCE flow:
-
-```bash
-python -m planner_generator.cli.main etsy-auth-start \
-  --redirect-uri "http://localhost:8080/callback"
-```
-
-Open the printed URL, approve access, and copy the `code` query parameter from Etsy's redirect URL. Then finish the flow:
-
-```bash
-python -m planner_generator.cli.main etsy-auth-finish \
-  --code "PASTE_RETURNED_CODE"
-```
-
-The command writes tokens under `.etsy/` and prints `.env` lines to add locally. `.etsy/` and `.env` are ignored by git.
-
-Refresh an access token:
-
-```bash
-python -m planner_generator.cli.main refresh-etsy-token
-```
-
-Choose a local taxonomy candidate:
-
-```bash
-python -m planner_generator.cli.main etsy-taxonomy-search --query planner
-python -m planner_generator.cli.main etsy-taxonomy-select --taxonomy-id 2078
-```
-
-Always confirm the taxonomy in Etsy before live listing creation.
-
-Look up your Etsy shop after OAuth succeeds:
-
-```bash
-python -m planner_generator.cli.main etsy-shop-lookup
-```
-
-The command writes `.etsy/shop_selection.json` and prints `ETSY_SHOP_ID=...` for your local `.env`.
-
-## Architecture
-
-```text
-planner_specs      Declarative content and bundle definitions
-theme_engine       Reusable color, typography, and spacing decisions
-layout_engine      Page sizing, margins, and section placement
-rendering          Deterministic drawing primitives and PDF output
-product_generation Functional planner PDFs, page PDFs, product previews, and customer ZIPs
-exports            Pipeline orchestration and bundle manifests
-packaging          ZIP assembly and bundle manifests
-market_intelligence Live trend signal ranking and niche brief creation
-listing_assets     Etsy listing metadata and dedicated marketing carousel graphics
-seo                Metadata and tag generation foundations
-etsy_integration   Future draft listing API boundary
-cli                Operator-friendly commands
-```
-
-The guiding rule: product generation and Etsy listing image generation are separate pipelines. Product generation optimizes for usable planner files, clean typography, print quality, and functional organization. Etsy listing image generation optimizes for campaign-style marketing graphics, aspirational positioning, staged mockups, editorial typography, and conversion.
+Phase details live in [docs/PRD.md](docs/PRD.md), [docs/WORKFLOW.md](docs/WORKFLOW.md), and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md). Reference provenance and quality expectations live under [docs/references](docs/references).

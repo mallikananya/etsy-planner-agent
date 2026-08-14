@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.local/product_specification.schema.json",
+  "title": "Product Specification",
+  "description": "Versioned canonical contract for a deterministic digital product render.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "purpose",
+    "identity",
+    "declared_page_count",
+    "formats",
+    "inventory",
+    "theme",
+    "capabilities",
+    "navigation",
+    "requested_claim_ids",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "revision": {"$ref": "#/$defs/identifier"},
+    "purpose": {"enum": ["foundation_fixture", "production", "test"]},
+    "identity": {"$ref": "#/$defs/identity"},
+    "declared_page_count": {"type": "integer", "minimum": 1, "maximum": 200},
+    "formats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/outputFormat"}
+    },
+    "inventory": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {"$ref": "#/$defs/inventoryEntry"}
+    },
+    "theme": {"type": "object"},
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "fillable_pdf",
+          "high_resolution_png",
+          "hyperlinked_pdf",
+          "internal_navigation",
+          "jpeg_export",
+          "multi_format_export",
+          "pdf_export",
+          "png_export",
+          "printable_pdf"
+        ]
+      }
+    },
+    "navigation": {
+      "type": "array",
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/navigationLink"}
+    },
+    "requested_claim_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "digital_download",
+          "fillable_pdf",
+          "high_resolution",
+          "hyperlinked",
+          "hyperlinked_pdf",
+          "instant_download",
+          "multi_format",
+          "original_design",
+          "printable"
+        ]
+      }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/assetInput"}
+    },
+    "design_intent": {
+      "oneOf": [
+        {"$ref": "#/$defs/designIntent"},
+        {"type": "null"}
+      ]
+    }
+  },
+  "allOf": [
+    {"$ref": "#/$defs/claimPrintableRequiresCapability"},
+    {"$ref": "#/$defs/claimHyperlinkedRequiresCapability"},
+    {"$ref": "#/$defs/claimFillableRequiresCapability"},
+    {"$ref": "#/$defs/claimHighResolutionRequiresCapability"},
+    {"$ref": "#/$defs/claimMultiFormatRequiresCapability"}
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_id", "product_name", "brand_name"],
+      "properties": {
+        "product_id": {"$ref": "#/$defs/identifier"},
+        "product_name": {"type": "string", "minLength": 1},
+        "brand_name": {"type": "string", "minLength": 1}
+      }
+    },
+    "outputFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format_id", "media_type", "page_size_id"],
+      "properties": {
+        "format_id": {"$ref": "#/$defs/identifier"},
+        "media_type": {"const": "application/pdf"},
+        "page_size_id": {"enum": ["a4", "letter", "tablet_4_3"]}
+      }
+    },
+    "designIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_family_id",
+        "niche_profile_id",
+        "preferred_design_profile_ids",
+        "format_adapter_ids",
+        "autonomous"
+      ],
+      "properties": {
+        "product_family_id": {"$ref": "#/$defs/identifier"},
+        "niche_profile_id": {"$ref": "#/$defs/identifier"},
+        "preferred_design_profile_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "format_adapter_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        },
+        "autonomous": {"type": "boolean"}
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section_id", "section_type", "title", "fields"],
+      "properties": {
+        "section_id": {"$ref": "#/$defs/identifier"},
+        "section_type": {"$ref": "#/$defs/identifier"},
+        "title": {"type": "string"},
+        "fields": {"type": "object"}
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page_id", "page_type", "title", "subtitle", "sections", "metadata"],
+      "properties": {
+        "page_id": {"$ref": "#/$defs/identifier"},
+        "page_type": {"$ref": "#/$defs/identifier"},
+        "title": {"type": "string", "minLength": 1},
+        "subtitle": {"type": ["string", "null"]},
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/section"}
+        },
+        "metadata": {"type": "object"}
+      }
+    },
+    "inventoryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "repeat"],
+      "properties": {
+        "page": {"$ref": "#/$defs/page"},
+        "repeat": {"type": "integer", "minimum": 1, "maximum": 200}
+      }
+    },
+    "navigationLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_page_id", "target_page_id", "bounds", "label"],
+      "properties": {
+        "source_page_id": {"$ref": "#/$defs/identifier"},
+        "target_page_id": {"$ref": "#/$defs/identifier"},
+        "bounds": {
+          "type": "array",
+          "description": "Normalized page coordinates: x, y, width, height; each value is relative to the page size.",
+          "prefixItems": [
+            {"type": "number", "minimum": 0, "maximum": 1},
+            {"type": "number", "minimum": 0, "maximum": 1},
+            {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+          ],
+          "items": false,
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "label": {"type": "string", "minLength": 1}
+      }
+    },
+    "assetInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "path", "origin", "license"],
+      "properties": {
+        "asset_id": {"$ref": "#/$defs/identifier"},
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "not": {"pattern": "(?:^/|^\\.\\.(?:/|$)|(?:^|/)\\.\\.(?:/|$)|\\\\)"}
+        },
+        "origin": {"type": "string", "minLength": 1},
+        "license": {
+          "enum": [
+            "Apache-2.0",
+            "BSD-2-Clause",
+            "BSD-3-Clause",
+            "CC-BY-4.0",
+            "CC0-1.0",
+            "MIT",
+            "OFL-1.1",
+            "generated",
+            "owned",
+            "proprietary"
+          ]
+        },
+        "usage_scope": {
+          "enum": [
+            "customer_file_redistributed",
+            "product_embedded",
+            "marketing_only",
+            "source_only"
+          ]
+        }
+      }
+    },
+    "claimPrintableRequiresCapability": {
+      "if": {"properties": {"requested_claim_ids": {"contains": {"const": "printable"}}}},
+      "then": {
+        "properties": {
+          "capabilities": {
+            "contains": {"enum": ["printable_pdf", "pdf_export"]}
+          }
+        }
+      }
+    },
+    "claimHyperlinkedRequiresCapability": {
+      "if": {
+        "properties": {
+          "requested_claim_ids": {
+            "contains": {"enum": ["hyperlinked", "hyperlinked_pdf"]}
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capabilities": {
+            "contains": {"enum": ["hyperlinked_pdf", "internal_navigation"]}
+          }
+        }
+      }
+    },
+    "claimFillableRequiresCapability": {
+      "if": {"properties": {"requested_claim_ids": {"contains": {"const": "fillable_pdf"}}}},
+      "then": {"properties": {"capabilities": {"contains": {"const": "fillable_pdf"}}}}
+    },
+    "claimHighResolutionRequiresCapability": {
+      "if": {"properties": {"requested_claim_ids": {"contains": {"const": "high_resolution"}}}},
+      "then": {"properties": {"capabilities": {"contains": {"const": "high_resolution_png"}}}}
+    },
+    "claimMultiFormatRequiresCapability": {
+      "if": {"properties": {"requested_claim_ids": {"contains": {"const": "multi_format"}}}},
+      "then": {"properties": {"capabilities": {"contains": {"const": "multi_format_export"}}}}
+    }
+  }
+}

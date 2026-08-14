@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "template_id": "monthly_academic_deadline_calendar.v1",
+  "template_type": "page_family",
+  "page_role": "monthly_calendar",
+  "semantic_purpose": "Coordinate dated month structure with deadline visibility and academic priorities.",
+  "composition_variant": "deadline_calendar",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "month_label",
+    "weekday_labels",
+    "calendar_dates",
+    "deadlines"
+  ],
+  "optional_content_fields": [
+    "monthly_priorities",
+    "notes"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "calendar",
+      "semantic_role": "seven_column_calendar_grid",
+      "required_content_fields": [
+        "weekday_labels",
+        "calendar_dates"
+      ],
+      "optional_content_fields": [
+        "notes"
+      ],
+      "bounds": [
+        0.05,
+        0.17,
+        0.7,
+        0.76
+      ]
+    },
+    {
+      "region_id": "deadline_rail",
+      "semantic_role": "deadline_sidebar",
+      "required_content_fields": [
+        "month_label",
+        "deadlines"
+      ],
+      "optional_content_fields": [
+        "monthly_priorities"
+      ],
+      "bounds": [
+        0.77,
+        0.11,
+        0.18,
+        0.82
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.58,
+    0.78
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "month_label",
+    "calendar_dates"
+  ],
+  "known_failure_conditions": [
+    "more_than_six_calendar_rows",
+    "more_than_ten_deadlines"
+  ],
+  "qa_policy_id": "monthly_calendar.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "tablet_hero",
+    "navigation_demonstration",
+    "page_cascade"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

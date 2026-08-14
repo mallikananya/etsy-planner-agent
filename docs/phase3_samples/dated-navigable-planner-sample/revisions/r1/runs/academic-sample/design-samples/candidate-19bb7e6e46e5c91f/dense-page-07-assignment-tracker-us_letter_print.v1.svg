@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="932" viewBox="0 0 720 932" data-source-width="612.0" data-source-height="792.0" data-source-unit="pt">
+<rect width="100%" height="100%" fill="#F6F3EA"/>
+<rect x="42.4" y="42.4" width="635.3" height="847.3" rx="12" fill="none" stroke="#20304A" stroke-width="2"/>
+<text x="48" y="62" font-family="Arial, sans-serif" font-size="13" letter-spacing="2" fill="#C65945">DENSE</text>
+<text x="48" y="102" font-family="Georgia, serif" font-size="30" fill="#20304A">Assignment Tracker</text>
+<text x="48" y="130" font-family="Arial, sans-serif" font-size="13" fill="#20304A">assignment_status_matrix.v1 · us_letter_print.v1</text>
+<text x="48" y="150" font-family="Arial, sans-serif" font-size="10" fill="#20304A">Canonical Content · compact · outer_edge</text>
+<image x="624" y="42" width="48" height="48" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABU0lEQVR42tWZQQ7CMAwE9x88g9fwE77Ia7ghbqAiFSGLOrHTbNcHX7fxtFEyNU7ny2up5+Oerq2M++36qZGMrVqzEX1Q9KGt7BGA3wZYtPZa+G8GmLSW2vuTBZPWUplP1VsHmLSy+81bB5i0ok30AASTVm8TkTcPJq1WdiYDTFpb2SMZYNLy9lp2v4FJy2s+2sSaASatVvM92TYDTFrZa4eXASatzH5rZYBJa8Z5Aiat6MJ73jKYtGZIEZi0ZkgRqimkKzQVFNIepqimkPaaj2oKaQGhmkK6v1UqKOTf3yqVFNIVmgoK2TwH1BWy6yBTVshuoVFVyJDQKCpkWGjUFDIlNEoKmRYaFYUcEhoFhRz2gaMVcqrQHCFFqKaQzQmNukJ2TWiUFTI0oVFUyNCERlEhwxMaNYVMTWiUFNJmo5pC2mxUU0h7zUc1hbTXfFRTSJv9BmZ/7zq0YcVOAAAAAElFTkSuQmCC"/>
+<rect x="74.1" y="144.0" width="571.8" height="118.6" rx="8" fill="#C65945" fill-opacity="0.10" stroke="#20304A" stroke-width="2"/>
+<text x="84.1" y="168.0" font-family="Arial, sans-serif" font-size="15.0" fill="#20304A">Status Summary Cards</text>
+<text x="84.1" y="181.0" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Status: Status</text>
+<rect x="74.1" y="296.5" width="571.8" height="525.3" rx="8" fill="#20304A" fill-opacity="0.05" stroke="#20304A" stroke-width="2"/>
+<text x="84.1" y="320.5" font-family="Arial, sans-serif" font-size="15.0" fill="#20304A">Assignment Tracking Matrix</text>
+<text x="84.1" y="333.5" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Assignment Rows: Representative assignments</text>
+<text x="84.1" y="346.5" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Course: Course</text>
+<text x="84.1" y="359.5" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Deadline: Deadline</text>
+<text x="84.1" y="372.5" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Weight: Weight</text>
+<text x="84.1" y="385.5" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Grade: Grade</text>
+<text x="84.1" y="398.5" font-family="Arial, sans-serif" font-size="10.0" fill="#20304A">Next Action: Next action</text>
+<text x="48" y="910.8181818181819" font-family="Arial, sans-serif" font-size="11" fill="#20304A">asset.motif.academic-lines.v1</text>
+</svg>

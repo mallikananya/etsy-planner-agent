@@ -1,0 +1,103 @@
+{
+  "schema_version": "1.0",
+  "template_id": "weekly_horizontal_overview.experimental.v1",
+  "template_type": "page_family",
+  "page_role": "weekly_schedule",
+  "semantic_purpose": "Test a low-density horizontal week organized around daily outcomes instead of time blocks.",
+  "composition_variant": "horizontal_outcomes",
+  "maturity": "experimental",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "week_label",
+    "days",
+    "daily_outcomes"
+  ],
+  "optional_content_fields": [
+    "notes"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "week_header",
+      "semantic_role": "week_identity_band",
+      "required_content_fields": [
+        "week_label"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.05,
+        0.06,
+        0.9,
+        0.08
+      ]
+    },
+    {
+      "region_id": "day_rows",
+      "semantic_role": "horizontal_day_rows",
+      "required_content_fields": [
+        "days",
+        "daily_outcomes"
+      ],
+      "optional_content_fields": [
+        "notes"
+      ],
+      "bounds": [
+        0.05,
+        0.18,
+        0.9,
+        0.74
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.38,
+    0.58
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "week_label"
+  ],
+  "known_failure_conditions": [
+    "more_than_five_outcomes_per_day"
+  ],
+  "qa_policy_id": "weekly_schedule.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

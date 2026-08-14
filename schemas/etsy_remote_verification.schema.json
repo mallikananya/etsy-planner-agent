@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/etsy_remote_verification.schema.json",
+  "title": "Etsy Remote Draft Verification",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "status", "listing_id", "remote_state_sha256", "mismatches"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "status": {"enum": ["MATCH", "MISMATCH", "INCOMPLETE", "UNVERIFIABLE"]},
+    "listing_id": {"type": "integer", "minimum": 1},
+    "remote_state_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "mismatches": {"type": "array", "items": {"type": "string"}}
+  }
+}

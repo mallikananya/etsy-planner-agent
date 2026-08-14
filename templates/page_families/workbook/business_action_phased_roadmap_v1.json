@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0",
+  "template_id": "business_action_phased_roadmap.v1",
+  "template_type": "page_family",
+  "page_role": "action_plan",
+  "semantic_purpose": "Translate workbook decisions into sequenced actions, owners, dates, and evidence of completion.",
+  "composition_variant": "phased_roadmap",
+  "maturity": "production",
+  "supported_product_families": [
+    "guided_workbook"
+  ],
+  "supported_niches": [
+    "small_business_branding"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "phases",
+    "actions",
+    "owners",
+    "due_dates"
+  ],
+  "optional_content_fields": [
+    "success_measures",
+    "blockers"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "roadmap",
+      "semantic_role": "phased_action_roadmap",
+      "required_content_fields": [
+        "phases",
+        "actions",
+        "due_dates"
+      ],
+      "optional_content_fields": [
+        "blockers"
+      ],
+      "bounds": [
+        0.05,
+        0.14,
+        0.68,
+        0.78
+      ]
+    },
+    {
+      "region_id": "accountability",
+      "semantic_role": "owner_and_measure_panel",
+      "required_content_fields": [
+        "owners"
+      ],
+      "optional_content_fields": [
+        "success_measures"
+      ],
+      "bounds": [
+        0.76,
+        0.14,
+        0.19,
+        0.78
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.58,
+    0.78
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "back_to_index"
+  ],
+  "known_failure_conditions": [
+    "more_than_four_phases",
+    "more_than_twelve_actions"
+  ],
+  "qa_policy_id": "action_plan.v1",
+  "validated_reference_patterns": [
+    "guided_progression_visibility"
+  ],
+  "compatible_design_profiles": [
+    "modern_business.v1"
+  ],
+  "compatible_mockups": [
+    "page_cascade",
+    "feature_detail",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

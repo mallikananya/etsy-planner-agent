@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/product_job_history.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "job_id", "candidate_id", "product_id", "revision", "run_id", "state",
+    "attempt", "total_revision_attempts", "stage_attempts", "artifacts",
+    "invalidated_artifact_ids", "transitions", "parent_job_id", "history_sha256"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"$ref": "#/$defs/identifier"},
+    "candidate_id": {"$ref": "#/$defs/identifier"},
+    "product_id": {"$ref": "#/$defs/identifier"},
+    "revision": {"type": "integer", "minimum": 1},
+    "run_id": {"$ref": "#/$defs/identifier"},
+    "state": {"$ref": "#/$defs/state"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "total_revision_attempts": {"type": "integer", "minimum": 0},
+    "stage_attempts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+    "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+    "invalidated_artifact_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+    "transitions": {"type": "array", "items": {"$ref": "#/$defs/transition"}},
+    "parent_job_id": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/identifier"}]},
+    "history_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "state": {"type": "string", "enum": [
+      "QUEUED", "SPECIFYING", "SPECIFIED", "DESIGNING", "DESIGN_SELECTED", "COMPILING",
+      "PRODUCT_QA", "PRODUCT_VERIFIED", "CAMPAIGN_GENERATING", "CAMPAIGN_QA", "RELEASE_VERIFIED",
+      "READY_FOR_FINAL_REVIEW", "AUTO_REVISING", "RETRY_WAITING", "NEEDS_OPERATOR_REVIEW",
+      "QUARANTINED", "BLOCKED", "CANCELLED", "APPROVED", "REJECTED", "REVISION_REQUESTED"
+    ]},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "stage", "relative_path", "sha256"],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/identifier"},
+        "stage": {"type": "string", "enum": ["specification", "design", "compilation", "product_qa", "campaign", "copy", "campaign_qa", "release"]},
+        "relative_path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transition_id", "previous_state", "next_state", "timestamp", "input_hashes", "output_hashes",
+        "qa_decision", "revision_attempt", "failure_code", "selected_remediation", "subsystem_version"
+      ],
+      "properties": {
+        "transition_id": {"$ref": "#/$defs/identifier"},
+        "previous_state": {"$ref": "#/$defs/state"},
+        "next_state": {"$ref": "#/$defs/state"},
+        "timestamp": {"type": "string", "format": "date-time"},
+        "input_hashes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+        "output_hashes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+        "qa_decision": {"type": ["string", "null"], "enum": ["PASS", "REVISE", "ESCALATE", "BLOCK", null]},
+        "revision_attempt": {"type": "integer", "minimum": 0},
+        "failure_code": {"type": ["string", "null"]},
+        "selected_remediation": {"type": ["string", "null"]},
+        "subsystem_version": {"$ref": "#/$defs/identifier"}
+      }
+    }
+  }
+}

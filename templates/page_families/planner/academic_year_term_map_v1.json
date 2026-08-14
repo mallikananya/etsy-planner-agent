@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "template_id": "academic_year_term_map.v1",
+  "template_type": "page_family",
+  "page_role": "academic_year_overview",
+  "semantic_purpose": "Show the academic year as related terms, months, and anchor dates.",
+  "composition_variant": "term_map",
+  "maturity": "production",
+  "supported_product_families": [
+    "dated_navigable_planner"
+  ],
+  "supported_niches": [
+    "student_planning",
+    "teacher_planning"
+  ],
+  "supported_formats": [
+    "us_letter_print",
+    "a4_print",
+    "tablet_4_3",
+    "low_ink"
+  ],
+  "required_content_fields": [
+    "academic_year_label",
+    "term_labels",
+    "month_labels",
+    "anchor_dates"
+  ],
+  "optional_content_fields": [
+    "year_priorities"
+  ],
+  "layout_regions": [
+    {
+      "region_id": "term_timeline",
+      "semantic_role": "term_timeline_bands",
+      "required_content_fields": [
+        "academic_year_label",
+        "term_labels",
+        "anchor_dates"
+      ],
+      "optional_content_fields": [],
+      "bounds": [
+        0.06,
+        0.14,
+        0.88,
+        0.34
+      ]
+    },
+    {
+      "region_id": "month_matrix",
+      "semantic_role": "twelve_month_matrix",
+      "required_content_fields": [
+        "month_labels"
+      ],
+      "optional_content_fields": [
+        "year_priorities"
+      ],
+      "bounds": [
+        0.06,
+        0.53,
+        0.88,
+        0.38
+      ]
+    }
+  ],
+  "typographic_roles": [
+    "page_title",
+    "section_label",
+    "body",
+    "annotation"
+  ],
+  "density_range": [
+    0.44,
+    0.66
+  ],
+  "required_asset_ids": [],
+  "allowed_asset_purposes": [
+    "icon",
+    "ornament",
+    "texture"
+  ],
+  "navigation_anchors": [
+    "term_labels",
+    "month_labels"
+  ],
+  "known_failure_conditions": [
+    "more_than_four_terms",
+    "more_than_twenty_anchor_dates"
+  ],
+  "qa_policy_id": "academic_year_overview.v1",
+  "validated_reference_patterns": [
+    "structured_medium_density"
+  ],
+  "compatible_design_profiles": [
+    "academic_editorial.v1"
+  ],
+  "compatible_mockups": [
+    "navigation_demonstration",
+    "page_cascade",
+    "digital_print_comparison"
+  ],
+  "compatible_campaign_slides": [
+    "hero",
+    "page_category_overview",
+    "feature_proof",
+    "compatibility",
+    "included_files"
+  ]
+}

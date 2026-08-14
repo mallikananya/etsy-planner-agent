@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/brand_policy.schema.json",
+  "title": "Atelier Aurelia Brand Policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "brand_name",
+    "max_customer_title_words",
+    "required_principles",
+    "prohibited_behaviors",
+    "require_identity_match",
+    "require_approved_assets",
+    "require_traceable_mockups",
+    "require_thumbnail_hierarchy",
+    "require_emotional_promise"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "policy_id": {"$ref": "#/$defs/identifier"},
+    "brand_name": {"type": "string", "minLength": 1, "maxLength": 4096},
+    "max_customer_title_words": {"type": "integer", "minimum": 3, "maximum": 30},
+    "required_principles": {"$ref": "#/$defs/identifiers"},
+    "prohibited_behaviors": {"$ref": "#/$defs/identifiers"},
+    "require_identity_match": {"const": true},
+    "require_approved_assets": {"const": true},
+    "require_traceable_mockups": {"const": true},
+    "require_thumbnail_hierarchy": {"const": true},
+    "require_emotional_promise": {"const": true}
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "identifiers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/identifier"}
+    }
+  }
+}
