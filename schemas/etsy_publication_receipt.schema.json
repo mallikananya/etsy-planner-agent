@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/etsy_publication_receipt.schema.json",
+  "title": "Etsy Publication Receipt",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "release_id", "release_sha256", "etsy_listing_id", "etsy_listing_url", "approved_remote_state_sha256", "approval_sha256", "publication_status"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "release_id": {"type": "string", "minLength": 1},
+    "release_sha256": {"$ref": "#/$defs/hash"},
+    "etsy_listing_id": {"type": "integer", "minimum": 1},
+    "etsy_listing_url": {"type": "string"},
+    "approved_remote_state_sha256": {"$ref": "#/$defs/hash"},
+    "approval_sha256": {"$ref": "#/$defs/hash"},
+    "publication_status": {"const": "PUBLISHED"}
+  },
+  "$defs": {"hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

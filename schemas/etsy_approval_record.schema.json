@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/etsy_approval_record.schema.json",
+  "title": "Etsy Draft Decision Record",
+  "oneOf": [
+    {"$ref": "#/$defs/approval"},
+    {"$ref": "#/$defs/nonApproval"}
+  ],
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "approval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "release_id", "release_sha256", "etsy_listing_id", "remote_state_sha256", "draft_receipt_sha256", "operator", "approved_at", "decision"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "release_id": {"type": "string", "minLength": 1},
+        "release_sha256": {"$ref": "#/$defs/hash"},
+        "etsy_listing_id": {"type": "integer", "minimum": 1},
+        "remote_state_sha256": {"$ref": "#/$defs/hash"},
+        "draft_receipt_sha256": {"$ref": "#/$defs/hash"},
+        "operator": {"type": "string", "minLength": 1},
+        "approved_at": {"type": "string", "minLength": 1},
+        "decision": {"const": "APPROVE"}
+      }
+    },
+    "nonApproval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "release_id", "release_sha256", "etsy_listing_id", "remote_state_sha256", "operator", "decided_at", "decision", "reason", "release_status", "next_product_revision"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "release_id": {"type": "string", "minLength": 1},
+        "release_sha256": {"$ref": "#/$defs/hash"},
+        "etsy_listing_id": {"type": "integer", "minimum": 1},
+        "remote_state_sha256": {"$ref": "#/$defs/hash"},
+        "operator": {"type": "string", "minLength": 1},
+        "decided_at": {"type": "string", "minLength": 1},
+        "decision": {"enum": ["REJECT", "REQUEST_REVISION"]},
+        "reason": {"type": "string", "minLength": 1},
+        "release_status": {"enum": ["QUARANTINED", "REVISION_REQUESTED"]},
+        "next_product_revision": {"type": ["integer", "null"], "minimum": 1}
+      }
+    }
+  }
+}

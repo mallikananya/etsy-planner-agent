@@ -7,17 +7,13 @@ from types import SimpleNamespace
 import pytest
 
 from planner_generator.artifacts.hashing import sha256_file
+from planner_generator.artifacts.previews import canonical_preview_paths
 from planner_generator.product_compiler import compile_product
 from planner_generator.product_compiler.pipeline import _atomic_write
 from planner_generator.product_compiler.renderer import CanonicalRenderCoordinator, CanonicalRenderError
 from planner_generator.product_specification.loader import load_product_specification
 from planner_generator.product_specification.models import ProductSpecification
 from planner_generator.quality import RevisionDecision
-from planner_generator.product_generation.previews import (
-    SurrogatePreviewDisabledError,
-    canonical_preview_paths,
-    write_product_page_previews,
-)
 from planner_generator.rendering.png_compositor import Bitmap, write_png
 
 
@@ -187,12 +183,7 @@ def test_raster_failure_stops_the_job_without_publishing_manifest(tmp_path):
     assert not list(tmp_path.rglob("minimal-contact-sheet.png"))
 
 
-def test_surrogate_product_preview_generation_is_disabled(tmp_path):
-    with pytest.raises(SurrogatePreviewDisabledError, match="canonical PDF"):
-        write_product_page_previews(tmp_path, object(), [])
-
-
-def test_legacy_preview_consumer_can_only_resolve_existing_canonical_records(tmp_path):
+def test_preview_consumer_can_only_resolve_existing_canonical_records(tmp_path):
     preview = tmp_path / "canonical/previews/a4/page-0001.png"
     write_png(Bitmap.solid(20, 20, (255, 255, 255)), preview)
     records = [

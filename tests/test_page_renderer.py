@@ -1,6 +1,9 @@
+import pytest
+
 from planner_generator.planner_specs.models import PageSpec, SectionSpec
-from planner_generator.product_generator.design_system import TypeScale, soft_life_system
+from planner_generator.rendering.design_system import design_system_from_theme
 from planner_generator.rendering.page_renderer import _draw_cover_page, _draw_header, _draw_page_chrome
+from planner_generator.theme_engine.models import Theme
 
 
 class RecordingCanvas:
@@ -21,6 +24,22 @@ class RecordingCanvas:
         self.text_call_args.append((value, *args, kwargs))
 
 
+def _system(brand_name=""):
+    return design_system_from_theme(
+        Theme.from_dict(
+            {
+                "id": "renderer-test",
+                "name": "Renderer Test",
+                "colors": {},
+                "typography": {"title_size": 30.0, "body_size": 9.2},
+                "spacing": {"page_margin": 53.856},
+                "strokes": {},
+            }
+        ),
+        brand_name=brand_name,
+    )
+
+
 def test_draw_cover_page_uses_page_spec_text():
     canvas = RecordingCanvas()
     page = PageSpec(
@@ -32,7 +51,7 @@ def test_draw_cover_page_uses_page_spec_text():
         metadata={"kicker": "printable reset kit", "tagline": "reflection / reset / planning"},
     )
 
-    _draw_cover_page(canvas, page, soft_life_system(), 612, 792, 50)
+    _draw_cover_page(canvas, page, _system(), 612, 792, 50)
 
     assert canvas.text_calls == [
         "PRINTABLE RESET KIT",
@@ -52,7 +71,7 @@ def test_draw_cover_page_falls_back_to_title_words_and_skips_empty_tagline():
         sections=[SectionSpec(id="notes", type="writing_lines", title="Notes")],
     )
 
-    _draw_cover_page(canvas, page, soft_life_system(), 612, 792, 50)
+    _draw_cover_page(canvas, page, _system(), 612, 792, 50)
 
     assert canvas.text_calls == [
         "DIGITAL PLANNER",
@@ -63,7 +82,7 @@ def test_draw_cover_page_falls_back_to_title_words_and_skips_empty_tagline():
 
 def test_page_chrome_uses_editorial_bands_and_decorative_strip():
     canvas = RecordingCanvas()
-    system = soft_life_system()
+    system = _system()
 
     _draw_page_chrome(canvas, system, width=600, height=800, margin=60, accent=system.palette.tea)
 
@@ -79,7 +98,7 @@ def test_page_chrome_uses_editorial_bands_and_decorative_strip():
 
 def test_draw_header_adds_larger_title_and_editorial_rule():
     canvas = RecordingCanvas()
-    system = soft_life_system(brand_name="Quiet Reset")
+    system = _system(brand_name="Quiet Reset")
     profile = system.page_profile("daily")
     page = PageSpec(
         id="daily",
@@ -96,12 +115,13 @@ def test_draw_header_adds_larger_title_and_editorial_rule():
     assert canvas.line_calls[0] == ((60, 644, 156, 644, profile.accent, system.dividers.accent), {})
 
 
-def test_type_scale_uses_premium_editorial_sizes():
-    scale = TypeScale()
+def test_type_scale_uses_accepted_theme_values():
+    system = _system()
+    scale = system.type
 
-    assert scale.cover == 64.0
-    assert scale.display == 42.0
+    assert scale.cover == 63.0
+    assert scale.display == 43.5
     assert scale.title == 30.0
     assert scale.body == 9.2
-    assert scale.label == 7.2
-    assert soft_life_system().spacing.outer_margin_ratio == 0.088
+    assert scale.label == pytest.approx(7.2)
+    assert system.spacing.outer_margin_ratio == pytest.approx(0.088)

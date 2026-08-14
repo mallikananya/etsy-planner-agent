@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/release_candidate.schema.json",
+  "title": "Verified Release Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "release_id", "product_id", "product_revision", "run_id",
+    "specification_hash", "release_status", "customer_files", "listing_images",
+    "listing", "instructions", "claims", "quality", "approval", "assets", "revision_history"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "release_id": {"$ref": "#/$defs/identifier"},
+    "product_id": {"$ref": "#/$defs/identifier"},
+    "product_revision": {"type": "integer", "minimum": 1},
+    "run_id": {"$ref": "#/$defs/identifier"},
+    "specification_hash": {"$ref": "#/$defs/sha256"},
+    "release_status": {"const": "verified"},
+    "customer_files": {
+      "type": "array", "minItems": 1, "maxItems": 5,
+      "items": {"$ref": "#/$defs/customerFile"}
+    },
+    "listing_images": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": {"$ref": "#/$defs/listingImage"}
+    },
+    "listing": {"$ref": "#/$defs/listing"},
+    "instructions": {"$ref": "#/$defs/artifactBinding"},
+    "claims": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claim_evidence_ledger_id"],
+      "properties": {"claim_evidence_ledger_id": {"$ref": "#/$defs/identifier"}}
+    },
+    "quality": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "product_qa_report_id", "visual_qa_report_id", "copy_qa_report_id",
+        "asset_qa_report_id", "etsy_preflight_report_id"
+      ],
+      "properties": {
+        "product_qa_report_id": {"$ref": "#/$defs/identifier"},
+        "visual_qa_report_id": {"$ref": "#/$defs/identifier"},
+        "copy_qa_report_id": {"$ref": "#/$defs/identifier"},
+        "asset_qa_report_id": {"$ref": "#/$defs/identifier"},
+        "etsy_preflight_report_id": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "approval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["required_action"],
+      "properties": {"required_action": {"const": "final_etsy_draft_approval"}}
+    },
+    "assets": {
+      "type": "object", "additionalProperties": false,
+      "required": ["license_report_id"],
+      "properties": {"license_report_id": {"$ref": "#/$defs/identifier"}}
+    },
+    "revision_history": {"type": "array", "items": {"type": "object"}}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "path": {"type": "string", "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"},
+    "customerFile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "path", "content_hash", "file_size", "upload_name", "upload_order"],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/identifier"},
+        "path": {"$ref": "#/$defs/path"},
+        "content_hash": {"$ref": "#/$defs/sha256"},
+        "file_size": {"type": "integer", "minimum": 1, "maximum": 20971520},
+        "upload_name": {"type": "string", "minLength": 1, "maxLength": 70},
+        "upload_order": {"type": "integer", "minimum": 1, "maximum": 5}
+      }
+    },
+    "listingImage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "path", "content_hash", "width", "height", "upload_order", "role"],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/identifier"},
+        "path": {"$ref": "#/$defs/path"},
+        "content_hash": {"$ref": "#/$defs/sha256"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "upload_order": {"type": "integer", "minimum": 1, "maximum": 10},
+        "role": {"$ref": "#/$defs/identifier"}
+      }
+    },
+    "artifactBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "path", "content_hash", "file_size"],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/identifier"},
+        "path": {"$ref": "#/$defs/path"},
+        "content_hash": {"$ref": "#/$defs/sha256"},
+        "file_size": {"type": "integer", "minimum": 1, "maximum": 20971520}
+      }
+    },
+    "listing": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "title", "description", "tags", "category", "attributes",
+        "price_recommendation", "quantity", "digital_product"
+      ],
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 140},
+        "description": {"type": "string", "minLength": 1},
+        "tags": {
+          "type": "array", "minItems": 13, "maxItems": 13, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 20}
+        },
+        "category": {"$ref": "#/$defs/identifier"},
+        "attributes": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "price_recommendation": {"type": "string", "pattern": "^[0-9]+(?:\\.[0-9]{1,2})?$"},
+        "quantity": {"type": "integer", "minimum": 1},
+        "digital_product": {"const": true}
+      }
+    }
+  }
+}

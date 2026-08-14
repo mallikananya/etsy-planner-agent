@@ -34,6 +34,18 @@ from planner_generator.orchestration.queue import (
     write_job_history,
 )
 from planner_generator.orchestration.scheduler import DailyProductionPolicy, ProductionScheduler
+from planner_generator.publishing.etsy.capabilities import load_capability_snapshot
+from planner_generator.publishing.etsy.client import EtsyApiClient, EtsyApiConfig, UrllibEtsyTransport
+from planner_generator.publishing.etsy.operations import OperationJournal
+from planner_generator.publishing.etsy.payload import create_draft_payload
+from planner_generator.publishing.etsy.publishing import publish_approved
+from planner_generator.publishing.etsy.simulation import SimulatedEtsyClient
+from planner_generator.publishing.etsy.submission import (
+    EtsyDraftReceipt,
+    EtsyDraftSubmissionService,
+    SubmissionRetryPolicy,
+)
+from planner_generator.publishing.etsy.verification import RemoteVerificationReport
 from planner_generator.product_compiler import compile_product
 from planner_generator.product_design.samples import render_candidate_samples
 from planner_generator.product_design.selection import resolve_product_design
@@ -56,6 +68,15 @@ from planner_generator.reference_corpus.registry import (
     write_reference_registry,
 )
 from planner_generator.reference_corpus.pattern_index import load_reference_pattern_index
+from planner_generator.release.approvals import (
+    EtsyDraftApproval,
+    approve_draft,
+    reject_draft,
+    request_revision,
+)
+from planner_generator.release.loader import load_release_candidate
+from planner_generator.release.validation import validate_release_candidate
+from planner_generator.review.etsy_draft_review import write_etsy_draft_review
 from planner_generator.final_review.decisions import ReviewDecision, record_review_decision
 from planner_generator.final_review.release_summary import ReleaseReviewPackage
 from planner_generator.templates.compatibility import (
@@ -197,11 +218,101 @@ def build_parser() -> argparse.ArgumentParser:
     review_decision.add_argument("--reason", required=True)
     review_decision.add_argument("--output", required=True)
     review_decision.add_argument("--timestamp", required=True)
+
+    release_validate = subparsers.add_parser(
+        "validate-release-candidate",
+        help="Verify an immutable release manifest and every exact uploadable artifact.",
+    )
+    release_validate.add_argument("--release", required=True)
+    release_validate.add_argument("--artifact-root", required=True)
+    release_validate.add_argument("--output", required=True)
+
+    release_simulate = subparsers.add_parser(
+        "simulate-etsy-release",
+        help="Run a deterministic local Etsy draft simulation without network access or publication.",
+    )
+    release_simulate.add_argument("--release", required=True)
+    release_simulate.add_argument("--artifact-root", required=True)
+    release_simulate.add_argument("--output", required=True)
+
+    etsy = subparsers.add_parser(
+        "etsy",
+        help="Explicit, approval-gated Etsy remote actions.",
+    )
+    etsy_actions = etsy.add_subparsers(dest="etsy_action", required=True)
+    create_draft = etsy_actions.add_parser("create-draft", help="Create or resume one Etsy draft.")
+    create_draft.add_argument("--release", required=True)
+    create_draft.add_argument("--artifact-root", required=True)
+    create_draft.add_argument("--capabilities", required=True)
+    create_draft.add_argument("--output", required=True)
+    create_draft.add_argument("--confirm-create-draft", action="store_true")
+
+    approve = etsy_actions.add_parser("approve", help="Approve one exact verified Etsy draft state.")
+    approve.add_argument("--release", required=True)
+    approve.add_argument("--draft-receipt", required=True)
+    approve.add_argument("--operator", required=True)
+    approve.add_argument("--timestamp", required=True)
+    approve.add_argument("--output", required=True)
+
+    for action_name in ("reject", "request-revision"):
+        decision_parser = etsy_actions.add_parser(
+            action_name,
+            help="Record a hash-bound Etsy draft {} decision.".format(action_name),
+        )
+        decision_parser.add_argument("--release", required=True)
+        decision_parser.add_argument("--draft-receipt", required=True)
+        decision_parser.add_argument("--operator", required=True)
+        decision_parser.add_argument("--reason", required=True)
+        decision_parser.add_argument("--timestamp", required=True)
+        decision_parser.add_argument("--output", required=True)
+
+    publish = etsy_actions.add_parser("publish", help="Explicitly publish one currently approved Etsy draft.")
+    publish.add_argument("--release", required=True)
+    publish.add_argument("--artifact-root", required=True)
+    publish.add_argument("--draft-receipt", required=True)
+    publish.add_argument("--approval", required=True)
+    publish.add_argument("--capabilities", required=True)
+    publish.add_argument("--output", required=True)
+    publish.add_argument("--confirm-live", action="store_true")
     return parser
 
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
+
+    if args.command == "validate-release-candidate":
+        candidate = load_release_candidate(Path(args.release))
+        report = validate_release_candidate(candidate, Path(args.artifact_root))
+        _write_json_destination(Path(args.output), report.to_dict())
+        print("Release candidate valid: {} ({} exact artifacts).".format(
+            candidate.release_id, len(report.verified_artifact_ids)
+        ))
+        return
+
+    if args.command == "simulate-etsy-release":
+        candidate = load_release_candidate(Path(args.release))
+        output = Path(args.output)
+        output.mkdir(parents=True, exist_ok=True)
+        preflight = validate_release_candidate(candidate, Path(args.artifact_root))
+        _write_json_destination(output / "etsy-preflight-report.json", preflight.to_dict())
+        _write_json_destination(output / "etsy-draft-payload.json", create_draft_payload(candidate))
+        receipt = EtsyDraftSubmissionService(
+            client=SimulatedEtsyClient(candidate),
+            journal=OperationJournal(output / "etsy-operation-journal.json"),
+            retry_policy=SubmissionRetryPolicy(max_attempts_per_invocation=2, backoff_seconds=(0, 0)),
+            sleep=lambda _: None,
+        ).submit(candidate, Path(args.artifact_root))
+        receipt_path = _write_json_destination(output / "etsy-draft-receipt.json", receipt.to_dict())
+        _write_remote_verification(output, receipt)
+        review_path = write_etsy_draft_review(candidate, receipt, output / "etsy-draft-review.html")
+        print("Phase 7 mock Etsy draft verified; no network request or publication occurred.")
+        print("Etsy draft receipt: {}".format(receipt_path))
+        print("Compact draft review: {}".format(review_path))
+        return
+
+    if args.command == "etsy":
+        _run_etsy_command(args)
+        return
 
     if args.command == "validate-reference-corpus":
         corpus = load_reference_corpus(Path(args.sources))
@@ -661,6 +772,123 @@ def _atomic_json(path: Path, payload: object) -> Path:
         temporary.unlink(missing_ok=True)
         raise
     return path
+
+
+def _write_json_destination(path: Path, payload: object) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return _atomic_json(path, payload)
+
+
+def _read_json_object(path: str | Path) -> dict:
+    source = Path(path)
+    if source.is_symlink() or not source.is_file() or source.stat().st_size > 2 * 1024 * 1024:
+        raise ValueError("Operational record path is missing, unsafe, or too large.")
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise TypeError("Operational record must contain a JSON object.")
+    return payload
+
+
+def _run_etsy_command(args: argparse.Namespace) -> None:
+    if args.etsy_action == "create-draft":
+        if args.confirm_create_draft is not True:
+            raise PermissionError("Etsy draft creation requires --confirm-create-draft.")
+        candidate = load_release_candidate(Path(args.release))
+        capabilities = load_capability_snapshot(Path(args.capabilities))
+        config = EtsyApiConfig.from_env()
+        if config.shop_id != capabilities.shop_id:
+            raise ValueError("Runtime Etsy shop does not match the approved capability snapshot.")
+        output = Path(args.output)
+        output.mkdir(parents=True, exist_ok=True)
+        preflight = validate_release_candidate(candidate, Path(args.artifact_root))
+        _write_json_destination(output / "etsy-preflight-report.json", preflight.to_dict())
+        _write_json_destination(output / "etsy-draft-payload.json", create_draft_payload(candidate))
+        receipt = EtsyDraftSubmissionService(
+            client=EtsyApiClient(
+                config,
+                UrllibEtsyTransport(),
+                capabilities.category_taxonomy_ids,
+                capabilities.attribute_values,
+            ),
+            journal=OperationJournal(output / "etsy-operation-journal.json"),
+        ).submit(candidate, Path(args.artifact_root))
+        path = _write_json_destination(output / "etsy-draft-receipt.json", receipt.to_dict())
+        _write_remote_verification(output, receipt)
+        review_path = write_etsy_draft_review(candidate, receipt, output / "etsy-draft-review.html")
+        print("Etsy draft created or resumed and remotely verified; it remains a draft.")
+        print("Etsy draft receipt: {}".format(path))
+        print("Compact draft review: {}".format(review_path))
+        return
+
+    if args.etsy_action == "approve":
+        candidate = load_release_candidate(Path(args.release))
+        receipt = EtsyDraftReceipt.from_dict(_read_json_object(args.draft_receipt))
+        approval = approve_draft(
+            candidate,
+            receipt,
+            operator=args.operator,
+            timestamp=args.timestamp,
+        )
+        path = _write_json_destination(Path(args.output), approval.to_dict())
+        print("Exact Etsy draft state approved: {}.".format(path))
+        return
+
+    if args.etsy_action in {"reject", "request-revision"}:
+        candidate = load_release_candidate(Path(args.release))
+        receipt = EtsyDraftReceipt.from_dict(_read_json_object(args.draft_receipt))
+        recorder = reject_draft if args.etsy_action == "reject" else request_revision
+        decision = recorder(
+            candidate,
+            receipt,
+            operator=args.operator,
+            reason=args.reason,
+            timestamp=args.timestamp,
+        )
+        path = _write_json_destination(Path(args.output), decision.to_dict())
+        print("Etsy draft decision recorded immutably: {}.".format(path))
+        return
+
+    if args.etsy_action == "publish":
+        if args.confirm_live is not True:
+            raise PermissionError("Live Etsy publication requires --confirm-live.")
+        candidate = load_release_candidate(Path(args.release))
+        validate_release_candidate(candidate, Path(args.artifact_root))
+        receipt = EtsyDraftReceipt.from_dict(_read_json_object(args.draft_receipt))
+        approval = EtsyDraftApproval.from_dict(_read_json_object(args.approval))
+        capabilities = load_capability_snapshot(Path(args.capabilities))
+        config = EtsyApiConfig.from_env()
+        if config.shop_id != capabilities.shop_id:
+            raise ValueError("Runtime Etsy shop does not match the approved capability snapshot.")
+        publication = publish_approved(
+            EtsyApiClient(
+                config,
+                UrllibEtsyTransport(),
+                capabilities.category_taxonomy_ids,
+                capabilities.attribute_values,
+            ),
+            candidate,
+            receipt,
+            approval,
+            confirm_live=True,
+            journal=OperationJournal(
+                Path(args.draft_receipt).parent / "etsy-operation-journal.json"
+            ),
+        )
+        path = _write_json_destination(Path(args.output), publication.to_dict())
+        print("Etsy listing published after exact-state approval: {}.".format(path))
+        return
+
+    raise ValueError("Unsupported Etsy action.")
+
+
+def _write_remote_verification(output: Path, receipt: EtsyDraftReceipt) -> Path:
+    report = RemoteVerificationReport(
+        status=receipt.verification_status,
+        listing_id=receipt.listing_id,
+        remote_state_sha256=receipt.verified_remote_state_sha256,
+        mismatches=(),
+    )
+    return _write_json_destination(output / "etsy-remote-verification.json", report.to_dict())
 
 
 if __name__ == "__main__":

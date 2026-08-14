@@ -1,8 +1,8 @@
 # Etsy Planner Agent
 
-This repository now includes the **Autonomous Orchestration and Final Review foundation**. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, Phase 3 deterministic design resolution, Phase 5 fixture-safe marketing, and a Phase 6 bounded multi-job scheduler.
+This repository now includes the **approval-gated Etsy release foundation**. The active system combines Phase 1 canonical product truth, Phase 2 reference/asset intelligence, Phase 3 deterministic design resolution, Phase 5 fixture-safe marketing, Phase 6 bounded multi-job scheduling, and Phase 7 immutable release validation plus resumable Etsy draft operations.
 
-Phase 4's verified customer-product compiler is not present yet. Phase 6 therefore exercises real Phase 5 fixture campaigns, preserves their full job histories, and creates genuine operator-escalation cards at the release gate. It does **not** relabel fixtures as release candidates or generate a customer product, customer ZIP, Etsy payload, draft, or live listing.
+Phase 4's verified customer-product compiler is not present yet. Phase 6 therefore still ends fixture jobs at a genuine release escalation. Phase 7 is verified with a synthetic, explicitly addressed release fixture and a closed mock Etsy client. No real Etsy draft or live listing is created by repository verification.
 
 ## Setup
 
@@ -130,6 +130,22 @@ planner-generator run-orchestration-revision \
   --output <same-output-root>
 ```
 
+Validate or simulate an exact Phase 7 release candidate:
+
+```bash
+planner-generator validate-release-candidate \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --output <preflight-report.json>
+
+planner-generator simulate-etsy-release \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --output "$(mktemp -d)"
+```
+
+Simulation writes an append-only operation journal, a hash-bound draft receipt, and a compact internal draft-review page. It performs no network request and cannot publish. Real operations are isolated under `planner-generator etsy`: `create-draft` requires `--confirm-create-draft`, while `publish` separately requires `--confirm-live`, the exact draft receipt, a current approval record, the exact artifact root, and a current data-driven Etsy capability snapshot. See [the Phase 7 release guide](docs/PHASE7_RELEASE.md).
+
 ## Canonical architecture
 
 - `product_specification/` owns accepted identity, inventory, formats, capabilities, and revision.
@@ -152,15 +168,18 @@ planner-generator run-orchestration-revision \
 - `revision/` owns bounded deterministic retry, escalation, and block behavior.
 - `opportunities/` owns explainable integer scoring, hard admission gates, and deterministic daily selection.
 - `orchestration/` owns isolated job paths, immutable lifecycle transitions, dependency-aware retry, bounded concurrency, resume, and the fixture-safe stage runner.
-- `final_review/` owns compact release-review packages and hash-locked approve, reject, and request-revision decisions. Approval reopens every required artifact through its exact run root and verifies the recorded SHA-256; the package name preserves the legacy `review.py` rendering API.
+- `final_review/` owns Phase 6 compact release-review packages and hash-locked approve, reject, and request-revision decisions. Approval reopens every required artifact through its exact run root and verifies the recorded SHA-256.
 - `observability/` derives bounded operational metrics from immutable job projections without storing private copy or credentials.
+- `release/` owns the closed `ReleaseCandidate`, exact-byte preflight, approval decisions, and receipt contracts.
+- `publishing/etsy/` owns current capability snapshots, runtime-only credentials, append-only operation journals, resumable draft submission, remote comparison, and explicit publication.
+- `review/` owns the compact internal Etsy draft review and exports the canonical approve/reject/request-revision contracts.
 - `workflow/` resolves one product context used by rendering and artifact publication.
 
 Reference media is evidence only and can never be promoted to a product asset. External assets require verified source and license evidence, zero paid cost, compatible commercial/redistribution rights, technical approval, and an explicit usage scope. AI and code-generated assets use hash-bound provenance and may only supply visual layers; required text remains deterministic. AI output without captured provider-license evidence is rejected, and AI output with that evidence still requires originality and protected-brand review.
 
 Market and SEO modules may suggest opportunities, but they cannot change accepted product identity. Compiler and renderer modules do not import market, SEO, listing, campaign, or Etsy packages.
 
-The legacy `planner_specs`, `theme_engine`, palette-oriented `brand_system`, universal stacked layout, and hard-coded product design modules are compatibility inputs only. Phase 3 code cannot import them. A `DesignProfile`, not the legacy `theme` mapping, is authoritative for Phase 3 sample composition; pure geometry helpers remain reusable.
+The old bundle generator, hard-coded product generator, fixed listing carousel/copy pipelines, arbitrary-payload Etsy submission, global showroom discovery, and mutable completion-flag workflow have been removed. `planner_specs` and `theme_engine` remain temporary inputs only for the Phase 1 adapter and low-level renderer; Phase 3 and the marketplace release path cannot import them.
 
 ## Test and verify
 

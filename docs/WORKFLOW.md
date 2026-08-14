@@ -1,6 +1,6 @@
 # Canonical Foundation and Intelligence Workflow
 
-Foundation, intelligence, bounded design-sample, fixture-safe marketing, and bounded multi-job orchestration workflows are public. Legacy commercial generation, surrogate preview, bundle export, and Etsy publication commands remain intentionally disabled.
+Foundation, intelligence, bounded design-sample, fixture-safe marketing, multi-job orchestration, and approval-gated Etsy release workflows are public. The obsolete commercial generators and arbitrary-payload publisher have been removed.
 
 ## 1. Validate the product specification
 
@@ -234,3 +234,55 @@ Approval additionally verifies that the hero, contact sheets, release artifact, 
 ## Prohibited Phase 6 outputs
 
 Do not treat a fixture escalation as a release candidate. Do not generate or commit customer bundles, runtime job databases, temporary batch outputs, Etsy payloads, drafts, credentials, or live listings.
+
+## Phase 7 release and Etsy draft workflow
+
+Phase 7 consumes only a closed, `release_status=verified` `ReleaseCandidate`. It never searches an output folder. Validate all exact bytes first:
+
+```bash
+planner-generator validate-release-candidate \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --output <etsy-preflight-report.json>
+```
+
+Preflight checks manifest closure, 13 unique tags, contiguous upload order, a hero-first carousel, hashes, sizes, PNG dimensions, PDF signatures, ZIP integrity, ZIP traversal, and hidden/cache/token files. Etsy's current limit of five digital files at 20 MB each is a hard local gate; taxonomy and attribute IDs come from a hash-bound capability snapshot rather than Python constants.
+
+Use the local verification path for development and CI:
+
+```bash
+planner-generator simulate-etsy-release \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --output <temporary-directory>
+```
+
+The simulator exercises create, ordered image upload, ordered file upload, remote comparison, the operation journal, and the draft receipt. It performs no network request and cannot publish.
+
+Real draft creation is distinct and explicit:
+
+```bash
+planner-generator etsy create-draft \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --capabilities <current-etsy-capability-snapshot.json> \
+  --output <private-runtime-directory> \
+  --confirm-create-draft
+```
+
+Credentials are read at execution time from `ETSY_API_KEY`, `ETSY_API_SECRET`, `ETSY_ACCESS_TOKEN`, and `ETSY_SHOP_ID`. The journal writes an `IN_PROGRESS` marker before each remote action, persists the listing ID immediately after confirmed creation, and skips only exact successful operations. HTTP 429 responses use bounded backoff. Connection loss or a server failure after a write is uncertain and blocks for reconciliation instead of repeating the write.
+
+Record one local decision with `etsy approve`, `etsy reject`, or `etsy request-revision`. Approval binds the release hash, draft receipt hash, Etsy listing ID, and exact verified remote-state hash. Publication is separate:
+
+```bash
+planner-generator etsy publish \
+  --release <release-candidate.json> \
+  --artifact-root <exact-artifact-root> \
+  --draft-receipt <etsy-draft-receipt.json> \
+  --approval <etsy-draft-approval.json> \
+  --capabilities <same-current-capability-snapshot.json> \
+  --output <publication-receipt.json> \
+  --confirm-live
+```
+
+Before activation, the command revalidates local artifacts, fetches the draft again, rejects remote changes, confirms the listing is still a draft, and checks the exact approval. Scheduled and batch paths do not call live publication.

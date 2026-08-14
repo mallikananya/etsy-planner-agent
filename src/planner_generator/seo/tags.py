@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List
 
-from planner_generator.listing_assets.constraints import ETSY_TAG_MAX_COUNT, ETSY_TAG_MAX_LENGTH, normalize_tag
+from planner_generator.publishing.etsy.constraints import ETSY_TAG_MAX_COUNT, ETSY_TAG_MAX_LENGTH, normalize_tag
 from planner_generator.market_intelligence.models import NicheBrief
 from planner_generator.planner_specs.models import BundleSpec
 

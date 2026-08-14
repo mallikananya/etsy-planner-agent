@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/etsy_preflight_report.schema.json",
+  "title": "Etsy Release Preflight Report",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "release_id", "release_sha256", "decision", "verified_artifact_ids", "failures", "publication_performed"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "release_id": {"type": "string"},
+    "release_sha256": {"$ref": "#/$defs/hash"},
+    "decision": {"enum": ["PASS", "BLOCK"]},
+    "verified_artifact_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "failures": {"type": "array", "items": {"type": "string"}},
+    "publication_performed": {"const": false}
+  },
+  "$defs": {"hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

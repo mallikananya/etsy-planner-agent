@@ -102,12 +102,18 @@ Status: local-first orchestration foundation implemented; production release com
 
 ## Phase 7: Etsy integration and publication
 
-Planned only after Phase 4 production artifacts and Phase 6 production release candidates are accepted:
+Status: implementation and mocked end-to-end verification complete; a production operational run awaits Phase 4 artifacts and separate authorization.
 
-- prepare draft payloads from approved immutable release candidates;
-- validate live taxonomy, prices, files, images, claims, and credentials;
-- require an explicit approval gate for every network write;
-- keep final listing publication manual unless a later policy explicitly changes it.
+- added a closed immutable `ReleaseCandidate` and schemas for candidates, capability snapshots, preflight, operation journals, remote comparison, approvals, and receipts;
+- added exact-byte, size, image-dimension, PDF, ZIP-integrity, traversal, hidden-file, and token-file preflight;
+- added data-driven live taxonomy and attribute mappings with no hard-coded category authority;
+- migrated runtime-only OAuth, read-only shop discovery, transport, constraint handling, and Open API v3 calls;
+- added deterministic idempotency coordinates, append-only operation histories, resumable uploads, bounded safe retry, and uncertain-write reconciliation blocks;
+- added exact remote draft comparison, a compact internal review page, and immutable approve/reject/request-revision records;
+- added a separate `--confirm-live` publication action that revalidates local bytes and invalidates approval after any remote draft change;
+- removed both old product generators, hard-coded inventory, bundle exporter, surrogate previews, fixed carousel/copy paths, global showroom discovery, mutable completion flags, and arbitrary-payload publishing;
+- added local validate/simulate commands plus explicit nested Etsy operational commands;
+- verified the full flow with mocked Etsy transport only; no real Etsy draft or publication is part of automated verification.
 
 ## Engineering rules
 

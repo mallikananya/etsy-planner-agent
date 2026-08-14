@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
-from planner_generator.listing_assets.constraints import ETSY_TAG_MAX_COUNT, ETSY_TAG_MAX_LENGTH, normalize_tag
+from planner_generator.publishing.etsy.constraints import ETSY_TAG_MAX_COUNT, ETSY_TAG_MAX_LENGTH, normalize_tag
 from planner_generator.market_intelligence.models import MarketSignal, NicheBrief
 from planner_generator.planner_specs.models import BundleSpec, PageSpec
 

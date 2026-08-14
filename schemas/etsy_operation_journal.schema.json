@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://atelier-aurelia.local/schemas/etsy_operation_journal.schema.json",
+  "title": "Etsy Operation Journal",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "events", "receipts", "publications"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "receipts": {"type": "object", "additionalProperties": {"type": "object"}},
+    "publications": {"type": "object", "additionalProperties": {"type": "object"}}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["operation_id", "release_id", "release_sha256", "operation_type", "artifact_hash", "attempt", "status", "remote_id", "recorded_at", "error"],
+      "properties": {
+        "operation_id": {"type": "string", "minLength": 1},
+        "release_id": {"type": "string", "minLength": 1},
+        "release_sha256": {"$ref": "#/$defs/hash"},
+        "operation_type": {"type": "string", "minLength": 1},
+        "artifact_hash": {"oneOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]},
+        "attempt": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["PENDING", "IN_PROGRESS", "SUCCEEDED", "RETRYABLE_FAILURE", "BLOCKED"]},
+        "remote_id": {"type": ["string", "null"]},
+        "recorded_at": {"type": "string", "minLength": 1},
+        "error": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

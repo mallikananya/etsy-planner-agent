@@ -80,6 +80,14 @@ Known presentation and generation failures can revise within configured per-stag
 
 Only a production runner with all required release and QA artifacts may reach `READY_FOR_FINAL_REVIEW`. Approval reopens every required artifact from the explicit run root and verifies its active binding, stage, and SHA-256. Operator feedback creates a new immutable revision that must be run through its exact history path. The current repository has no Phase 4 verified customer-product producer, so the checked-in Phase 6 runner accepts only `verified_product_fixture` inputs and creates `fixture_escalation` review cards. Those cards may be rejected or sent to a new immutable revision, but never approved as Etsy-ready.
 
+## Phase 7: Etsy Release, Final Approval, and Legacy Removal
+
+Phase 7 accepts only one explicit immutable `ReleaseCandidate`. It verifies every uploadable byte before creating or changing a draft, constructs listing facts only from the release, uses current data-driven taxonomy and attribute capabilities, and records every remote operation in an append-only journal. Successful operations are resumed rather than repeated; uncertain write outcomes block for reconciliation.
+
+Remote verification compares draft state, title, description, tags, category, attributes, price, quantity, digital type, image order, and customer file names. Only `MATCH` can be approved. Approval is tied to the exact release, receipt, listing, and remote-state hashes. Live publication is a separate explicit command; it revalidates local files and re-fetches the remote draft, so any post-approval change invalidates approval.
+
+The automated Phase 7 flow is mocked. The repository does not contain a Phase 4 production artifact producer, and no real Etsy draft is created without a separately authorized operational command.
+
 ## Required behavior
 
 1. Market research and SEO can return naming suggestions but cannot overwrite accepted identity.
@@ -107,6 +115,11 @@ Only a production runner with all required release and QA artifacts may reach `R
 23. Retry budgets and named subsystem concurrency limits come from versioned configuration.
 24. Fixture, incomplete, or stale review packages cannot be approved.
 25. No Phase 6 command creates an Etsy request, draft, or live listing.
+26. Phase 7 draft creation consumes no arbitrary payload or discovered output folder.
+27. Partial uploads resume from exact successful operations without recreating the listing.
+28. Authentication, invalid payload, modified artifact, and uncertain-write failures cannot be retried into success.
+29. Remote draft changes invalidate final approval.
+30. Live publication requires separate explicit confirmation and cannot be reached by a scheduled batch.
 
 ## Current boundaries
 
@@ -129,6 +142,9 @@ In scope:
 - versioned verified-product, slide-brief, visual-report, and listing-package schemas.
 - explainable opportunity queues, bounded multi-job scheduling, immutable histories, selective retries, compact review packages, and local operational metrics;
 - fixture-safe multi-job verification that ends in explicit Phase 4 escalations.
+- immutable release validation, mocked Etsy draft submission, resumable operation journals, remote comparison, and approval-gated explicit publication code;
+- migrated OAuth/shop/taxonomy/constraint foundations with credentials kept out of manifests and receipts;
+- legacy generation, global-discovery, fixed-campaign, and arbitrary-payload publishing removal.
 
 Out of scope:
 
@@ -136,8 +152,8 @@ Out of scope:
 - surrogate or campaign preview generation;
 - Phase 4 customer ZIPs and full commercial products;
 - SEO-driven product mutation;
-- Etsy payload creation, draft creation, upload, or publication;
 - production release-candidate completion until Phase 4 supplies verified customer files and receipts;
+- a real Etsy draft or publication during automated verification;
 - a web application or SaaS platform.
 
 ## Later product direction

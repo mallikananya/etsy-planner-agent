@@ -1,9 +1,6 @@
 from pathlib import Path
 import json
-import pytest
 
-from planner_generator.bundle_builder.variations import build_variation_set
-from planner_generator.exports.bundle_exporter import LegacyGenerationDisabledError
 from planner_generator.market_intelligence.concepts import build_product_concept, suggest_product_names
 from planner_generator.market_intelligence.differentiation import build_differentiation_brief
 from planner_generator.market_intelligence.discovery import extract_etsy_related_phrases
@@ -197,21 +194,3 @@ def test_bundle_variation_builder_ranks_theme_and_niche_combinations():
     assert variations[0].listing_upgrade_path.immediate_actions
     assert variations[0].pricing_strategy.recommended_price
     assert {variation.theme_id for variation in variations} <= {"soft_feminine", "muted_luxury"}
-
-
-def test_build_variation_set_is_blocked_before_commercial_export(tmp_path):
-    signals = [
-        MarketSignal(phrase="burnout recovery planner", score=4, search_volume=1800, growth=1.2, competition=20),
-        MarketSignal(phrase="corporate girl reset", score=3, search_volume=1700, growth=1.1, competition=30),
-    ]
-
-    with pytest.raises(LegacyGenerationDisabledError):
-        build_variation_set(
-            ROOT / "specs/bundles/wellness_starter.json",
-            ROOT / "themes",
-            tmp_path / "variations",
-            signals,
-            max_variations=2,
-        )
-
-    assert not (tmp_path / "variations").exists()
